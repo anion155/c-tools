@@ -183,7 +183,6 @@ size_t sb_append_f64pair_canonical_number_fmt(String_Builder *sb, f64pair_canoni
 #define RYU_GENERIC_INTRINSICS_IMPL
 #define RYU_GENERIC_IMPL
 
-#define ABORT_IMPL
 #include <abort.h>
 #define STR_IMPL
 #include <str.h>

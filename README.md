@@ -648,7 +648,6 @@ void example(int x, void *unused_ptr, ...) {
 Example of usage:
 
 ```c
-#define ABORT_IMPL
 #include "abort.h"
 
 int divide(int a, int b) {

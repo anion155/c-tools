@@ -434,6 +434,11 @@ String_View sv_chop_right_by_sv(String_View *sv, String_View delimeter);
 /** Expands to `(int)(sv).count, (sv).data` for use with `SV_FMT`. */
 #define sv_fmt_arg(sv) (int)(sv).count, (sv).data
 
+/** Expands to `(sv).data, (int)(sv).count` for use with `write`. */
+#define sv_wrt_arg(sv) (sv).data, (int)(sv).count
+/** Expands to `(str), (sizeof(str) - 1)` for use with `write`. */
+#define sv_wrt_lit(str) (str), (sizeof(str) - 1)
+
 #endif // STR_H
 
 #if defined(STR_IMPL) && !defined(STR_IMPL_C)

@@ -326,7 +326,6 @@ __uint128_t f64pair_to_bits(f64pair_t value);
 #if defined(FLOATS_IMPL) && !defined(FLOATS_IMPL_C)
 #define FLOATS_IMPL_C
 
-#define ABORT_IMPL
 #include <abort.h>
 
 #define FLOATS_MEMORYCOPY(value, dest_type) ({             \

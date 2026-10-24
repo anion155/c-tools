@@ -81,7 +81,6 @@ void rc_graph_visitor(Rc_Circulars *circulars, void **data, const void *source);
 #if defined(RC_IMPL) && !defined(RC_IMPL_C)
 #define RC_IMPL_C
 
-#define ABORT_IMPL
 #include <abort.h>
 
 inline Rc *rc_get(const void *data) {

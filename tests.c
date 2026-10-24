@@ -1,14 +1,13 @@
 #define FLOATS_IGNORE_F16_WARNINGS
-#define DA_IMPL
+
 #include <da.h>
 #define STR_IMPL
 #include "str.h"
 #define STR_UTF_IMPL
 #include "str_utf.h"
 #define STR_NUMBERS_IMPL
-#include "str_numbers.h"
-#define ABORT_IMPL
 #include "abort.h"
+#include "str_numbers.h"
 #define RC_IMPL
 #include "rc.h"
 #define FS_IMPL
