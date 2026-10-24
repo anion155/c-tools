@@ -13,6 +13,7 @@
 #define ABORT_H
 
 #include <defines.h>
+#include <stdarg.h>
 #include <stdio.h>
 
 [[noreturn]] static inline void panicf(const char *file, int line, const char *label, PRINTF_FMT_PARAM const char *format, ...) PRINTF_ATTRIBUTE(4, 5);
