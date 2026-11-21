@@ -23,10 +23,10 @@ static void show(const char *label, Fs_Path path) {
 }
 
 int main(void) {
-  Fs_Path cwd = fs_path_parse_strlit("/home/user/project");
-  Fs_Path rel = fs_path_parse_strlit("../lib//./foo.c");
-  Fs_Path abs = fs_path_parse_strlit("/etc/../usr/bin");
-  Fs_Path up = fs_path_parse_strlit("../../..");
+  Fs_Path cwd = fs_path_parse("/home/user/project");
+  Fs_Path rel = fs_path_parse("../lib//./foo.c");
+  Fs_Path abs = fs_path_parse("/etc/../usr/bin");
+  Fs_Path up = fs_path_parse("../../..");
   Fs_Path none = {0};
 
   show("cwd", cwd);

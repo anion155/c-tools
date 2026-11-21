@@ -27,7 +27,7 @@ ssize_t fs__read_seek_size(String_Builder *sb, FILE *f);
 #define fs_read_from_stdin(sb) fs__read_unknown_size((sb), stdin)
 
 ssize_t fs_write(FILE *f, String_View sv);
-#define fs__write_to_file(path, sv, mode) fs_write(fs_open(path, mode), sv_from_like(sv))
+#define fs__write_to_file(path, sv, mode) fs_write(fs_open(path, mode), sv_from(sv))
 #define fs_write_to_file(path, sv) fs__write_to_file((path), (sv), "wb")
 #define fs_append_to_file(path, sv) fs__write_to_file((path), (sv), "ab")
 
@@ -182,14 +182,14 @@ Fs_Path fs_read_link(Fs_Path path) {
   ssize_t count = readlink(path.cstr.data, buf, PATH_MAX);
   if (count < 0) return fs_path_relative_root;
   buf[count] = '\0';
-  return fs_path_parse_n(buf, count);
+  return fs_path_parse((buf, count));
 }
 
 Fs_Path fs_real_path(Fs_Path path) {
   char buf[PATH_MAX + 1];
   char *result = realpath(path.cstr.data, buf);
   if (!result) return fs_path_relative_root;
-  return fs_path_parse_cstr(buf);
+  return fs_path_parse(buf);
 }
 
 int fs_copy_file(Fs_Path src_path, Fs_Path dst_path) {
@@ -230,7 +230,7 @@ defer:
 Fs_Path fs_get_cwd() {
   char buffer[PATH_MAX];
   getcwd(buffer, PATH_MAX);
-  return fs_path_parse_cstr(buffer);
+  return fs_path_parse(buffer);
 }
 
 Fs_Path fs_executable_path() {
@@ -249,7 +249,7 @@ Fs_Path fs_executable_path() {
 #else
   TODO("fs_executable_path is not implemented for this platform\n");
 #endif
-  return fs_path_with_path(fs_path_block_cstr(buf, path), fs_real_path(path));
+  return fs_path_with_path(fs_path_block(buf, path), fs_real_path(path));
 }
 
 int fs_make_dir(Fs_Path path) {

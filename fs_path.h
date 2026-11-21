@@ -13,16 +13,14 @@ typedef struct Fs_Path {
   size_t capacity;
 } Fs_Path;
 
-#define fs_path_block(str, path_var)                              \
-  for (                                                           \
-      Fs_Path path_var = fs_path_parse(str), *_forb_ = &path_var; \
-      _forb_;                                                     \
-      ({                                                          \
-        _forb_ = NULL;                                            \
-        fs_path_free(&path_var);                                  \
+#define fs_path_block(str, path_var)                                       \
+  for (                                                                    \
+      Fs_Path path_var = fs_path_parse(sv_from(str)), *_forb_ = &path_var; \
+      _forb_;                                                              \
+      ({                                                                   \
+        _forb_ = NULL;                                                     \
+        fs_path_free(&path_var);                                           \
       }))
-#define fs_path_block_cstr(str, path_var) fs_path_block(sv_from_cstr(str), path_var)
-#define fs_path_block_strlit(str, path_var) fs_path_block(sv_from_strlit(str), path_var)
 #define fs_path_with_lvalue(Return_Type, block_header, block) ({ \
   Return_Type result = {0};                                      \
   block_header{result = block};                                  \
@@ -67,9 +65,8 @@ static const Fs_Path fs_path_absolute_root;
 static const Fs_Path fs_path_relative_root;
 
 void fs__path_append(Fs_Path *path, String_View file);
-#define fs_path_append(path, file) fs__path_append((path), sv_from_like(file))
-#define fs_path_append_cstr(path, file) fs__path_append((path), sv_from_cstr(file))
-#define fs_path_append_strlit(path, file) fs__path_append((path), sv_from_strlit(file))
+#define fs_path_append(path, file) fs__path_append((path), sv_from(file))
+
 void fs_path_pop(Fs_Path *path);
 void fs_path_append_root(Fs_Path *path);
 void fs_path_append_many_n(Fs_Path *path, String_View *files, size_t n);
@@ -80,10 +77,7 @@ void fs_path_append_many_n(Fs_Path *path, String_View *files, size_t n);
 void fs_path_append_path(Fs_Path *path, Fs_Path other);
 
 Fs_Path fs__path_parse(String_View str);
-#define fs_path_parse(str) fs__path_parse(sv_from_like(str))
-#define fs_path_parse_n(str, n) fs__path_parse(sv_from_parts(str, n))
-#define fs_path_parse_cstr(str) fs__path_parse(sv_from_cstr(str))
-#define fs_path_parse_strlit(str) fs__path_parse(sv_from_strlit(str))
+#define fs_path_parse(str) fs__path_parse(sv_from(str))
 
 Fs_Path fs_path_join(Fs_Path base, Fs_Path other);
 #define fs_path_join_sv(base, str) fs_path_join((base), fs__path_parse(sv_from(str)))
