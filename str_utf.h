@@ -1,5 +1,5 @@
 /**
- * str_utf.h - 0.1.0 - Public Domain - https://github.com/anion155/c-tools
+ * str_utf.h - 0.2.0 - Public Domain - https://github.com/anion155/c-tools
  *
  * UTF string utilities for c23.
  *
@@ -11,10 +11,16 @@
   int main(void) {
     ...
     String_View it = source;
+    ssize_t bytes;
     while (it.count) {
-      size_t bytes = sv_first_utf_length(it);
-      printf("character[%zu]: "SV_FMT"\n", bytes, (int)bytes, it.data);
-      sv_chop_left(&it, bytes);
+      bytes = sv_first_utf8_length(it);
+      if (bytes < 0) {
+        printf("invalid byte: 0x%02hhx\n", *it.data);
+        sv_chop_left(&it, 1);
+      } else {
+        printf("character[%zu]: "SV_FMT"\n", bytes, (int)bytes, it.data);
+        sv_chop_left(&it, bytes);
+      }
     }
   }
  * ```
@@ -37,18 +43,23 @@
 /** Array that maps every `char` value to utf8 bytes length. */
 extern const uint8_t utf8_character_lengths[0x100];
 
-/** Returns bytes length of first character in a `String_View`. */
-#define sv_first_utf_length(sv) (utf8_character_lengths[(uint8_t)da_first((sv))])
+/**
+ * Count bytes length of first character in a `String_View`.
+ * Returns: -10 : if string is empty
+ *          -11 : if some continuation byte is invalid
+ *          < 0 : if string is too small for last leading character, returns bytes overrun
+ */
+ssize_t sv_first_utf8_length(String_View sv);
 
 /** Chop 1 utf character from left. */
-#define sv_chop_left_utf(sv) ({                   \
-  String_View *_sv_ = (sv);                       \
-  sv_chop_left(_sv_, sv_first_utf_length(*_sv_)); \
+#define sv_chop_left_utf8(sv) ({                \
+  String_View *_sv_ = (sv);                     \
+  ssize_t bytes = sv_first_utf8_length(*_sv_);  \
+  bytes < 0 ? _sv_ : sv_chop_left(_sv_, bytes); \
 })
 
-size_t sv__utf_length(String_View sv, size_t *bytes_overrun);
 /** Calculate `String_View`'s length in characters. */
-#define sv_utf_length(sv, ...) sv__utf_length(sv_from_like(sv), WITH_DEFAULT(NULL, __VA_ARGS__))
+ssize_t sv_utf8_length(String_View sv);
 
 #endif // STR_UTF_H
 
@@ -66,17 +77,28 @@ const uint8_t utf8_character_lengths[] = {
   1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1, 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
   1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1, 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
   1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1, 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
-  2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2, 2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,
-  3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, 4,4,4,4,4,4,4,4,5,5,5,5,6,6,6,6,
+  1,1,2,2,2,2,2,2,2,2,2,2,2,2,2,2, 2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,
+  3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, 4,4,4,4,4,1,1,1,1,1,1,1,1,1,1,1,
 };
 // clang-format on
 
-size_t sv__utf_length(String_View sv, size_t *bytes_overrun) {
+ssize_t sv_first_utf8_length(String_View sv) {
+  if (!sv.count) return -10;
+  size_t bytes = utf8_character_lengths[(uint8_t)da_first(sv)];
+  if (bytes > sv.count) return sv.count - bytes;
+  for (size_t index = 1; index < bytes; index += 1) {
+    uint8_t byte = sv.data[index];
+    if ((byte & 0b11000000) != 0b10000000) return -11;
+  }
+  return bytes;
+}
+
+ssize_t sv_utf8_length(String_View sv) {
   size_t count = 0;
-  size_t bytes;
+  ssize_t bytes;
   while (sv.count) {
-    bytes = sv_first_utf_length(sv);
-    if (bytes_overrun && sv.count <= bytes) *bytes_overrun = bytes - sv.count;
+    bytes = sv_first_utf8_length(sv);
+    if (bytes < 0) return -((ssize_t)count);
     sv_chop_left(&sv, bytes);
     count += 1;
   }

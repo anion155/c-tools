@@ -1,5 +1,5 @@
 /**
- * str.h - 0.5.0 - Public Domain - https://github.com/anion155/c-tools
+ * str.h - 0.6.0 - Public Domain - https://github.com/anion155/c-tools
  *
  * String utilities for c23.
  *
@@ -108,7 +108,7 @@ static inline size_t sb__append_sv(String_Builder *sb, String_View sv) {
  * Appends a `String_View` compatible value.
  * Returns number of characters added.
  */
-#define sb_append_sv(sb, sv) sb__append_sv((sb), sv_from_like((sv)))
+#define sb_append_sv(sb, sv) sb__append_sv((sb), sv_from((sv)))
 /**
  * Appends `character` repeated `count` times.
  * Returns number of characters added.
@@ -268,12 +268,54 @@ static inline void string_assign(String *dst, String src) {
 /** Creates a `String_View` from a standard C-string (`strlen`). */
 #define sv_from_cstr(str) sv_from_parts((str), strlen(str))
 
+/**
+ * Some heavy duty macro bs to make `sv_from` accept most of the cases it needs to.
+ * Even on -O0 it will throw out most of the code in here.
+ */
+#define _SV_AS_CSTR(v) _Generic((v), char *: (v), const char *: (v), default: "")
+#define _SV_AS_SV(v) _Generic((v), char *: (String_View){0}, const char *: (String_View){0}, default: (v))
+#define _SV_MAYBE_LIT(v, lit) sizeof(lit) == sizeof(char *) ? sv_from_cstr(_SV_AS_CSTR(v)) : sv_from_parts(_SV_AS_CSTR(v), sizeof(lit) - 1)
+#define _sv_from_value(x) ({                           \
+  auto _sfx = (x);                                     \
+  _Generic(_sfx,                                       \
+      String_View: _sfx,                               \
+      char *: _SV_MAYBE_LIT(_sfx, x),                  \
+      const char *: _SV_MAYBE_LIT(_sfx, x),            \
+      default: ({                                      \
+             auto __sfx = _SV_AS_SV(_sfx);             \
+             const char *const data = __sfx.data;      \
+             sv_from_parts((char *)data, __sfx.count); \
+           }));                                        \
+})
+#define _SV_NARGS(...) THIRD_ARG(__VA_ARGS__, 2, 1, 0)
+#define _sv_from_n1(x) _sv_from_value(x)                  /* ((expr))          */
+#define _sv_from_n2(x) sv_from_parts x                    /* (ptr, len)        */
+#define _sv_from_p0(x) _sv_from_value(x)                  /* not parenthesized */
+#define _sv_from_p1(x) CONCAT(_sv_from_n, _SV_NARGS x)(x) /* parenthesized     */
+#define _SV_PROBE(...) ~, 1
+#define _SV_IS_PAREN_(x) SECOND_ARG(_SV_PROBE x, 0)
+#define _SV_IS_PAREN(x) _SV_IS_PAREN_(_SV_PROBE x)
+/** Creates a `String_View`. */
+#define sv_from(x) CONCAT(_sv_from_p, _SV_IS_PAREN(x))(x)
+
 static inline bool sv__eq(String_View a, String_View b) {
   if (a.count != b.count) return false;
   return memcmp(a.data, b.data, a.count) == 0;
 }
 /** Compares two string views. */
-#define sv_eq(a, b) sv__eq(sv_from_like(a), sv_from_like(b))
+#define sv_eq(a, b) sv__eq(sv_from(a), sv_from(b))
+
+static inline bool sv__ieq(String_View a, String_View b) {
+  if (a.count != b.count) return false;
+  for (size_t index = 0; index < a.count; index += 1) {
+    int ai = tolower((int)(unsigned char)a.data[index]);
+    int bi = tolower((int)(unsigned char)b.data[index]);
+    if (ai != bi) return false;
+  }
+  return true;
+}
+/** Case-insensitively compares two string views. */
+#define sv_ieq(a, b) sv__ieq(sv_from(a), sv_from(b))
 
 static inline bool sv__ends_with(String_View sv, String_View suffix) {
   if (sv.count < suffix.count) return false;
@@ -281,14 +323,14 @@ static inline bool sv__ends_with(String_View sv, String_View suffix) {
   return memcmp(tail, suffix.data, suffix.count) == 0;
 }
 /** Returns `true` if `sv` starts with `prefix`. */
-#define sv_ends_with(sv, suffix) sv__ends_with(sv_from_like(sv), sv_from_like(suffix))
+#define sv_ends_with(sv, suffix) sv__ends_with(sv_from(sv), sv_from(suffix))
 
 static inline bool sv__starts_with(String_View sv, String_View prefix) {
   if (sv.count < prefix.count) return false;
   return memcmp(sv.data, prefix.data, prefix.count) == 0;
 }
 /** Returns `true` if `sv` ends with `suffix`. */
-#define sv_starts_with(sv, prefix) sv__starts_with(sv_from_like(sv), sv_from_like(prefix))
+#define sv_starts_with(sv, prefix) sv__starts_with(sv_from(sv), sv_from(prefix))
 
 static inline String_View sv__chop_left(String_View *sv, size_t count) {
   if (count > sv->count) count = sv->count;
@@ -327,30 +369,30 @@ static inline String_View sv__chop_right(String_View *sv, size_t count) {
 ssize_t sv__find_int(String_View sv, int (*predicate)(int x));
 ssize_t sv__find_i(String_View sv, bool (*predicate)(char character, size_t index));
 ssize_t sv__find(String_View sv, bool (*predicate)(char character));
-#define sv_find(sv, predicate) _Generic((predicate),                                            \
-    int (*predicate)(int x): sv__find_int(sv_from_like(sv), (predicate)),                       \
-    bool (*predicate)(char character, size_t index): sv__find_i(sv_from_like(sv), (predicate)), \
-    bool (*predicate)(char character): sv__find(sv_from_like(sv), (predicate)))
+#define sv_find(sv, predicate) _Generic((predicate),                                       \
+    int (*predicate)(int x): sv__find_int(sv_from(sv), (predicate)),                       \
+    bool (*predicate)(char character, size_t index): sv__find_i(sv_from(sv), (predicate)), \
+    bool (*predicate)(char character): sv__find(sv_from(sv), (predicate)))
 
 ssize_t sv__find_right_int(String_View sv, int (*predicate)(int x));
 ssize_t sv__find_right_i(String_View sv, bool (*predicate)(char character, size_t index));
 ssize_t sv__find_right(String_View sv, bool (*predicate)(char character));
-#define sv_find_right(sv, predicate) _Generic((predicate),                                            \
-    int (*predicate)(int x): sv__find_right_int(sv_from_like(sv), (predicate)),                       \
-    bool (*predicate)(char character, size_t index): sv__find_right_i(sv_from_like(sv), (predicate)), \
-    bool (*predicate)(char character): sv__find_right(sv_from_like(sv), (predicate)))
+#define sv_find_right(sv, predicate) _Generic((predicate),                                       \
+    int (*predicate)(int x): sv__find_right_int(sv_from(sv), (predicate)),                       \
+    bool (*predicate)(char character, size_t index): sv__find_right_i(sv_from(sv), (predicate)), \
+    bool (*predicate)(char character): sv__find_right(sv_from(sv), (predicate)))
 
 ssize_t sv__find_char(String_View sv, char character);
-#define sv_find_char(sv, character) sv__find_char(sv_from_like(sv), (character))
+#define sv_find_char(sv, character) sv__find_char(sv_from(sv), (character))
 
 ssize_t sv__find_right_char(String_View sv, char character);
-#define sv_find_right_char(sv, character) sv__find_right_char(sv_from_like(sv), (character))
+#define sv_find_right_char(sv, character) sv__find_right_char(sv_from(sv), (character))
 
 ssize_t sv__find_sv(String_View sv, String_View subsv);
-#define sv_find_sv(sv, subsv) sv__find_sv(sv_from_like(sv), sv_from_like(subsv))
+#define sv_find_sv(sv, subsv) sv__find_sv(sv_from(sv), sv_from(subsv))
 
 ssize_t sv__find_right_sv(String_View sv, String_View subsv);
-#define sv_find_right_sv(sv, subsv) sv__find_right_sv(sv_from_like(sv), sv_from_like(subsv))
+#define sv_find_right_sv(sv, subsv) sv__find_right_sv(sv_from(sv), sv_from(subsv))
 
 /** Chops prefix while `expr` evaluates to true. Same as `da_slice_chop_while_expr`. */
 #define sv_chop_while_expr(sv, id, expr) da_slice_chop_while_expr((sv), id, expr)
@@ -486,7 +528,7 @@ size_t sb__append_pad_align(String_Builder *sb, size_t size, char filler) {
 }
 
 ssize_t sv__find_int(String_View sv, int (*predicate)(int x)) {
-  return sv_find_expr(sv, character, (bool)predicate((int)*character));
+  return sv_find_expr(sv, character, (bool)predicate((int)(unsigned char)*character));
 }
 
 ssize_t sv__find_i(String_View sv, bool (*predicate)(char character, size_t index)) {
@@ -498,7 +540,7 @@ ssize_t sv__find(String_View sv, bool (*predicate)(char character)) {
 }
 
 ssize_t sv__find_right_int(String_View sv, int (*predicate)(int x)) {
-  return sv_find_right_expr(sv, character, (bool)predicate((int)*character));
+  return sv_find_right_expr(sv, character, (bool)predicate((int)(unsigned char)*character));
 }
 
 ssize_t sv__find_right_i(String_View sv, bool (*predicate)(char character, size_t index)) {
@@ -530,7 +572,7 @@ ssize_t sv__find_right_sv(String_View sv, String_View subsv) {
 }
 
 String_View sv__chop_while_int(String_View *sv, int (*predicate)(int x)) {
-  return sv_chop_while_expr(sv, character, (bool)predicate((int)*character));
+  return sv_chop_while_expr(sv, character, (bool)predicate((int)(unsigned char)*character));
 }
 
 String_View sv__chop_while_i(String_View *sv, bool (*predicate)(char character, size_t index)) {
@@ -542,7 +584,7 @@ String_View sv__chop_while(String_View *sv, bool (*predicate)(char character)) {
 }
 
 String_View sv__chop_right_while_int(String_View *sv, int (*predicate)(int x)) {
-  return sv_chop_right_while_expr(sv, character, (bool)predicate((int)*character));
+  return sv_chop_right_while_expr(sv, character, (bool)predicate((int)(unsigned char)*character));
 }
 
 String_View sv__chop_right_while_i(String_View *sv, bool (*predicate)(char character, size_t index)) {
@@ -554,7 +596,7 @@ String_View sv__chop_right_while(String_View *sv, bool (*predicate)(char charact
 }
 
 String_View sv__chop_by_delim_int(String_View *sv, int (*predicate)(int x)) {
-  return sv_chop_by_delim_expr(sv, character, (bool)predicate((int)*character));
+  return sv_chop_by_delim_expr(sv, character, (bool)predicate((int)(unsigned char)*character));
 }
 
 String_View sv__chop_by_delim_i(String_View *sv, bool (*predicate)(char character, size_t index)) {
@@ -566,7 +608,7 @@ String_View sv__chop_by_delim(String_View *sv, bool (*predicate)(char character)
 }
 
 String_View sv__chop_right_by_delim_int(String_View *sv, int (*predicate)(int x)) {
-  return sv_chop_right_by_delim_expr(sv, character, (bool)predicate((int)*character));
+  return sv_chop_right_by_delim_expr(sv, character, (bool)predicate((int)(unsigned char)*character));
 }
 
 String_View sv__chop_right_by_delim(String_View *sv, bool (*predicate)(char character)) {

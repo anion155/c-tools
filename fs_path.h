@@ -86,6 +86,7 @@ Fs_Path fs__path_parse(String_View str);
 #define fs_path_parse_strlit(str) fs__path_parse(sv_from_strlit(str))
 
 Fs_Path fs_path_join(Fs_Path base, Fs_Path other);
+#define fs_path_join_sv(base, str) fs_path_join((base), fs__path_parse(sv_from(str)))
 
 String_View fs_path_file_name(Fs_Path path);
 String_View fs_path_file_ext(Fs_Path path);

@@ -1,5 +1,5 @@
 /**
- * abort.h - 0.1.0 - Public Domain - https://github.com/anion155/c-tools
+ * abort.h - 0.1.1 - Public Domain - https://github.com/anion155/c-tools
  *
  * Abort utilities for c23.
  *
@@ -15,6 +15,7 @@
 #include <defines.h>
 #include <stdarg.h>
 #include <stdio.h>
+#include <stdlib.h>
 
 [[noreturn]] static inline void panicf(const char *file, int line, const char *label, PRINTF_FMT_PARAM const char *format, ...) PRINTF_ATTRIBUTE(4, 5);
 static inline void panicf(const char *file, int line, const char *label, const char *format, ...) {

@@ -1,5 +1,5 @@
 /**
- * defines.h - 0.4.0 - Public Domain - https://github.com/anion155/c-tools
+ * defines.h - 0.5.0 - Public Domain - https://github.com/anion155/c-tools
  *
  * Preprocessor utilities for c.
  */
@@ -26,6 +26,10 @@
 
 /** 'No operation' macro. */
 #define NOOP() (void)0
+
+/** Macro to create concat tokens. */
+#define _CONCAT(x, y) x##y
+#define CONCAT(x, y) _CONCAT(x, y)
 
 #define _STRINGIFY(x) #x
 /** Macro to create string literal from tokens. */

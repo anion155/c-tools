@@ -1,5 +1,5 @@
 /**
- * da.h - 0.3.0 - Public Domain - https://github.com/anion155/c-tools
+ * da.h - 0.3.1 - Public Domain - https://github.com/anion155/c-tools
  *
  * Dynamic Array utilities for c23.
  *
@@ -466,20 +466,20 @@
  * - `id##_data` - pointer to start of the array,
  * - `id##_count` - count of the array.
  */
-#define da_slice_chop_by_delim_expr(das, id, expr) ({     \
-  typeof(*(das)) *_das_cde_ = (das);                      \
-  size_t _index_ = da_find_expr(*_das_cde_, id, !(expr)); \
-  typeof(*(das)) _head_;                                  \
-  if (_index_ >= _das_cde_->count) {                      \
-    _head_.data = NULL;                                   \
-    _head_.count = _das_cde_->count;                      \
-    _das_cde_->data += _das_cde_->count;                  \
-    _das_cde_->count = 0;                                 \
-  } else {                                                \
-    _head_ = da_slice_chop_left(_das_cde_, _index_ + 1);  \
-    _head_.count -= 1;                                    \
-  }                                                       \
-  _head_;                                                 \
+#define da_slice_chop_by_delim_expr(das, id, expr) ({    \
+  typeof(*(das)) *_das_cde_ = (das);                     \
+  size_t _index_ = da_find_expr(*_das_cde_, id, (expr)); \
+  typeof(*(das)) _head_;                                 \
+  if (_index_ >= _das_cde_->count) {                     \
+    _head_.data = NULL;                                  \
+    _head_.count = _das_cde_->count;                     \
+    _das_cde_->data += _das_cde_->count;                 \
+    _das_cde_->count = 0;                                \
+  } else {                                               \
+    _head_ = da_slice_chop_left(_das_cde_, _index_ + 1); \
+    _head_.count -= 1;                                   \
+  }                                                      \
+  _head_;                                                \
 })
 
 /**

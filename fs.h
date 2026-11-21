@@ -245,7 +245,7 @@ Fs_Path fs_executable_path() {
 #elif defined(__APPLE__)
   uint32_t size = PATH_MAX + 1;
   int ns_result = _NSGetExecutablePath(buf, &size);
-  ASSERT(ns_result, "failed to get executable path");
+  ASSERT(ns_result == 0, "failed to get executable path");
 #else
   TODO("fs_executable_path is not implemented for this platform\n");
 #endif
