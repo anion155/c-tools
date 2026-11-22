@@ -274,7 +274,11 @@ static inline void string_assign(String *dst, String src) {
  */
 #define _SV_AS_CSTR(v) _Generic((v), char *: (v), const char *: (v), default: "")
 #define _SV_AS_SV(v) _Generic((v), char *: (String_View){0}, const char *: (String_View){0}, default: (v))
-#define _SV_MAYBE_LIT(v, lit) sizeof(lit) == sizeof(char *) ? sv_from_cstr(_SV_AS_CSTR(v)) : sv_from_parts(_SV_AS_CSTR(v), sizeof(lit) - 1)
+#define _SV_MAYBE_LIT(v, lit) ({                                                             \
+  char *_sml = (char *)_SV_AS_CSTR(v);                                                       \
+  UNUSED(v);                                                                                 \
+  sizeof(lit) == sizeof(char *) ? sv_from_cstr(_sml) : sv_from_parts(_sml, sizeof(lit) - 1); \
+})
 #define _sv_from_value(x) ({                           \
   auto _sfx = (x);                                     \
   _Generic(_sfx,                                       \
