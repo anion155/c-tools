@@ -3,7 +3,7 @@
     {
       "name": "Mac",
       "includePath": ["${workspaceFolder}/**"],
-      "defines": ["constexpr=static const"],
+      "defines": ["constexpr=static const", "CARGS_IMPL"],
       "compilerPath": "/usr/bin/clang",
       "cStandard": "gnu23",
       "cppStandard": "c++23",
