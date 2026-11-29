@@ -57,6 +57,25 @@
 #define THIRD_ARG(a, b, c, ...) c
 /** Macro that expands to forth argument. */
 #define FORTH_ARG(a, b, c, d, ...) d
+/** Macro that expands to fifth argument. */
+#define FIFTH_ARG(a, b, c, d, e, ...) e
+/** Macro that expands to sixth argument. */
+#define SIXTH_ARG(a, b, c, d, e, f, ...) f
+/** Macro that expands to seventh argument. */
+#define SEVENTH_ARG(a, b, c, d, e, f, g, ...) g
+/** Macro that expands to eight argument. */
+#define EIGHT_ARG(a, b, c, d, e, f, g, h, ...) h
+/** Macro that expands to ninth argument. */
+#define NINTH_ARG(a, b, c, d, e, f, g, h, i, ...) i
+/** Macro that expands to tenth argument. */
+#define TENTH_ARG(a, b, c, d, e, f, g, h, i, j, ...) j
+
+/** Get number of arguments passed. */
+#define NARGS(...) TENTH_ARG(__VA_ARGS__ __VA_OPT__(, ) 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+#define _IS_PAREN_PROBE(...) ~, 1
+#define _IS_PAREN_(x) SECOND_ARG(_IS_PAREN_PROBE x, 0)
+/** Check if argument `x` enclosed in parens (1) or not (0). */
+#define IS_PAREN(x) _IS_PAREN_(_IS_PAREN_PROBE x)
 
 /** Macro that expands to first argument in __VA_ARGS__, or to d. */
 #define WITH_DEFAULT(d, ...) SECOND_ARG(__VA_OPT__(, ) __VA_ARGS__, d)

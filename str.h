@@ -1,5 +1,5 @@
 /**
- * str.h - 0.6.0 - Public Domain - https://github.com/anion155/c-tools
+ * str.h - 0.6.1 - Public Domain - https://github.com/anion155/c-tools
  *
  * String utilities for c23.
  *
@@ -67,10 +67,10 @@ String_Builder *sb_null_terminate(String_Builder *sb);
  * Appends a single character.
  * Returns number of characters added.
  */
-static inline size_t sb_append(String_Builder *sb, char character) {
-  if (sb) da_append(sb, character);
-  return 1;
-}
+#define sb_append(sb, ...) ({                                                                            \
+  if (sb) da_append_many_n(sb, ((char[]){__VA_ARGS__}), (sizeof((char[]){__VA_ARGS__}) / sizeof(char))); \
+  sizeof((char[]){__VA_ARGS__}) / sizeof(char);                                                          \
+})
 /**
  * Appends `count` characters from `buffer`.
  * Returns number of characters added.
@@ -108,7 +108,7 @@ static inline size_t sb__append_sv(String_Builder *sb, String_View sv) {
  * Appends a `String_View` compatible value.
  * Returns number of characters added.
  */
-#define sb_append_sv(sb, sv) sb__append_sv((sb), sv_from((sv)))
+#define sb_append_sv(sb, sv) sb__append_sv((sb), sv_from(sv))
 /**
  * Appends `character` repeated `count` times.
  * Returns number of characters added.
@@ -291,16 +291,12 @@ static inline void string_assign(String *dst, String src) {
              sv_from_parts((char *)data, __sfx.count); \
            }));                                        \
 })
-#define _SV_NARGS(...) THIRD_ARG(__VA_ARGS__, 2, 1, 0)
-#define _sv_from_n1(x) _sv_from_value(x)                  /* ((expr))          */
-#define _sv_from_n2(x) sv_from_parts x                    /* (ptr, len)        */
-#define _sv_from_p0(x) _sv_from_value(x)                  /* not parenthesized */
-#define _sv_from_p1(x) CONCAT(_sv_from_n, _SV_NARGS x)(x) /* parenthesized     */
-#define _SV_PROBE(...) ~, 1
-#define _SV_IS_PAREN_(x) SECOND_ARG(_SV_PROBE x, 0)
-#define _SV_IS_PAREN(x) _SV_IS_PAREN_(_SV_PROBE x)
+#define _sv_from_n1(x) _sv_from_value(x)              /* ((expr))          */
+#define _sv_from_n2(x) sv_from_parts x                /* (ptr, len)        */
+#define _sv_from_p0(x) _sv_from_value(x)              /* not parenthesized */
+#define _sv_from_p1(x) CONCAT(_sv_from_n, NARGS x)(x) /* parenthesized     */
 /** Creates a `String_View`. */
-#define sv_from(x) CONCAT(_sv_from_p, _SV_IS_PAREN(x))(x)
+#define sv_from(x) CONCAT(_sv_from_p, IS_PAREN(x))(x)
 
 static inline bool sv__eq(String_View a, String_View b) {
   if (a.count != b.count) return false;
@@ -329,12 +325,27 @@ static inline bool sv__ends_with(String_View sv, String_View suffix) {
 /** Returns `true` if `sv` starts with `prefix`. */
 #define sv_ends_with(sv, suffix) sv__ends_with(sv_from(sv), sv_from(suffix))
 
+static inline bool sv__ends_with_i(String_View sv, String_View suffix) {
+  if (sv.count < suffix.count) return false;
+  char *tail = sv.data + sv.count - suffix.count;
+  return sv__ieq(sv, sv_from_parts(tail, suffix.count));
+}
+/** Returns `true` if `sv` starts with `prefix`, case-insensitive. */
+#define sv_ends_with_i(sv, suffix) sv__ends_with_i(sv_from(sv), sv_from(suffix))
+
 static inline bool sv__starts_with(String_View sv, String_View prefix) {
   if (sv.count < prefix.count) return false;
   return memcmp(sv.data, prefix.data, prefix.count) == 0;
 }
 /** Returns `true` if `sv` ends with `suffix`. */
 #define sv_starts_with(sv, prefix) sv__starts_with(sv_from(sv), sv_from(prefix))
+
+static inline bool sv__starts_with_i(String_View sv, String_View prefix) {
+  if (sv.count < prefix.count) return false;
+  return sv__ieq(sv_from_parts(sv.data, prefix.count), prefix);
+}
+/** Returns `true` if `sv` ends with `suffix`, case-insensitive. */
+#define sv_starts_with_i(sv, prefix) sv__starts_with_i(sv_from(sv), sv_from(prefix))
 
 static inline String_View sv__chop_left(String_View *sv, size_t count) {
   if (count > sv->count) count = sv->count;
