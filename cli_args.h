@@ -13,7 +13,6 @@
     CA_Options_Context *ca_options = ca_sequence_append(&ca, "options", &make_ca_options());
     bool *flag_ccjson = ca_options_append_bool(ca_options, "ccjson", "Disable creation of compile_commands.json", true);
     CA_Flag_State *flag_clear = ca_options_append_flag_state(ca_options, "c", "Clear terminal before running");
-    // ca_options_append_help(ca_options, &ca.base);
 
     CA_Commands_Context *ca_commands = ca_sequence_append(&ca, "commands", &make_ca_commands());
     CA_Command *cm_build = ca_commands->default_command = ca_commands_append(ca_commands, "build", "Build project");
@@ -21,12 +20,14 @@
     intmax_t *flag_test = ca_options_append_sint(ca_command_get_nested(cm_build, &make_ca_options()), "test", "Test sint", 50);
     CA_Command *cm_run = ca_commands_append(ca_commands, "run", "Run project, with arguments provided after '--'");
     CA_Enum_Values flag_mode_values = make_ca_enum_values({sv_from_strlit("fast"), 45},
-                                                          {sv_from_strlit("slow"), 0},
-                                                          {sv_from_strlit("JoJo"), 0});
+                                                          {sv_from_strlit("slow"), CA_ENUM_AUTO},
+                                                          {sv_from_strlit("JoJo"), CA_ENUM_AUTO});
     intmax_t *flag_mode = ca_options_append_enum(ca_command_get_nested(cm_run, &make_ca_options()), "mode", "Build mode", flag_mode_values);
     CA_Command *cm_clean = ca_commands_append(ca_commands, "clean", "Clean artifacts");
-    auto it_playground = ca_commands_append_nested(ca_commands, "playground", "Build and run playground project", &make_ca_options());
-    intmax_t *flag_build = ca_options_append_enum(it_playground.nested, "build", "Build mode", flag_mode_values);
+    CA_Command *cm_playground = ca_commands_append(ca_commands, "playground", "Build and run playground project");
+    CA_Options_Context ca_pg_options = make_ca_options();
+    ca_command_set_nested(cm_playground, &ca_pg_options.parser);
+    intmax_t *flag_build = ca_options_append_enum(&ca_pg_options, "build", "Build mode", flag_mode_values);
     CA_Command *cm_vendor = ca_commands_append(ca_commands, "vendor", "Sync vendored sources");
     ca_commands_append_help(ca_commands);
 
@@ -47,7 +48,7 @@
       TODO("run");
     } else if (ca_commands->result_command == cm_clean) {
       TODO("clean");
-    } else if (ca_commands->result_command == it_playground.command) {
+    } else if (ca_commands->result_command == cm_playground) {
       printf("  -build = %s\n", ca_enum_find_name_by_value(&flag_mode_values, *flag_build).data);
       TODO("playground");
     } else if (ca_commands->result_command == cm_vendor) {
@@ -133,7 +134,7 @@ typedef struct CA_Find_Result {
   };
 } CA_Find_Result;
 typedef Da(CA_Find_Result, CA_Find_Results) CA_Find_Results;
-void ca__find_nested(CA_Parser_Context *ctx, CA_Find_Results *results, String_View name, const char *breadcrums);
+void ca__find_nested(CA_Parser_Context *ctx, CA_Find_Results *results, String_View name, const char *breadcrumbs);
 #define ca_find_nested(ctx, results, name, ...) ca__find_nested((ctx), (results), (name), WITH_DEFAULT(NULL, __VA_ARGS__))
 
 typedef enum CA_Flag_State {
@@ -166,8 +167,8 @@ typedef Da_Slice(CA_Enum_Pair, CA_Enum_Values) CA_Enum_Values;
 static inline void ca_prepare_enum_values(CA_Enum_Values *values) {
   intmax_t counter = 0;
   da_foreach(*values, pair) {
-    if (pair->value == CA_ENUM_AUTO) counter = pair->value;
-    else pair->value = ++counter;
+    if (pair->value == CA_ENUM_AUTO) pair->value = ++counter;
+    else counter = pair->value;
   }
 }
 static inline CA_Enum_Values ca_enum_values_from_mut(CA_Enum_Values_Mut mut) {
@@ -175,14 +176,14 @@ static inline CA_Enum_Values ca_enum_values_from_mut(CA_Enum_Values_Mut mut) {
   ca_prepare_enum_values(&values);
   return values;
 }
-CA_Enum_Pair *ca_enum_find_pair_by_value(CA_Enum_Values *values, intmax_t value);
-static inline String_View ca_enum_find_name_by_value(CA_Enum_Values *values, intmax_t value) {
+CA_Enum_Pair *ca_enum_find_pair_by_value(const CA_Enum_Values *values, intmax_t value);
+static inline String_View ca_enum_find_name_by_value(const CA_Enum_Values *values, intmax_t value) {
   CA_Enum_Pair *pair = ca_enum_find_pair_by_value(values, value);
   if (!pair) return sv_from_strlit("unknown");
   return pair->name;
 }
-CA_Enum_Pair *ca_enum_find_pair_by_name(CA_Enum_Values *values, String_View name);
-static inline intmax_t ca_enum_find_value_by_name(CA_Enum_Values *values, String_View name, intmax_t default_value) {
+CA_Enum_Pair *ca_enum_find_pair_by_name(const CA_Enum_Values *values, String_View name);
+static inline intmax_t ca_enum_find_value_by_name(const CA_Enum_Values *values, String_View name, intmax_t default_value) {
   CA_Enum_Pair *pair = ca_enum_find_pair_by_name(values, name);
   if (!pair) return default_value;
   return pair->value;
@@ -213,8 +214,8 @@ typedef enum CA_Option_Kind {
   CA_OPTION_KIND_LIST_REF,
   CA_OPTION_KIND_ENUM,
   CA_OPTION_KIND_ENUM_REF,
+  CA_OPTION_KIND_CLOSURE_WITH_ARG,
   CA_OPTION_KIND_CLOSURE,
-  CA_OPTION_KIND_CLOSURE_OPTIONAL,
 } CA_Option_Kind;
 #define _VALUE_REF(Type) \
   {                      \
@@ -257,7 +258,7 @@ typedef struct CA_Options_Context {
   struct CA_Options da;
 } CA_Options_Context;
 #define make_ca_options() ((CA_Options_Context){.parser = {.kind = CA_KIND_OPTIONS}})
-#define ca_options_free(ctx) da_free((ctx))
+#define ca_options_free(ctx) da_free(&(ctx)->da)
 
 CA_Option *ca_options__append(CA_Options_Context *ctx, String_View name, String_View desc, CA_Option_Kind kind);
 #define ca_options_append(ctx, name, desc, ...) ca_options__append((ctx), sv_from(name), sv_from(desc), WITH_DEFAULT(CA_OPTION_KIND_UNSET, __VA_ARGS__))
@@ -268,74 +269,79 @@ static inline void _ca_option_assert_kind(CA_Option *option, CA_Option_Kind kind
 
 static inline CA_Flag_State *ca_option_get_flag_state(CA_Option *option) {
   _ca_option_assert_kind(option, CA_OPTION_KIND_FLAG);
+  option->as_flag.value = CA_FLAG_STATE_UNSET;
   return &option->as_flag.value;
 }
 #define ca_options_append_flag_state(ctx, name, desc) ca_option_get_flag_state(ca_options_append(ctx, name, desc))
 static inline void ca_option_set_flag_state_ref(CA_Option *option, CA_Flag_State *var) {
   _ca_option_assert_kind(option, CA_OPTION_KIND_FLAG_REF);
   option->as_flag.ref = var;
+  *option->as_flag.ref = CA_FLAG_STATE_UNSET;
 }
 #define ca_options_append_flag_state_ref(ctx, name, desc, var) ca_option_set_flag_state_ref(ca_options_append(ctx, name, desc), (var))
 
 #define _GETTERS(name, KIND, type)                                                                  \
   static inline type *ca_option_get_##name(CA_Option *option, type default_value) {                 \
     _ca_option_assert_kind(option, CA_OPTION_KIND_##KIND);                                          \
-    option->as_##name.default_value = default_value;                                                \
+    option->as_##name.default_value = (default_value);                                              \
+    option->as_##name.value = (default_value);                                                      \
     return &option->as_##name.value;                                                                \
   }                                                                                                 \
-  static inline void ca_option_set_##name##_ref(CA_Option *option, type default_value, type *var) { \
+  static inline void ca_option_set_##name##_ref(CA_Option *option, type *var, type default_value) { \
     _ca_option_assert_kind(option, CA_OPTION_KIND_##KIND##_REF);                                    \
     option->as_##name.default_value = default_value;                                                \
     option->as_##name.ref = var;                                                                    \
+    *option->as_##name.ref = (default_value);                                                       \
   }
 _GETTERS(bool, BOOL, bool)
-#define ca_options_append_bool(ctx, name, desc, ...) ca_option_get_bool(ca_options_append(ctx, name, desc), WITH_DEFAULT(true, __VA_ARGS__))
-#define ca_options_append_bool_ref(ctx, name, desc, var, ...) ca_option_set_bool_ref(ca_options_append(ctx, name, desc), WITH_DEFAULT(true, __VA_ARGS__), (var))
+#define ca_options_append_bool(ctx, name, desc, ...) ca_option_get_bool(ca_options_append(ctx, name, desc), WITH_DEFAULT(false, __VA_ARGS__))
+#define ca_options_append_bool_ref(ctx, name, desc, var, ...) ca_option_set_bool_ref(ca_options_append(ctx, name, desc), (var), WITH_DEFAULT(false, __VA_ARGS__))
 _GETTERS(sint, SINT, intmax_t)
-#define ca_options_append_sint(ctx, name, desc, default_value) ca_option_get_sint(ca_options_append(ctx, name, desc), (default_value))
-#define ca_options_append_sint_ref(ctx, name, desc, default_value, var) ca_option_set_sint_ref(ca_options_append(ctx, name, desc), (default_value), (var))
+#define ca_options_append_sint(ctx, name, desc, ...) ca_option_get_sint(ca_options_append(ctx, name, desc), WITH_DEFAULT(0, __VA_ARGS__))
+#define ca_options_append_sint_ref(ctx, name, desc, var, ...) ca_option_set_sint_ref(ca_options_append(ctx, name, desc), (var), WITH_DEFAULT(0, __VA_ARGS__))
 _GETTERS(uint, UINT, uintmax_t)
-#define ca_options_append_uint(ctx, name, desc, default_value) ca_option_get_uint(ca_options_append(ctx, name, desc), (default_value))
-#define ca_options_append_uint_ref(ctx, name, desc, default_value, var) ca_option_set_uint_ref(ca_options_append(ctx, name, desc), (default_value), (var))
+#define ca_options_append_uint(ctx, name, desc, ...) ca_option_get_uint(ca_options_append(ctx, name, desc), WITH_DEFAULT(0, __VA_ARGS__))
+#define ca_options_append_uint_ref(ctx, name, desc, var, ...) ca_option_set_uint_ref(ca_options_append(ctx, name, desc), (var), WITH_DEFAULT(0, __VA_ARGS__))
 _GETTERS(double, DOUBLE, double)
-#define ca_options_append_double(ctx, name, desc, default_value) ca_option_get_double(ca_options_append(ctx, name, desc), (default_value))
-#define ca_options_append_double_ref(ctx, name, desc, default_value, var) ca_option_set_double_ref(ca_options_append(ctx, name, desc), (default_value), (var))
+#define ca_options_append_double(ctx, name, desc, ...) ca_option_get_double(ca_options_append(ctx, name, desc), WITH_DEFAULT(0.0, __VA_ARGS__))
+#define ca_options_append_double_ref(ctx, name, desc, var, ...) ca_option_set_double_ref(ca_options_append(ctx, name, desc), (var), WITH_DEFAULT(0.0, __VA_ARGS__))
 _GETTERS(string, STRING, String_View)
-#define ca_options_append_string(ctx, name, desc, default_value) ca_option_get_string(ca_options_append(ctx, name, desc), (default_value))
-#define ca_options_append_string_ref(ctx, name, desc, default_value, var) ca_option_set_string_ref(ca_options_append(ctx, name, desc), (default_value), (var))
+#define ca_options_append_string(ctx, name, desc, ...) ca_option_get_string(ca_options_append(ctx, name, desc), WITH_DEFAULT((String_View){0}, __VA_ARGS__))
+#define ca_options_append_string_ref(ctx, name, desc, var, ...) ca_option_set_string_ref(ca_options_append(ctx, name, desc), (var), WITH_DEFAULT((String_View){0}, __VA_ARGS__))
 #undef _GETTERS
 
 static inline CA_Option *ca_option__set_enum_values(CA_Option *option, CA_Enum_Values values) {
+  ca_prepare_enum_values(&values);
   da_const_assign(&option->as_enum.values, values);
+  option->as_enum.default_value = CA_ENUM_AUTO;
   return option;
 }
 #define ca_option_set_enum_values(option, values) ca_option__set_enum_values((option), ca_enum_values_arg(values))
-static inline CA_Option *ca_option_set_default_value(CA_Option *option, intmax_t default_value) {
+static inline CA_Option *ca_enum_option_set_default_value(CA_Option *option, intmax_t default_value) {
+  ASSERT(option->kind != CA_OPTION_KIND_ENUM && option->kind != CA_OPTION_KIND_ENUM_REF);
   option->as_enum.default_value = default_value;
   return option;
 }
-static inline CA_Option *ca_option_set_default_name(CA_Option *option, String_View default_name) {
+static inline intmax_t *ca_option_get_enum_value(CA_Option *option, String_View default_name) {
+  _ca_option_assert_kind(option, CA_OPTION_KIND_ENUM);
   option->as_enum.default_value = ca_enum_find_value_by_name(&option->as_enum.values, default_name, CA_ENUM_AUTO);
   ASSERT(option->as_enum.default_value != CA_ENUM_AUTO);
-  return option;
-}
-static inline intmax_t *ca_option_get_enum_value(CA_Option *option) {
-  _ca_option_assert_kind(option, CA_OPTION_KIND_ENUM);
+  option->as_enum.value = option->as_enum.default_value;
   return &option->as_enum.value;
 }
-#define ca_options__append_enum(ctx, _name, desc, values, ...) ({                         \
-  CA_Enum_Values _values = ca_enum_values_arg(values);                                    \
-  CA_Option *_option = ca_options_append(ctx, _name, desc);                               \
-  ca_option__set_enum_values(_option, _values);                                           \
-  ca_option_set_default_name(_option, WITH_DEFAULT(da_first(_values).name, __VA_ARGS__)); \
-  _option;                                                                                \
-})
-#define ca_options_append_enum(ctx, name, desc, values, ...) ca_option_get_enum_value(ca_options__append_enum(ctx, name, desc, values __VA_OPT__(, ) __VA_ARGS__))
-static inline void ca_option_set_enum_value_ref(CA_Option *option, intmax_t *var) {
+static inline void ca_option_set_enum_value_ref(CA_Option *option, intmax_t *var, String_View default_name) {
   _ca_option_assert_kind(option, CA_OPTION_KIND_ENUM_REF);
+  option->as_enum.default_value = ca_enum_find_value_by_name(&option->as_enum.values, default_name, CA_ENUM_AUTO);
+  ASSERT(option->as_enum.default_value != CA_ENUM_AUTO);
   option->as_enum.ref = var;
+  *option->as_enum.ref = option->as_enum.default_value;
 }
-#define ca_options_append_enum_ref(ctx, name, desc, values, var, ...) ca_option_set_enum_value_ref(ca_options__append_enum(ctx, name, desc, values __VA_OPT__(, ) __VA_ARGS__), (var))
+#define ca_options__append_enum(ctx, _name, desc, values) ca_option__set_enum_values( \
+    ca_options_append(ctx, _name, desc),                                              \
+    ca_enum_values_arg(values))
+#define ca_options__default_value_name(values, ...) IF_VA_OPT(sv_from(FIRST_ARG(__VA_ARGS__)), da_first(ca_enum_values_arg(values)).name, __VA_ARGS__)
+#define ca_options_append_enum(ctx, name, desc, values, ...) ca_option_get_enum_value(ca_options__append_enum(ctx, name, desc, values), ca_options__default_value_name(values, __VA_ARGS__))
+#define ca_options_append_enum_ref(ctx, name, desc, values, var, ...) ca_option_set_enum_value_ref(ca_options__append_enum(ctx, name, desc, values), (var), ca_options__default_value_name(values, __VA_ARGS__))
 
 static inline CA_Values_List *ca_option_get_list(CA_Option *option) {
   _ca_option_assert_kind(option, CA_OPTION_KIND_LIST);
@@ -349,15 +355,15 @@ static inline void ca_option_set_list_ref(CA_Option *option, CA_Values_List *var
 #define ca_options_append_list_ref(ctx, name, desc, var) ca_option_set_list_ref(ca_options_append(ctx, name, desc), (var))
 
 static inline void ca_option_closure__define(CA_Option *option, CA_Option_Kind kind, CA_Options_Closure_Fn fn, void *data) {
-  ASSERT(kind == CA_OPTION_KIND_CLOSURE || kind == CA_OPTION_KIND_CLOSURE_OPTIONAL);
+  ASSERT(kind == CA_OPTION_KIND_CLOSURE_WITH_ARG || kind == CA_OPTION_KIND_CLOSURE);
   _ca_option_assert_kind(option, kind);
   option->as_closure.fn = fn;
   option->as_closure.data = data;
 }
+#define ca_option_closure_with_arg_define(option, fn, ...) ca_option_closure__define((option), CA_OPTION_KIND_CLOSURE_WITH_ARG, (fn), WITH_DEFAULT(NULL, __VA_ARGS__))
+#define ca_option_append_closure_with_arg(ctx, name, desc, fn, ...) ca_option_closure_with_arg_define(ca_options_append(ctx, name, desc), (fn)__VA_OPT__(, ) __VA_ARGS__)
 #define ca_option_closure_define(option, fn, ...) ca_option_closure__define((option), CA_OPTION_KIND_CLOSURE, (fn), WITH_DEFAULT(NULL, __VA_ARGS__))
 #define ca_option_append_closure(ctx, name, desc, fn, ...) ca_option_closure_define(ca_options_append(ctx, name, desc), (fn)__VA_OPT__(, ) __VA_ARGS__)
-#define ca_option_closure_optional_define(option, fn, ...) ca_option_closure__define((option), CA_OPTION_KIND_CLOSURE_OPTIONAL, (fn), WITH_DEFAULT(NULL, __VA_ARGS__))
-#define ca_option_append_closure_optional(ctx, name, desc, fn, ...) ca_option_closure_optional_define(ca_options_append(ctx, name, desc), (fn)__VA_OPT__(, ) __VA_ARGS__)
 
 void ca_options_help__define(CA_Option *option, CA_Parser_Context *target);
 #define ca_options_help_define(option, ...) ca_options_help__define((option), WITH_DEFAULT(NULL, __VA_ARGS__))
@@ -367,7 +373,7 @@ void ca_options_help__define(CA_Option *option, CA_Parser_Context *target);
       ca_options_append(_ctx,                                                                     \
                         sv_from(WITH_DEFAULT("help", SECOND_ARG(__VA_ARGS__, ))),                 \
                         sv_from(WITH_DEFAULT("Print help message", THIRD_ARG(__VA_ARGS__, , )))), \
-      WITH_DEFAULT(_ctx->parser, __VA_ARGS__));                                                   \
+      WITH_DEFAULT(&_ctx->parser, __VA_ARGS__));                                                  \
 })
 
 bool ca_options_parse(CA_Options_Context *ctx, int argc, char **argv);
@@ -378,7 +384,7 @@ static inline void ca_options_print__report(CA_Options_Context *ctx, FILE *strea
 }
 #define ca_options_print_report(ctx, stream, ...) ca_options_print__report((ctx), (stream), WITH_DEFAULT(NULL, __VA_ARGS__))
 void ca_options_print_subusage(CA_Options_Context *ctx, FILE *stream);
-void ca_options__find_nested(CA_Options_Context *ctx, CA_Find_Results *results, String_View name, const char *breadcrums);
+void ca_options__find_nested(CA_Options_Context *ctx, CA_Find_Results *results, String_View name, const char *breadcrumbs);
 #define ca_options_find_nested(ctx, results, name, ...) ca_options__find_nested((ctx), (results), sv_from(name), WITH_DEFAULT(NULL, __VA_ARGS__))
 
 typedef struct CA_Commands_Context CA_Commands_Context;
@@ -410,30 +416,19 @@ typedef struct CA_Commands_Context {
   CA_Command *result_command;
 } CA_Commands_Context;
 #define make_ca_commands() ((CA_Commands_Context){.parser = {.kind = CA_KIND_COMMANDS}})
-#define ca_commands_free(ctx) da_free(ctx)
+#define ca_commands_free(ctx) da_free(&(ctx)->da)
 
 CA_Command *ca_commands__append(CA_Commands_Context *ctx, String_View name, String_View desc, CA_Command_Kind kind);
 #define ca_commands_append(ctx, name, desc, ...) ca_commands__append((ctx), sv_from(name), sv_from(desc), WITH_DEFAULT(CA_COMMAND_KIND_REGULAR, __VA_ARGS__))
 #define ca_commands_append_regular(ctx, name, desc) ca_commands_append(ctx, name, desc)
-static inline CA_Parser_Context *ca_command_set_nested(CA_Command *command, CA_Parser_Context *nested) {
+static inline CA_Command *ca_command_set_nested(CA_Command *command, CA_Parser_Context *nested) {
   if (command->kind == CA_COMMAND_KIND_REGULAR) command->kind = CA_COMMAND_KIND_NESTED;
   ASSERT(command->kind == CA_COMMAND_KIND_NESTED);
   command->as_nested = nested;
   nested->parent = &command->ctx->parser;
-  return nested;
+  return command;
 }
-#define ca_command_get_nested(command, nested) ({                                                     \
-  CA_Command *_command = (command);                                                                   \
-  CA_Parser_Context *_nested;                                                                         \
-  if (_command->kind == CA_COMMAND_KIND_NESTED && _command->as_nested) _nested = _command->as_nested; \
-  else _nested = ca_command_set_nested(_command, (CA_Parser_Context *)(nested));                      \
-  (typeof(nested))(_nested);                                                                          \
-})
-#define ca_commands_append_nested(ctx, name, desc, _nested) ({                                                   \
-  CA_Command *_command = ca_commands_append(ctx, name, desc, CA_COMMAND_KIND_NESTED);                            \
-  typeof(_nested) __nested = ((typeof(_nested))ca_command_set_nested(_command, (CA_Parser_Context *)(_nested))); \
-  (struct { CA_Command *command; typeof(__nested) nested; }){.command = _command, .nested = __nested};                                                         \
-})
+#define ca_command_get_nested(command, nested) ((typeof(nested))(((command)->kind == CA_COMMAND_KIND_NESTED && (command)->as_nested) ? ((command)->as_nested) : ca_command_set_nested((command), (CA_Parser_Context *)(nested))->as_nested))
 static inline CA_Command *ca_command__define_closure(CA_Command *command, String_View usage, CA_Command_Fn fn, void *data) {
   if (command->kind == CA_COMMAND_KIND_REGULAR) command->kind = CA_COMMAND_KIND_CLOSURE;
   ASSERT(command->kind == CA_COMMAND_KIND_CLOSURE);
@@ -460,7 +455,7 @@ static inline void ca_commands_print__report(CA_Commands_Context *ctx, FILE *str
 }
 #define ca_commands_print_report(ctx, stream, ...) ca_commands_print__report((ctx), (stream), WITH_DEFAULT(NULL, __VA_ARGS__))
 void ca_commands_print_subusage(CA_Commands_Context *ctx, FILE *stream);
-void ca_commands__find_nested(CA_Commands_Context *ctx, CA_Find_Results *results, String_View name, const char *breadcrums);
+void ca_commands__find_nested(CA_Commands_Context *ctx, CA_Find_Results *results, String_View name, const char *breadcrumbs);
 #define ca_commands_find_nested(ctx, results, name, ...) ca_commands__find_nested((ctx), (results), sv_from(name), WITH_DEFAULT(NULL, __VA_ARGS__))
 
 typedef struct CA_Sequence_Item {
@@ -473,7 +468,7 @@ typedef struct CA_Sequence_Context {
   struct CA_Sequence da;
 } CA_Sequence_Context;
 #define make_ca_sequence() ((CA_Sequence_Context){.parser = {.kind = CA_KIND_SEQUENCE}})
-#define ca_sequence_free(ctx) da_free(ctx)
+#define ca_sequence_free(ctx) da_free(&(ctx)->da)
 CA_Parser_Context *ca_sequence__append(CA_Sequence_Context *ctx, String_View name, CA_Parser_Context *nested);
 #define ca_sequence_append(ctx, name, nested) ((typeof(nested))ca_sequence__append((ctx), sv_from(name), (CA_Parser_Context *)(nested)))
 
@@ -484,7 +479,7 @@ static inline void ca_sequence_print__report(CA_Sequence_Context *ctx, FILE *str
 }
 #define ca_sequence_print_report(ctx, stream, ...) ca_sequence_print__report((ctx), (stream), WITH_DEFAULT(NULL, __VA_ARGS__))
 void ca_sequence_print_subusage(CA_Sequence_Context *ctx, FILE *stream);
-void ca_sequence__find_nested(CA_Sequence_Context *ctx, CA_Find_Results *results, String_View name, const char *breadcrums);
+void ca_sequence__find_nested(CA_Sequence_Context *ctx, CA_Find_Results *results, String_View name, const char *breadcrumbs);
 #define ca_sequence_find_nested(ctx, results, name, ...) ca_sequence__find_nested((ctx), (results), sv_from(name), WITH_DEFAULT(NULL, __VA_ARGS__))
 
 #endif // CLI_ARGS_H
@@ -502,7 +497,7 @@ void ca_sequence__find_nested(CA_Sequence_Context *ctx, CA_Find_Results *results
 #include <inttypes.h>
 #include <str.h>
 
-String_View ca_args_shift(CA_Parser_Context *ctx) {
+static String_View ca_args_shift(CA_Parser_Context *ctx) {
   ASSERT(ctx->rest_argc > 0, "no arguments left");
   char *result = *ctx->rest_argv;
   ctx->rest_argv += 1;
@@ -545,7 +540,6 @@ String_View ca_error_message(CA_Error_Number error) {
     case CA_FLAGS_ERROR_INVALID_VALUE: return sv_from_strlit("invalid value provided");
     case CA_COMMANDS_ERROR_NO_COMMAND: return sv_from_strlit("no command provided");
     case CA_COMMANDS_ERROR_UNKNOWN_COMMAND: return sv_from_strlit("unknown command");
-    default: UNREACHABLE();
   }
   UNREACHABLE();
 }
@@ -565,14 +559,16 @@ bool ca_parse(CA_Parser_Context *ctx, int argc, char **argv) {
     case CA_KIND_COMMANDS: return ca_commands_parse((CA_Commands_Context *)ctx, argc, argv) != NULL;
     case CA_KIND_SEQUENCE: return ca_sequence_parse((CA_Sequence_Context *)ctx, argc, argv);
   }
+  UNREACHABLE();
 }
 
 void ca_print_info(CA_Parser_Context *ctx, FILE *stream, size_t indent) {
   switch (ctx->kind) {
-    case CA_KIND_OPTIONS: return ca_options_print_info((CA_Options_Context *)ctx, stream, indent);
-    case CA_KIND_COMMANDS: return ca_commands_print_info((CA_Commands_Context *)ctx, stream, indent);
-    case CA_KIND_SEQUENCE: return ca_sequence_print_info((CA_Sequence_Context *)ctx, stream, indent);
+    case CA_KIND_OPTIONS: ca_options_print_info((CA_Options_Context *)ctx, stream, indent); return;
+    case CA_KIND_COMMANDS: ca_commands_print_info((CA_Commands_Context *)ctx, stream, indent); return;
+    case CA_KIND_SEQUENCE: ca_sequence_print_info((CA_Sequence_Context *)ctx, stream, indent); return;
   }
+  UNREACHABLE();
 }
 
 void ca_print__report(CA_Parser_Context *ctx, FILE *stream, const char *breadcrumbs) {
@@ -581,6 +577,7 @@ void ca_print__report(CA_Parser_Context *ctx, FILE *stream, const char *breadcru
     ca_with_breadcrumbs(ctx, breadcrumbs, breadcrumbs_parent) {
       ca_print__report(breadcrumbs_ctx, stream, breadcrumbs.data);
     }
+    return;
   }
   fprintf(stream, "ERROR: ");
   if (breadcrumbs && breadcrumbs[0]) fprintf(stream, "%s: ", breadcrumbs);
@@ -594,10 +591,11 @@ void ca_print__report(CA_Parser_Context *ctx, FILE *stream, const char *breadcru
 
 void ca_print_subusage(CA_Parser_Context *ctx, FILE *stream) {
   switch (ctx->kind) {
-    case CA_KIND_OPTIONS: return ca_options_print_subusage((CA_Options_Context *)ctx, stream);
-    case CA_KIND_COMMANDS: return ca_commands_print_subusage((CA_Commands_Context *)ctx, stream);
-    case CA_KIND_SEQUENCE: return ca_sequence_print_subusage((CA_Sequence_Context *)ctx, stream);
+    case CA_KIND_OPTIONS: ca_options_print_subusage((CA_Options_Context *)ctx, stream); return;
+    case CA_KIND_COMMANDS: ca_commands_print_subusage((CA_Commands_Context *)ctx, stream); return;
+    case CA_KIND_SEQUENCE: ca_sequence_print_subusage((CA_Sequence_Context *)ctx, stream); return;
   }
+  UNREACHABLE();
 }
 
 void ca__print_usage(CA_Parser_Context *ctx, FILE *stream, const char *breadcrumbs, bool print_subusage) {
@@ -618,18 +616,22 @@ void ca__print_help(CA_Parser_Context *ctx, FILE *stream, const char *breadcrumb
 }
 
 void ca_print_affected_help(CA_Parser_Context *ctx, FILE *stream) {
-  if (ctx->error != CA_GENERIC_ERROR_NESTED) return ca__print_help(ctx, stream, NULL);
+  if (ctx->error != CA_GENERIC_ERROR_NESTED) {
+    ca__print_help(ctx, stream, NULL);
+    return;
+  }
   ca_with_breadcrumbs(ctx, breadcrumbs) {
     ca__print_help(breadcrumbs_ctx, stream, breadcrumbs.data);
   }
 }
 
-void ca__find_nested(CA_Parser_Context *ctx, CA_Find_Results *results, String_View name, const char *breadcrums) {
+void ca__find_nested(CA_Parser_Context *ctx, CA_Find_Results *results, String_View name, const char *breadcrumbs) {
   switch (ctx->kind) {
-    case CA_KIND_OPTIONS: return ca_options__find_nested((CA_Options_Context *)ctx, results, name, breadcrums);
-    case CA_KIND_COMMANDS: return ca_commands__find_nested((CA_Commands_Context *)ctx, results, name, breadcrums);
-    case CA_KIND_SEQUENCE: return ca_sequence__find_nested((CA_Sequence_Context *)ctx, results, name, breadcrums);
+    case CA_KIND_OPTIONS: ca_options__find_nested((CA_Options_Context *)ctx, results, name, breadcrumbs); return;
+    case CA_KIND_COMMANDS: ca_commands__find_nested((CA_Commands_Context *)ctx, results, name, breadcrumbs); return;
+    case CA_KIND_SEQUENCE: ca_sequence__find_nested((CA_Sequence_Context *)ctx, results, name, breadcrumbs); return;
   }
+  UNREACHABLE();
 }
 
 CA_Option *ca_options__append(CA_Options_Context *ctx, String_View name, String_View desc, CA_Option_Kind kind) {
@@ -640,12 +642,12 @@ CA_Option *ca_options__append(CA_Options_Context *ctx, String_View name, String_
   return option;
 }
 
-CA_Enum_Pair *ca_enum_find_pair_by_name(CA_Enum_Values *values, String_View name) {
+CA_Enum_Pair *ca_enum_find_pair_by_name(const CA_Enum_Values *values, String_View name) {
   size_t pair_index = da_find_expr(*values, pair, sv_ieq(name, pair->name));
   if (pair_index >= values->count) return NULL;
   return &values->data[pair_index];
 }
-CA_Enum_Pair *ca_enum_find_pair_by_value(CA_Enum_Values *values, intmax_t value) {
+CA_Enum_Pair *ca_enum_find_pair_by_value(const CA_Enum_Values *values, intmax_t value) {
   size_t pair_index = da_find_expr(*values, pair, pair->value == value);
   if (pair_index >= values->count) return NULL;
   return &values->data[pair_index];
@@ -661,11 +663,46 @@ CA_Error_Number ca_options_help_closure(CA_Options_Closure_Data data) {
   exit(0);
 }
 void ca_options_help__define(CA_Option *option, CA_Parser_Context *target) {
-  _ca_option_assert_kind(option, CA_OPTION_KIND_CLOSURE_OPTIONAL);
+  _ca_option_assert_kind(option, CA_OPTION_KIND_CLOSURE);
   option->as_closure.fn = ca_options_help_closure;
   option->as_closure.data = target;
 }
 
+static const CA_Enum_Values CA_BOOL_VALUES = make_ca_enum_values(
+    {sv_from_strlit("true"), 1},
+    {sv_from_strlit("false"), 0},
+    {sv_from_strlit("on"), 1},
+    {sv_from_strlit("off"), 0},
+    {sv_from_strlit("high"), 1},
+    {sv_from_strlit("low"), 0},
+    {sv_from_strlit("yes"), 1},
+    {sv_from_strlit("no"), 0});
+static struct CA__Parse_Result_Arg {
+  String_View name;
+  String_View no_name;
+  String_View error_description;
+  String_View equals;
+  bool ignore;
+  bool negative;
+} ca__options_parse_arg(String_View arg) {
+  struct CA__Parse_Result_Arg result = {0};
+  String_View tmp = arg;
+  result.name = sv_chop_by_char_delim(&tmp, '=');
+  if (result.name.data) result.equals = tmp;
+  else result.name = arg;
+  result.error_description = result.name;
+  sv_chop_left(&result.name, 1);
+  if (sv_starts_with(result.name, "/")) {
+    sv_chop_left(&result.name, 1);
+    result.ignore = true;
+  }
+  result.no_name = result.name;
+  if (sv_starts_with_i(result.name, "no-")) {
+    sv_chop_left(&result.name, 3);
+    result.negative = true;
+  }
+  return result;
+}
 #define fail_with_error(_error) ({ \
   ctx->parser.error = (_error);    \
   return false;                    \
@@ -676,204 +713,280 @@ bool ca_options_parse(CA_Options_Context *ctx, int argc, char **argv) {
     if (ctx->parser.rest_argv[0][0] != '-') return true;
     String_View arg = ca_args_shift(&ctx->parser);
     if (sv_eq(arg, "--")) return true;
-    String_View equals = ({
-      String_View tmp = arg;
-      String_View name = sv_chop_by_char_delim(&tmp, '=');
-      if (name.data) arg = name;
-      name.data ? tmp : (String_View){0};
-    });
-    ctx->parser.error_desc = arg;
-    sv_chop_left(&arg, 1);
-    bool ignore = false;
-    if (arg.data[0] == '/') ignore = (sv_chop_left(&arg, 1), true);
-    bool negative = false;
-    if (sv_starts_with_i(arg, "no-")) negative = (sv_chop_left(&arg, 3), true);
-    size_t option_index = da_find_expr(ctx->da, flag, sv_ieq(flag->name, arg));
-    if (negative && option_index >= ctx->da.count) {
-      String_View arg_no = {.data = arg.data - 3, .count = arg.count + 3};
-      option_index = da_find_expr(ctx->da, flag, sv_ieq(flag->name, arg_no));
-      negative = false;
+    auto parsed = ca__options_parse_arg(arg);
+    ctx->parser.error_desc = parsed.error_description;
+    size_t option_index = da_find_expr(ctx->da, flag, sv_ieq(flag->name, parsed.name));
+    if (parsed.negative && option_index >= ctx->da.count) {
+      option_index = da_find_expr(ctx->da, flag, sv_ieq(flag->name, parsed.no_name));
+      parsed.negative = false;
     }
     if (option_index >= ctx->da.count) fail_with_error(CA_FLAGS_ERROR_UNKNOWN_OPTION);
-    if (negative && equals.count) fail_with_error(CA_FLAGS_ERROR_INVALID_VALUE);
+    if (parsed.negative && parsed.equals.count) fail_with_error(CA_FLAGS_ERROR_INVALID_VALUE);
     CA_Option *option = &ctx->da.data[option_index];
-    struct {
-      bool as_bool;
-      intmax_t as_sint;
-      uintmax_t as_uint;
-      double as_double;
-      String_View as_string;
-    } value;
+#define get_value() ({                                                      \
+  if (parsed.negative) fail_with_error(CA_FLAGS_ERROR_UNKNOWN_OPTION);      \
+  String_View value = {0};                                                  \
+  if (parsed.equals.count) {                                                \
+    value = parsed.equals;                                                  \
+  } else if (ctx->parser.rest_argc && ctx->parser.rest_argv[0][0] != '-') { \
+    value = ca_args_shift(&ctx->parser);                                    \
+  }                                                                         \
+  if (!value.count) fail_with_error(CA_FLAGS_ERROR_NO_VALUE);               \
+  value;                                                                    \
+})
+#define parse_bool() ({                                                             \
+  bool value = true;                                                                \
+  if (parsed.equals.count) {                                                        \
+    CA_Enum_Pair *pair = ca_enum_find_pair_by_name(&CA_BOOL_VALUES, parsed.equals); \
+    if (!pair) fail_with_error(CA_FLAGS_ERROR_UNSUPPORTED_VALUE);                   \
+    value = pair->value;                                                            \
+  }                                                                                 \
+  if (parsed.negative) value = !value;                                              \
+  value;                                                                            \
+})
+#define parse_number(str, Type, parser, ...) ({                                              \
+  String_View _str = (str);                                                                  \
+  if (isspace((unsigned char)_str.data[0])) fail_with_error(CA_FLAGS_ERROR_INVALID_VALUE);   \
+  Type value = 0;                                                                            \
+  char *endptr;                                                                              \
+  errno = 0;                                                                                 \
+  value = parser(_str.data, &endptr __VA_OPT__(, ) __VA_ARGS__);                             \
+  if (endptr == _str.data || *endptr != '\0') fail_with_error(CA_FLAGS_ERROR_INVALID_VALUE); \
+  if (errno != 0) fail_with_error(CA_FLAGS_ERROR_INVALID_VALUE);                             \
+  value;                                                                                     \
+})
+#define parse_enum(str) ({                                             \
+  String_View _str = (str);                                            \
+  CA_Enum_Pair *pair = NULL;                                           \
+  pair = ca_enum_find_pair_by_name(&option->as_enum.values, _str);     \
+  if (!pair) {                                                         \
+    intmax_t value = parse_number(_str, intmax_t, strtoimax, 10);      \
+    pair = ca_enum_find_pair_by_value(&option->as_enum.values, value); \
+  }                                                                    \
+  if (!pair) fail_with_error(CA_FLAGS_ERROR_UNSUPPORTED_VALUE);        \
+  pair;                                                                \
+})
     switch (option->kind) {
       case CA_OPTION_KIND_UNSET: UNREACHABLE("option kind is still unset");
-      case CA_OPTION_KIND_FLAG:
-      case CA_OPTION_KIND_FLAG_REF:
-      case CA_OPTION_KIND_BOOL:
-      case CA_OPTION_KIND_BOOL_REF: {
-        value.as_bool = true;
-        if (equals.count) {
-          static CA_Enum_Values CA_BOOL_VALUES = {0};
-          if (!CA_BOOL_VALUES.data) {
-            CA_BOOL_VALUES = make_ca_enum_values(
-                {sv_from_strlit("true"), 1},
-                {sv_from_strlit("false"), 0},
-                {sv_from_strlit("on"), 1},
-                {sv_from_strlit("off"), 0},
-                {sv_from_strlit("high"), 1},
-                {sv_from_strlit("low"), 0},
-                {sv_from_strlit("yes"), 1},
-                {sv_from_strlit("no"), 0});
-          }
-          CA_Enum_Pair *pair = ca_enum_find_pair_by_name(&CA_BOOL_VALUES, equals);
-          if (pair) fail_with_error(CA_FLAGS_ERROR_UNSUPPORTED_VALUE);
-          value.as_bool = pair->value;
-        }
-        if (negative) value.as_bool = !value.as_bool;
+      case CA_OPTION_KIND_FLAG: {
+        bool value = parse_bool();
+        if (parsed.ignore) continue;
+        option->as_flag.value = value ? CA_FLAG_STATE_RAISED : CA_FLAG_STATE_LOWERED;
       } break;
-      default: {
-        String_View arg_value = equals.count ? equals : ca_args_shift(&ctx->parser);
-        switch (option->kind) {
-          case CA_OPTION_KIND_UNSET: UNREACHABLE();
-          case CA_OPTION_KIND_FLAG: UNREACHABLE();
-          case CA_OPTION_KIND_FLAG_REF: UNREACHABLE();
-          case CA_OPTION_KIND_BOOL: UNREACHABLE();
-          case CA_OPTION_KIND_BOOL_REF: UNREACHABLE();
-          case CA_OPTION_KIND_SINT:
-          case CA_OPTION_KIND_SINT_REF:
-          case CA_OPTION_KIND_UINT:
-          case CA_OPTION_KIND_UINT_REF:
-          case CA_OPTION_KIND_DOUBLE:
-          case CA_OPTION_KIND_DOUBLE_REF: {
-            if (negative) fail_with_error(CA_FLAGS_ERROR_UNKNOWN_OPTION);
-            if (isspace((unsigned char)arg_value.data[0])) fail_with_error(CA_FLAGS_ERROR_INVALID_VALUE);
-            char *endptr;
-            errno = 0;
-            switch (option->kind) {
-              case CA_OPTION_KIND_SINT:
-              case CA_OPTION_KIND_SINT_REF: value.as_sint = strtoimax(arg_value.data, &endptr, 10); break;
-              case CA_OPTION_KIND_UINT:
-              case CA_OPTION_KIND_UINT_REF: value.as_uint = strtoumax(arg_value.data, &endptr, 10); break;
-              case CA_OPTION_KIND_DOUBLE:
-              case CA_OPTION_KIND_DOUBLE_REF: value.as_double = strtod(arg_value.data, &endptr); break;
-              default: UNREACHABLE();
-            }
-            if (endptr == arg_value.data || *endptr != '\0') fail_with_error(CA_FLAGS_ERROR_INVALID_VALUE);
-            if (errno != 0) fail_with_error(CA_FLAGS_ERROR_INVALID_VALUE);
-          } break;
-          case CA_OPTION_KIND_STRING:
-          case CA_OPTION_KIND_STRING_REF: {
-            if (negative) fail_with_error(CA_FLAGS_ERROR_UNKNOWN_OPTION);
-            value.as_string = arg_value;
-          } break;
-          case CA_OPTION_KIND_LIST:
-          case CA_OPTION_KIND_LIST_REF: {
-            if (negative) fail_with_error(CA_FLAGS_ERROR_UNKNOWN_OPTION);
-            value.as_string = arg_value;
-          } break;
-          case CA_OPTION_KIND_ENUM:
-          case CA_OPTION_KIND_ENUM_REF: {
-            if (negative) fail_with_error(CA_FLAGS_ERROR_UNKNOWN_OPTION);
-            value.as_sint = ca_enum_find_value_by_name(&option->as_enum.values, arg_value, CA_ENUM_AUTO);
-            if (value.as_sint == CA_ENUM_AUTO) fail_with_error(CA_FLAGS_ERROR_UNSUPPORTED_VALUE);
-          } break;
-          case CA_OPTION_KIND_CLOSURE:
-          case CA_OPTION_KIND_CLOSURE_OPTIONAL: {
-            value.as_string = arg_value;
-          } break;
-        }
-      }
-    }
-    if (ignore) continue;
-    switch (option->kind) {
-      case CA_OPTION_KIND_UNSET: UNREACHABLE("option kind is still unset");
-      case CA_OPTION_KIND_FLAG: option->as_flag.value = value.as_bool ? CA_FLAG_STATE_RAISED : CA_FLAG_STATE_LOWERED; break;
-      case CA_OPTION_KIND_FLAG_REF: *option->as_flag.ref = value.as_bool ? CA_FLAG_STATE_RAISED : CA_FLAG_STATE_LOWERED; break;
-      case CA_OPTION_KIND_BOOL: option->as_bool.value = value.as_bool; break;
-      case CA_OPTION_KIND_BOOL_REF: *option->as_bool.ref = value.as_bool; break;
-      case CA_OPTION_KIND_SINT: option->as_sint.value = value.as_sint; break;
-      case CA_OPTION_KIND_SINT_REF: *option->as_sint.ref = value.as_sint; break;
-      case CA_OPTION_KIND_UINT: option->as_uint.value = value.as_uint; break;
-      case CA_OPTION_KIND_UINT_REF: *option->as_uint.ref = value.as_uint; break;
-      case CA_OPTION_KIND_DOUBLE: option->as_double.value = value.as_double; break;
-      case CA_OPTION_KIND_DOUBLE_REF: *option->as_double.ref = value.as_double; break;
-      case CA_OPTION_KIND_STRING: option->as_string.value = value.as_string; break;
-      case CA_OPTION_KIND_STRING_REF: *option->as_string.ref = value.as_string; break;
-      case CA_OPTION_KIND_LIST: da_append(&option->as_list.value, value.as_string); break;
-      case CA_OPTION_KIND_LIST_REF: da_append(option->as_list.ref, value.as_string); break;
-      case CA_OPTION_KIND_ENUM: option->as_enum.value = value.as_sint; break;
-      case CA_OPTION_KIND_ENUM_REF: *option->as_enum.ref = value.as_sint; break;
-      case CA_OPTION_KIND_CLOSURE:
-        if (!value.as_string.count) fail_with_error(CA_FLAGS_ERROR_UNSUPPORTED_VALUE);
-      case CA_OPTION_KIND_CLOSURE_OPTIONAL: {
-        ctx->parser.error = option->as_closure.fn((CA_Options_Closure_Data){.ctx = &ctx->parser, .value = value.as_string, .data = option->as_closure.data});
+      case CA_OPTION_KIND_FLAG_REF: {
+        bool value = parse_bool();
+        if (parsed.ignore) continue;
+        *option->as_flag.ref = value ? CA_FLAG_STATE_RAISED : CA_FLAG_STATE_LOWERED;
+      } break;
+      case CA_OPTION_KIND_BOOL: {
+        bool value = parse_bool();
+        if (parsed.ignore) continue;
+        option->as_bool.value = value;
+      } break;
+      case CA_OPTION_KIND_BOOL_REF: {
+        bool value = parse_bool();
+        if (parsed.ignore) continue;
+        *option->as_bool.ref = value;
+      } break;
+      case CA_OPTION_KIND_SINT: {
+        String_View value_str = get_value();
+        intmax_t value = parse_number(value_str, intmax_t, strtoimax, 10);
+        if (parsed.ignore) continue;
+        option->as_sint.value = value;
+      } break;
+      case CA_OPTION_KIND_SINT_REF: {
+        String_View value_str = get_value();
+        intmax_t value = parse_number(value_str, intmax_t, strtoimax, 10);
+        if (parsed.ignore) continue;
+        *option->as_sint.ref = value;
+      } break;
+      case CA_OPTION_KIND_UINT: {
+        String_View value_str = get_value();
+        uintmax_t value = parse_number(value_str, uintmax_t, strtoumax, 10);
+        if (parsed.ignore) continue;
+        option->as_uint.value = value;
+      } break;
+      case CA_OPTION_KIND_UINT_REF: {
+        String_View value_str = get_value();
+        uintmax_t value = parse_number(value_str, uintmax_t, strtoumax, 10);
+        if (parsed.ignore) continue;
+        *option->as_uint.ref = value;
+      } break;
+      case CA_OPTION_KIND_DOUBLE: {
+        String_View value_str = get_value();
+        double value = parse_number(value_str, uintmax_t, strtod);
+        if (parsed.ignore) continue;
+        option->as_double.value = value;
+      } break;
+      case CA_OPTION_KIND_DOUBLE_REF: {
+        String_View value_str = get_value();
+        double value = parse_number(value_str, uintmax_t, strtod);
+        if (parsed.ignore) continue;
+        *option->as_double.ref = value;
+      } break;
+      case CA_OPTION_KIND_STRING: {
+        String_View value = get_value();
+        if (parsed.ignore) continue;
+        option->as_string.value = value;
+      } break;
+      case CA_OPTION_KIND_STRING_REF: {
+        String_View value = get_value();
+        if (parsed.ignore) continue;
+        *option->as_string.ref = value;
+      } break;
+      case CA_OPTION_KIND_LIST: {
+        String_View value = get_value();
+        if (parsed.ignore) continue;
+        da_append(&option->as_list.value, value);
+      } break;
+      case CA_OPTION_KIND_LIST_REF: {
+        String_View value = get_value();
+        if (parsed.ignore) continue;
+        da_append(option->as_list.ref, value);
+      } break;
+      case CA_OPTION_KIND_ENUM: {
+        String_View value_str = get_value();
+        CA_Enum_Pair *pair = parse_enum(value_str);
+        if (parsed.ignore) continue;
+        option->as_enum.value = pair->value;
+      } break;
+      case CA_OPTION_KIND_ENUM_REF: {
+        String_View value_str = get_value();
+        CA_Enum_Pair *pair = parse_enum(value_str);
+        if (parsed.ignore) continue;
+        *option->as_enum.ref = pair->value;
+      } break;
+      case CA_OPTION_KIND_CLOSURE_WITH_ARG: {
+        String_View value = get_value();
+        if (parsed.ignore) continue;
+        ctx->parser.error = option->as_closure.fn((CA_Options_Closure_Data){.ctx = &ctx->parser, .value = value, .data = option->as_closure.data});
+        if (ctx->parser.error != CA_GENERIC_ERROR_NO_ERROR) return false;
+      } break;
+      case CA_OPTION_KIND_CLOSURE: {
+        if (parsed.negative) fail_with_error(CA_FLAGS_ERROR_UNKNOWN_OPTION);
+        String_View value = parsed.equals;
+        if (parsed.ignore) continue;
+        ctx->parser.error = option->as_closure.fn((CA_Options_Closure_Data){.ctx = &ctx->parser, .value = value, .data = option->as_closure.data});
         if (ctx->parser.error != CA_GENERIC_ERROR_NO_ERROR) return false;
       } break;
     }
+#undef get_value
+#undef parse_bool
+#undef parse_number
+#undef parse_enum
   }
   return true;
 }
 #undef fail_with_error
 
 void ca_option_print_info(CA_Option *option, FILE *stream, size_t indent) {
-  fprintf(ca__pad(stream, indent), "-" SV_FMT, sv_fmt_arg(option->name));
   switch (option->kind) {
     case CA_OPTION_KIND_UNSET: UNREACHABLE();
-    case CA_OPTION_KIND_FLAG:
-    case CA_OPTION_KIND_FLAG_REF:
-    case CA_OPTION_KIND_BOOL:
-    case CA_OPTION_KIND_BOOL_REF: break;
-    case CA_OPTION_KIND_SINT:
-    case CA_OPTION_KIND_SINT_REF: fprintf(stream, " <signed int>"); break;
-    case CA_OPTION_KIND_UINT:
-    case CA_OPTION_KIND_UINT_REF: fprintf(stream, " <unsigned int>"); break;
-    case CA_OPTION_KIND_DOUBLE:
-    case CA_OPTION_KIND_DOUBLE_REF: fprintf(stream, " <double>"); break;
-    case CA_OPTION_KIND_STRING:
-    case CA_OPTION_KIND_STRING_REF:
-    case CA_OPTION_KIND_LIST:
-    case CA_OPTION_KIND_LIST_REF: fprintf(stream, " <value>"); break;
-    case CA_OPTION_KIND_ENUM:
-    case CA_OPTION_KIND_ENUM_REF: {
-      fprintf(stream, " ");
-      if (option->as_enum.default_value != CA_ENUM_AUTO) fprintf(stream, "[");
-      da_foreach(option->as_enum.values, pair) {
-        if (pair_index) fprintf(stream, "|");
-        fprintf(stream, SV_FMT, sv_fmt_arg(pair->name));
-      }
-      if (option->as_enum.default_value != CA_ENUM_AUTO) fprintf(stream, "]");
+    case CA_OPTION_KIND_FLAG: {
+      fprintf(ca__pad(stream, indent), "-" SV_FMT "\n", sv_fmt_arg(option->name));
+      fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
     } break;
-    case CA_OPTION_KIND_CLOSURE: fprintf(stream, " <value>"); break;
-    case CA_OPTION_KIND_CLOSURE_OPTIONAL: fprintf(stream, "[<value>]"); break;
-  }
-  fprintf(stream, "\n");
-  fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
-  switch (option->kind) {
-    case CA_OPTION_KIND_UNSET: UNREACHABLE();
-    case CA_OPTION_KIND_FLAG:
-    case CA_OPTION_KIND_FLAG_REF: break;
-    case CA_OPTION_KIND_BOOL:
-    case CA_OPTION_KIND_BOOL_REF:
+    case CA_OPTION_KIND_FLAG_REF: {
+      fprintf(ca__pad(stream, indent), "-" SV_FMT "\n", sv_fmt_arg(option->name));
+      fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
+    } break;
+    case CA_OPTION_KIND_BOOL: {
+      fprintf(ca__pad(stream, indent), "-" SV_FMT "\n", sv_fmt_arg(option->name));
+      fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
       if (option->as_bool.default_value) fprintf(ca__pad(stream, indent), "  Default: true\n");
-      break;
-    case CA_OPTION_KIND_SINT:
-    case CA_OPTION_KIND_SINT_REF: fprintf(ca__pad(stream, indent), "  Default: %" PRIiMAX "\n", option->as_sint.default_value); break;
-    case CA_OPTION_KIND_UINT:
-    case CA_OPTION_KIND_UINT_REF: fprintf(ca__pad(stream, indent), "  Default: %" PRIuMAX "\n", option->as_uint.default_value); break;
-    case CA_OPTION_KIND_DOUBLE:
-    case CA_OPTION_KIND_DOUBLE_REF: fprintf(ca__pad(stream, indent), "  Default: %lf\n", option->as_double.default_value); break;
-    case CA_OPTION_KIND_STRING:
-    case CA_OPTION_KIND_STRING_REF:
-      if (option->as_string.default_value.count) fprintf(ca__pad(stream, indent), "  Default: '" SV_FMT "'\n", sv_fmt_arg(option->as_string.default_value));
-      break;
-    case CA_OPTION_KIND_LIST:
-    case CA_OPTION_KIND_LIST_REF: break;
-    case CA_OPTION_KIND_ENUM: break;
-    case CA_OPTION_KIND_ENUM_REF: {
-      ssize_t default_index = da_find_expr(option->as_enum.values, pair, pair->value == option->as_enum.default_value);
-      fprintf(ca__pad(stream, indent), "  Default: '" SV_FMT "'\n", sv_fmt_arg(option->as_enum.values.data[default_index].name));
     } break;
-    case CA_OPTION_KIND_CLOSURE:
-    case CA_OPTION_KIND_CLOSURE_OPTIONAL: break;
+    case CA_OPTION_KIND_BOOL_REF: {
+      fprintf(ca__pad(stream, indent), "-" SV_FMT "\n", sv_fmt_arg(option->name));
+      fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
+      if (option->as_bool.default_value) fprintf(ca__pad(stream, indent), "  Default: true\n");
+    } break;
+    case CA_OPTION_KIND_SINT: {
+      fprintf(ca__pad(stream, indent), "-" SV_FMT " <signed int>\n", sv_fmt_arg(option->name));
+      fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
+      fprintf(ca__pad(stream, indent), "  Default: %" PRIiMAX "\n", option->as_sint.default_value);
+    } break;
+    case CA_OPTION_KIND_SINT_REF: {
+      fprintf(ca__pad(stream, indent), "-" SV_FMT " <signed int>\n", sv_fmt_arg(option->name));
+      fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
+      fprintf(ca__pad(stream, indent), "  Default: %" PRIiMAX "\n", option->as_sint.default_value);
+    } break;
+    case CA_OPTION_KIND_UINT: {
+      fprintf(ca__pad(stream, indent), "-" SV_FMT " <unsigned int>\n", sv_fmt_arg(option->name));
+      fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
+      fprintf(ca__pad(stream, indent), "  Default: %" PRIuMAX "\n", option->as_uint.default_value);
+    } break;
+    case CA_OPTION_KIND_UINT_REF: {
+      fprintf(ca__pad(stream, indent), "-" SV_FMT " <unsigned int>\n", sv_fmt_arg(option->name));
+      fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
+      fprintf(ca__pad(stream, indent), "  Default: %" PRIuMAX "\n", option->as_uint.default_value);
+    } break;
+    case CA_OPTION_KIND_DOUBLE: {
+      fprintf(ca__pad(stream, indent), "-" SV_FMT " <double>\n", sv_fmt_arg(option->name));
+      fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
+      fprintf(ca__pad(stream, indent), "  Default: %lf\n", option->as_double.default_value);
+    } break;
+    case CA_OPTION_KIND_DOUBLE_REF: {
+      fprintf(ca__pad(stream, indent), "-" SV_FMT " <double>\n", sv_fmt_arg(option->name));
+      fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
+      fprintf(ca__pad(stream, indent), "  Default: %lf\n", option->as_double.default_value);
+    } break;
+    case CA_OPTION_KIND_STRING: {
+      fprintf(ca__pad(stream, indent), "-" SV_FMT " <value>\n", sv_fmt_arg(option->name));
+      fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
+      if (option->as_string.default_value.count) {
+        fprintf(ca__pad(stream, indent), "  Default: '" SV_FMT "'\n", sv_fmt_arg(option->as_string.default_value));
+      }
+    } break;
+    case CA_OPTION_KIND_STRING_REF: {
+      fprintf(ca__pad(stream, indent), "-" SV_FMT " <value>\n", sv_fmt_arg(option->name));
+      fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
+      if (option->as_string.default_value.count) {
+        fprintf(ca__pad(stream, indent), "  Default: '" SV_FMT "'\n", sv_fmt_arg(option->as_string.default_value));
+      }
+    } break;
+    case CA_OPTION_KIND_LIST: {
+      fprintf(ca__pad(stream, indent), "-" SV_FMT " <value>\n", sv_fmt_arg(option->name));
+      fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
+    } break;
+    case CA_OPTION_KIND_LIST_REF: {
+      fprintf(ca__pad(stream, indent), "-" SV_FMT " <value>\n", sv_fmt_arg(option->name));
+      fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
+    } break;
+#define print_enum() ({                                                    \
+  if (option->as_enum.default_value != CA_ENUM_AUTO) fprintf(stream, "["); \
+  da_foreach(option->as_enum.values, pair) {                               \
+    if (pair_index) fprintf(stream, "|");                                  \
+    fprintf(stream, SV_FMT, sv_fmt_arg(pair->name));                       \
+  }                                                                        \
+  if (option->as_enum.default_value != CA_ENUM_AUTO) fprintf(stream, "]"); \
+})
+    case CA_OPTION_KIND_ENUM: {
+      fprintf(ca__pad(stream, indent), "-" SV_FMT " ", sv_fmt_arg(option->name));
+      print_enum();
+      fprintf(stream, "\n");
+      fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
+      CA_Enum_Pair *pair = ca_enum_find_pair_by_value(&option->as_enum.values, option->as_enum.default_value);
+      ASSERT(pair);
+      fprintf(ca__pad(stream, indent), "  Default: '" SV_FMT "'\n", sv_fmt_arg(pair->name));
+    } break;
+    case CA_OPTION_KIND_ENUM_REF: {
+      fprintf(ca__pad(stream, indent), "-" SV_FMT " ", sv_fmt_arg(option->name));
+      print_enum();
+      fprintf(stream, "\n");
+      fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
+      CA_Enum_Pair *pair = ca_enum_find_pair_by_value(&option->as_enum.values, option->as_enum.default_value);
+      ASSERT(pair);
+      fprintf(ca__pad(stream, indent), "  Default: '" SV_FMT "'\n", sv_fmt_arg(pair->name));
+    } break;
+#undef print_enum
+    case CA_OPTION_KIND_CLOSURE_WITH_ARG: {
+      fprintf(ca__pad(stream, indent), "-" SV_FMT, sv_fmt_arg(option->name));
+      fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
+    } break;
+    case CA_OPTION_KIND_CLOSURE: {
+      fprintf(ca__pad(stream, indent), "-" SV_FMT, sv_fmt_arg(option->name));
+      fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
+    } break;
   }
 }
 
@@ -888,16 +1001,17 @@ void ca_options_print_subusage(CA_Options_Context *ctx, FILE *stream) {
   fprintf(stream, "[OPTIONS] ");
 }
 
-void ca_options__find_nested(CA_Options_Context *ctx, CA_Find_Results *results, String_View name, const char *breadcrums) {
+void ca_options__find_nested(CA_Options_Context *ctx, CA_Find_Results *results, String_View name, const char *breadcrumbs) {
   if (!name.count) return;
   if (name.data[0] == '-') sv_chop_left(&name, 1);
   da_foreach(ctx->da, option) {
     if (!sv_ieq(option->name, name)) continue;
     String_Builder bc = {0};
-    sb_append_cstr(&bc, breadcrums);
+    sb_append_cstr(&bc, breadcrumbs);
     sb_append_separator(&bc, " ");
     sb_append(&bc, '-');
     sb_append_sv(&bc, option->name);
+    sb_append_null(&bc);
     da_append(results, ((CA_Find_Result){.kind = CA_FIND_RESULT_KIND_OPTION, .breadcrumbs = bc, .as_option = option}));
   }
 }
@@ -912,6 +1026,7 @@ CA_Command *ca_commands__append(CA_Commands_Context *ctx, String_View name, Stri
 }
 
 CA_Error_Number ca_commands_help_closure(CA_Parser_Context *ctx, void *data) {
+  UNUSED(data);
   CA_Parser_Context *root = ctx;
   while (root->parent) root = root->parent;
   if (!ctx->rest_argc) {
@@ -920,26 +1035,28 @@ CA_Error_Number ca_commands_help_closure(CA_Parser_Context *ctx, void *data) {
   }
   CA_Find_Results results = {0};
   da_append(&results, ((CA_Find_Result){.kind = CA_FIND_RESULT_KIND_CTX, .as_ctx = root}));
+  int argc = ctx->rest_argc;
+  char **argv = ctx->rest_argv;
   while (ctx->rest_argc) {
     String_View arg = ca_args_shift(ctx);
     size_t prev_count = results.count;
     for (size_t index = 0; index < prev_count; index += 1) {
-      CA_Find_Result *result = &results.data[index];
-      CA_Parser_Context *ctx = NULL;
-      switch (result->kind) {
-        case CA_FIND_RESULT_KIND_CTX: ctx = result->as_ctx; break;
-        case CA_FIND_RESULT_KIND_SEQUENCE_ITEM: ctx = result->as_sequence_item->ctx; break;
+      CA_Find_Result result = results.data[index];
+      CA_Parser_Context *result_ctx = NULL;
+      switch (result.kind) {
+        case CA_FIND_RESULT_KIND_CTX: result_ctx = result.as_ctx; break;
+        case CA_FIND_RESULT_KIND_SEQUENCE_ITEM: result_ctx = result.as_sequence_item->ctx; break;
         case CA_FIND_RESULT_KIND_OPTION: break;
         case CA_FIND_RESULT_KIND_COMMAND: {
-          switch (result->as_command->kind) {
+          switch (result.as_command->kind) {
             case CA_COMMAND_KIND_REGULAR: break;
-            case CA_COMMAND_KIND_NESTED: ctx = result->as_command->as_nested; break;
+            case CA_COMMAND_KIND_NESTED: result_ctx = result.as_command->as_nested; break;
             case CA_COMMAND_KIND_CLOSURE: break;
           }
         } break;
       }
-      if (ctx) ca__find_nested(ctx, &results, arg, result->breadcrumbs.data);
-      else sb_free(&result->breadcrumbs);
+      if (result_ctx) ca__find_nested(result_ctx, &results, arg, result.breadcrumbs.data);
+      sb_free(&result.breadcrumbs);
     }
     if (!prev_count) continue;
     results.count -= prev_count;
@@ -947,7 +1064,8 @@ CA_Error_Number ca_commands_help_closure(CA_Parser_Context *ctx, void *data) {
   }
   da_foreach(results, result) {
     if (result_index) fprintf(stdout, "\n");
-    fprintf(stdout, SV_FMT " " SV_FMT " ", sv_fmt_arg(root->program_name), sv_fmt_arg(result->breadcrumbs));
+    fprintf(stdout, SV_FMT " ", sv_fmt_arg(root->program_name));
+    if (result->breadcrumbs.count) fprintf(stdout, SV_FMT " ", sv_fmt_arg(result->breadcrumbs));
     switch (result->kind) {
       case CA_FIND_RESULT_KIND_CTX: ca_print_subusage(result->as_ctx, stdout); break;
       case CA_FIND_RESULT_KIND_SEQUENCE_ITEM: ca_print_subusage(result->as_sequence_item->ctx, stdout); break;
@@ -969,6 +1087,15 @@ CA_Error_Number ca_commands_help_closure(CA_Parser_Context *ctx, void *data) {
     }
     sb_free(&result->breadcrumbs);
   }
+  if (!results.count) {
+    fprintf(stdout, "no help entry corresponds to this query: '");
+    for (int index = 0; index < argc; index += 1) {
+      if (index) fprintf(stdout, " ");
+      fprintf(stdout, "%s", argv[index]);
+    }
+    fprintf(stdout, "'\n");
+    ca__print_help(root, stdout, NULL);
+  }
   da_free(&results);
   exit(0);
 }
@@ -976,6 +1103,7 @@ CA_Error_Number ca_commands_help_closure(CA_Parser_Context *ctx, void *data) {
 CA_Command *ca_command__define_help(CA_Command *command) {
   command->as_closure.fn = ca_commands_help_closure;
   command->as_closure.data = NULL;
+  command->as_closure.usage = sv_from_strlit("[query...]");
   return command;
 }
 
@@ -1057,12 +1185,12 @@ void ca_commands_print_subusage(CA_Commands_Context *ctx, FILE *stream) {
   fprintf(stream, " ");
 }
 
-void ca_commands__find_nested(CA_Commands_Context *ctx, CA_Find_Results *results, String_View name, const char *breadcrums) {
+void ca_commands__find_nested(CA_Commands_Context *ctx, CA_Find_Results *results, String_View name, const char *breadcrumbs) {
   if (!name.count) return;
   da_foreach(ctx->da, command) {
     if (!sv_ieq(command->name, name)) {
       String_Builder bc = {0};
-      sb_append_cstr(&bc, breadcrums);
+      sb_append_cstr(&bc, breadcrumbs);
       sb_append_separator(&bc, " ");
       sb_append_sv(&bc, command->name);
       sb_append_null(&bc);
@@ -1075,9 +1203,10 @@ void ca_commands__find_nested(CA_Commands_Context *ctx, CA_Find_Results *results
       continue;
     }
     String_Builder bc = {0};
-    sb_append_cstr(&bc, breadcrums);
+    sb_append_cstr(&bc, breadcrumbs);
     sb_append_separator(&bc, " ");
     sb_append_sv(&bc, command->name);
+    sb_append_null(&bc);
     da_append(results, ((CA_Find_Result){.kind = CA_FIND_RESULT_KIND_COMMAND, .breadcrumbs = bc, .as_command = command}));
   }
 }
@@ -1119,14 +1248,15 @@ void ca_sequence_print_subusage(CA_Sequence_Context *ctx, FILE *stream) {
   }
 }
 
-void ca_sequence__find_nested(CA_Sequence_Context *ctx, CA_Find_Results *results, String_View name, const char *breadcrums) {
+void ca_sequence__find_nested(CA_Sequence_Context *ctx, CA_Find_Results *results, String_View name, const char *breadcrumbs) {
   da_foreach(ctx->da, item) {
     if (sv_ieq(name, item->name)) {
       String_Builder bc = {0};
-      sb_append_cstr(&bc, breadcrums);
+      sb_append_cstr(&bc, breadcrumbs);
+      sb_append_null(&bc);
       da_append(results, ((CA_Find_Result){.kind = CA_FIND_RESULT_KIND_SEQUENCE_ITEM, .breadcrumbs = bc, .as_sequence_item = item}));
     }
-    ca_find_nested(item->ctx, results, name);
+    ca__find_nested(item->ctx, results, name, breadcrumbs);
   }
 }
 

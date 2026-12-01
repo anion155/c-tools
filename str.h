@@ -389,18 +389,18 @@ static inline String_View sv__chop_right(String_View *sv, size_t count) {
 ssize_t sv__find_int(String_View sv, int (*predicate)(int x));
 ssize_t sv__find_i(String_View sv, bool (*predicate)(char character, size_t index));
 ssize_t sv__find(String_View sv, bool (*predicate)(char character));
-#define sv_find(sv, predicate) _Generic((predicate),                              \
-    int (*)(int x): sv__find_int(sv_from(sv), (predicate)),                       \
-    bool (*)(char character, size_t index): sv__find_i(sv_from(sv), (predicate)), \
-    bool (*)(char character): sv__find(sv_from(sv), (predicate)))
+#define sv_find(sv, predicate) _Generic((predicate),                                                                      \
+    int (*)(int x): sv__find_int(sv_from(sv), (int (*)(int x))(predicate)),                                               \
+    bool (*)(char character, size_t index): sv__find_i(sv_from(sv), (bool (*)(char character, size_t index))(predicate)), \
+    bool (*)(char character): sv__find(sv_from(sv), (bool (*)(char character))(predicate)))
 
 ssize_t sv__find_right_int(String_View sv, int (*predicate)(int x));
 ssize_t sv__find_right_i(String_View sv, bool (*predicate)(char character, size_t index));
 ssize_t sv__find_right(String_View sv, bool (*predicate)(char character));
-#define sv_find_right(sv, predicate) _Generic((predicate),                              \
-    int (*)(int x): sv__find_right_int(sv_from(sv), (predicate)),                       \
-    bool (*)(char character, size_t index): sv__find_right_i(sv_from(sv), (predicate)), \
-    bool (*)(char character): sv__find_right(sv_from(sv), (predicate)))
+#define sv_find_right(sv, predicate) _Generic((predicate),                                                                      \
+    int (*)(int x): sv__find_right_int(sv_from(sv), (int (*)(int x))(predicate)),                                               \
+    bool (*)(char character, size_t index): sv__find_right_i(sv_from(sv), (bool (*)(char character, size_t index))(predicate)), \
+    bool (*)(char character): sv__find_right(sv_from(sv), (bool (*)(char character))(predicate)))
 
 ssize_t sv__find_char(String_View sv, char character);
 #define sv_find_char(sv, character) sv__find_char(sv_from(sv), (character))
@@ -422,10 +422,10 @@ String_View sv__chop_while_int(String_View *sv, int (*predicate)(int x));
 String_View sv__chop_while_i(String_View *sv, bool (*predicate)(char character, size_t index));
 String_View sv__chop_while(String_View *sv, bool (*predicate)(char character));
 /** Polymorphic chop-left macro accepting. */
-#define sv_chop_while(sv, predicate) _Generic((predicate),                       \
-    int (*)(int x): sv__chop_while_int((sv), (predicate)),                       \
-    bool (*)(char character, size_t index): sv__chop_while_i((sv), (predicate)), \
-    bool (*)(char character): sv__chop_while((sv), (predicate)))
+#define sv_chop_while(sv, predicate) _Generic((predicate),                                                               \
+    int (*)(int x): sv__chop_while_int((sv), (int (*)(int x))(predicate)),                                               \
+    bool (*)(char character, size_t index): sv__chop_while_i((sv), (bool (*)(char character, size_t index))(predicate)), \
+    bool (*)(char character): sv__chop_while((sv), (bool (*)(char character))(predicate)))
 
 /** Chops suffix from right while `expr` is true. Same as `da_slice_chop_right_while_expr`. */
 #define sv_chop_right_while_expr(sv, id, expr) da_slice_chop_right_while_expr((sv), id, expr)
@@ -435,10 +435,10 @@ String_View sv__chop_right_while_int(String_View *sv, int (*predicate)(int x));
 String_View sv__chop_right_while_i(String_View *sv, bool (*predicate)(char character, size_t index));
 String_View sv__chop_right_while(String_View *sv, bool (*predicate)(char character));
 /** Polymorphic chop-right macro accepting. */
-#define sv_chop_right_while(sv, predicate) _Generic((predicate),                       \
-    int (*)(int x): sv__chop_right_while_int((sv), (predicate)),                       \
-    bool (*)(char character, size_t index): sv__chop_right_while_i((sv), (predicate)), \
-    bool (*)(char character): sv__chop_right_while((sv), (predicate)))
+#define sv_chop_right_while(sv, predicate) _Generic((predicate),                                                               \
+    int (*)(int x): sv__chop_right_while_int((sv), (int (*)(int x))(predicate)),                                               \
+    bool (*)(char character, size_t index): sv__chop_right_while_i((sv), (bool (*)(char character, size_t index))(predicate)), \
+    bool (*)(char character): sv__chop_right_while((sv), (bool (*)(char character))(predicate)))
 
 /** Chops prefix up to first match of `expr`. Same as `da_slice_chop_by_delim_expr`. */
 #define sv_chop_by_delim_expr(sv, id, expr) da_slice_chop_by_delim_expr((sv), id, expr)
@@ -448,10 +448,10 @@ String_View sv__chop_by_delim_int(String_View *sv, int (*predicate)(int x));
 String_View sv__chop_by_delim_i(String_View *sv, bool (*predicate)(char character, size_t index));
 String_View sv__chop_by_delim(String_View *sv, bool (*predicate)(char character));
 /** Polymorphic delimiter chop accepting single-char predicate variants. */
-#define sv_chop_by_delim(sv, predicate) _Generic((predicate),                       \
-    int (*)(int x): sv__chop_by_delim_int((sv), (predicate)),                       \
-    bool (*)(char character, size_t index): sv__chop_by_delim_i((sv), (predicate)), \
-    bool (*)(char character): sv__chop_by_delim((sv), (predicate)))
+#define sv_chop_by_delim(sv, predicate) _Generic((predicate),                                                               \
+    int (*)(int x): sv__chop_by_delim_int((sv), (int (*)(int x))(predicate)),                                               \
+    bool (*)(char character, size_t index): sv__chop_by_delim_i((sv), (bool (*)(char character, size_t index))(predicate)), \
+    bool (*)(char character): sv__chop_by_delim((sv), (bool (*)(char character))(predicate)))
 
 /** Chops suffix back to last match of `expr`. Same as `da_slice_chop_right_by_delim_expr`. */
 #define sv_chop_right_by_delim_expr(sv, id, expr) da_slice_chop_right_by_delim_expr((sv), id, expr)
@@ -461,10 +461,10 @@ String_View sv__chop_right_by_delim_int(String_View *sv, int (*predicate)(int x)
 String_View sv__chop_right_by_delim_i(String_View *sv, bool (*predicate)(char character, size_t index));
 String_View sv__chop_right_by_delim(String_View *sv, bool (*predicate)(char character));
 /** Polymorphic delimiter chop-right accepting single-char predicate variants. */
-#define sv_chop_right_by_delim(sv, predicate) _Generic((predicate),                       \
-    int (*)(int x): sv__chop_right_by_delim_int((sv), (predicate)),                       \
-    bool (*)(char character, size_t index): sv__chop_right_by_delim_i((sv), (predicate)), \
-    bool (*)(char character): sv__chop_right_by_delim((sv), (predicate)))
+#define sv_chop_right_by_delim(sv, predicate) _Generic((predicate),                                                               \
+    int (*)(int x): sv__chop_right_by_delim_int((sv), (int (*)(int x))(predicate)),                                               \
+    bool (*)(char character, size_t index): sv__chop_right_by_delim_i((sv), (bool (*)(char character, size_t index))(predicate)), \
+    bool (*)(char character): sv__chop_right_by_delim((sv), (bool (*)(char character))(predicate)))
 
 /** Strips leading whitespace (`isspace`) from `sv`. */
 static inline String_View sv_trim_left(String_View *sv) {
@@ -593,7 +593,7 @@ ssize_t sv__find_sv(String_View sv, String_View subsv) {
 ssize_t sv__find_right_sv(String_View sv, String_View subsv) {
   if (sv.count < subsv.count) return 0;
   if (sv_eq(sv, subsv)) return 1;
-  return sv_find_right_expr(sv, it, it_index >= subsv.count && memcmp(it, subsv.data, subsv.count) == 0);
+  return sv_find_right_expr(sv, it, ((it_count - it_index + 1) >= subsv.count) && memcmp(it, subsv.data, subsv.count) == 0);
 }
 
 String_View sv__chop_while_int(String_View *sv, int (*predicate)(int x)) {
@@ -691,7 +691,7 @@ String_View sv_chop_right_by_sv(String_View *sv, String_View delimeter) {
     return (String_View){.data = data, .count = 0};
   }
   if (sv->count < delimeter.count) goto not_found;
-  size_t index = sv->count - delimeter.count;
+  size_t index = sv->count - delimeter.count + 1;
   while (index > 0) {
     if (memcmp(sv->data + index - 1, delimeter.data, delimeter.count) == 0) break;
     index -= 1;

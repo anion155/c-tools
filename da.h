@@ -149,17 +149,17 @@
 
 /**
  * Returns index of first element satisfying `predicate`, or array's size if not found.
- * `predicate` - is function or macro that accepts (Value_Type item, size_t index).
+ * `predicate` - is function or macro that accepts (Value_Type *item, size_t index).
  * Can be used with any da compatible structures.
  */
-#define da_find_pred(da, predicate) ({                     \
-  typeof((da)) *_da_fp_ = &(da);                           \
-  size_t _index_ = 0;                                      \
-  while (_index_ < _da_fp_->count) {                       \
-    if (predicate(_da_fp_->data[_index_], _index_)) break; \
-    _index_ += 1;                                          \
-  }                                                        \
-  _index_;                                                 \
+#define da_find_pred(da, predicate) ({                      \
+  typeof((da)) *_da_fp_ = &(da);                            \
+  size_t _index_ = 0;                                       \
+  while (_index_ < _da_fp_->count) {                        \
+    if (predicate(&_da_fp_->data[_index_], _index_)) break; \
+    _index_ += 1;                                           \
+  }                                                         \
+  _index_;                                                  \
 })
 
 /**
