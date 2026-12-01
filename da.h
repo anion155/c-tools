@@ -1,5 +1,5 @@
 /**
- * da.h - 0.3.1 - Public Domain - https://github.com/anion155/c-tools
+ * da.h - 0.3.2 - Public Domain - https://github.com/anion155/c-tools
  *
  * Dynamic Array utilities for c23.
  *
@@ -37,43 +37,47 @@
 #include <stdlib.h>
 #include <string.h>
 
-/**
- * Array size on first initialization.
- */
+/** Array size on first initialization. */
 #ifndef DA_INIT_CAP
 #  define DA_INIT_CAP 256
 #endif
 
+#define Da_Fields(Value_Type, ...) \
+  {                                \
+    Value_Type *const data;        \
+    size_t count;                  \
+    size_t capacity;               \
+  }
 /**
  * Macro to create dynamic array structure.
  * Own allocated memory, should be freed after use, which means `data` field is not supposed to be changed.
  */
-#define Da(Value_Type, ...)         \
-  struct FIRST_ARG(__VA_ARGS__) {   \
-    typeof(Value_Type) *const data; \
-    size_t count;                   \
-    size_t capacity;                \
-  }
+#define Da(Value_Type, ...) \
+  struct FIRST_ARG(__VA_ARGS__) Da_Fields(Value_Type)
 
+#define Da_Slice_Fields(Value_Type) \
+  {                                 \
+    Value_Type *data;               \
+    size_t count;                   \
+  }
 /**
  * Macro to create dynamic array structure.
  * Does not own anything, `data` can be easily maniputed, but safety guaranteed only when moving forward while `count != 0`.
  */
 #define Da_Slice(Value_Type, ...) \
-  struct __VA_ARGS__ {            \
-    typeof(Value_Type) *data;     \
-    size_t count;                 \
-  }
+  struct FIRST_ARG(__VA_ARGS__) Da_Slice_Fields(Value_Type)
 
+#define Da_Const_Fields(Value_Type) \
+  {                                 \
+    const Value_Type *const data;   \
+    const size_t count;             \
+  }
 /**
  * Macro to create constant array structure compatible with dynamic array methods.
  * Own allocated memory, should be freed after use.
  */
-#define Da_Const(Value_Type, ...)         \
-  struct __VA_ARGS__ {                    \
-    const typeof(Value_Type) *const data; \
-    const size_t count;                   \
-  }
+#define Da_Const(Value_Type, ...) \
+  struct FIRST_ARG(__VA_ARGS__) Da_Const_Fields(Value_Type)
 
 /**
  * Returns the first element of the dynamic array.
@@ -201,17 +205,13 @@
   _index_;                                                  \
 })
 
-/**
- * Internal helper to get modifiable pointer to `data.
- */
+/** Internal helper to get modifiable pointer to `data. */
 #define da__reassign(da) ({                    \
   typeof(*(da)) *_da_dnc_ = (da);              \
   (typeof(*_da_dnc_->data) **)&_da_dnc_->data; \
 })
 
-/**
- * Frees `data` buffer, zeroes `capacity` and `count`, and resets pointer to `NULL`.
- */
+/** Frees `data` buffer, zeroes `capacity` and `count`, and resets pointer to `NULL`. */
 #define da_free(da) ({            \
   typeof(*(da)) *_da_f_ = (da);   \
   if (_da_f_->data) {             \
@@ -222,9 +222,7 @@
   }                               \
 })
 
-/**
- * Ensures capacity is at least `target_capacity` by doubling capacity geometrically.
- */
+/** Ensures capacity is at least `target_capacity` by doubling capacity geometrically. */
 #define da_reserve(da, target_capacity) ({                                                                         \
   typeof(*(da)) *_da_r_ = (da);                                                                                    \
   if ((target_capacity) > _da_r_->capacity) {                                                                      \
@@ -236,9 +234,7 @@
   _da_r_->capacity;                                                                                                \
 })
 
-/**
- * Reallocates capacity to exactly `target_capacity` if needed without geometric growth.
- */
+/** Reallocates capacity to exactly `target_capacity` if needed without geometric growth. */
 #define da_reserve_exact(da, target_capacity) ({                                                                        \
   typeof(*(da)) *_da_re_ = (da);                                                                                        \
   size_t _tc_re_ = (target_capacity);                                                                                   \
@@ -250,9 +246,7 @@
   _da_re_->capacity;                                                                                                    \
 })
 
-/**
- * Shrinks memory allocation so `capacity` matches `count`, or frees if `count == 0`.
- */
+/** Shrinks memory allocation so `capacity` matches `count`, or frees if `count == 0`. */
 #define da_trim_realloc(da) ({                                                                                         \
   typeof(*(da)) *_da_tr_ = (da);                                                                                       \
   if (_da_tr_->capacity != _da_tr_->count) {                                                                           \
@@ -267,18 +261,14 @@
   _da_tr_->capacity;                                                                                                   \
 })
 
-/**
- * Reserves memory for `new_size` and sets `count = new_size`.
- */
+/** Reserves memory for `new_size` and sets `count = new_size`. */
 #define da_resize(da, new_size) ({ \
   typeof(*(da)) *_da_r_ = (da);    \
   da_reserve(_da_r_, (new_size));  \
   _da_r_->count = (new_size);      \
 })
 
-/**
- * Appends a single `item` to the dynamic array, growing capacity if necessary.
- */
+/** Appends a single `item` to the dynamic array, growing capacity if necessary. */
 #define da_append(da, item) ({                                                     \
   typeof(*(da)) *_da_a_ = (da);                                                    \
   da_reserve(_da_a_, _da_a_->count + 1);                                           \
@@ -289,8 +279,19 @@
 })
 
 /**
- * Appends `new_count` elements from buffer `new_items`.
+ * Emplaces a single `item` to the dynamic array, growing capacity if necessary.
+ * Returns reference to added element.
  */
+#define da_emplace(da) ({                                     \
+  typeof(*(da)) *_da_a_ = (da);                               \
+  da_reserve(_da_a_, _da_a_->count + 1);                      \
+  typeof(_da_a_->data) _item_ = &_da_a_->data[_da_a_->count]; \
+  memset(_item_, 0, sizeof(*_item_));                         \
+  _da_a_->count += 1;                                         \
+  _item_;                                                     \
+})
+
+/** Appends `new_count` elements from buffer `new_items`. */
 #define da_append_many_n(da, new_items, new_count) ({                                              \
   typeof(*(da)) *_da_amn_ = (da);                                                                  \
   const typeof(*_da_amn_->data) *_items_damn_ = (new_items);                                       \
@@ -303,9 +304,7 @@
   _new_count_;                                                                                     \
 })
 
-/**
- * Appends variadic literal items to `da`.
- */
+/** Appends variadic literal items to `da`. */
 #define da_append_many(da, ...) ({                              \
   typeof(*(da)) *_da_am_ = (da);                                \
   size_t _added_ = 0;                                           \
@@ -316,9 +315,7 @@
   _added_;                                                      \
 })
 
-/**
- * Returns the last element and decrements `count`.
- */
+/** Returns the last element and decrements `count`. */
 #define da_pop(da) ({                            \
   typeof(*(da)) *_da_p_ = (da);                  \
   typeof(*_da_p_->data) last = da_last(*_da_p_); \
@@ -326,9 +323,7 @@
   last;                                          \
 })
 
-/**
- * Removes element at `index` by swapping it with the last element.
- */
+/** Removes element at `index` by swapping it with the last element. */
 #define da_remove_unordered(da, index) ({                                                      \
   typeof(*(da)) *_da_ru_ = (da);                                                               \
   size_t _index_ = (index);                                                                    \
@@ -338,9 +333,7 @@
   _da_ru_->count -= 1;                                                                         \
 })
 
-/**
- * Removes element at `index` by moving all further elements left.
- */
+/** Removes element at `index` by moving all further elements left. */
 #define da_remove_ordered(da, index) ({                                                                         \
   typeof(*(da)) *_da_ru_ = (da);                                                                                \
   ASSERT(index < _da_ru_->count);                                                                               \
@@ -348,14 +341,10 @@
   _da_ru_->count -= 1;                                                                                          \
 })
 
-/**
- * Struct initializer expression for slices, with optional `start` (default `0`) and `count` (defaults to remaining elements).
- */
+/** Struct initializer expression for slices, with optional `start` (default `0`) and `count` (defaults to remaining elements). */
 #define da_slice_init(da, ...) {.data = (da).data + WITH_DEFAULT(0, __VA_ARGS__), .count = WITH_DEFAULT(((da).count - WITH_DEFAULT(0, __VA_ARGS__)), SECOND_ARG(__VA_ARGS__, ))}
 
-/**
- * Returns a slice of `Slice_Type` starting at `start` (default `0`) for `count` elements (default remaining elements).
- */
+/** Returns a slice of `Slice_Type` starting at `start` (default `0`) for `count` elements (default remaining elements). */
 #define da_slice(da, Slice_Type, ...) ({                                                                       \
   typeof(da) _da_s_ = (da);                                                                                    \
   size_t start = WITH_DEFAULT(0, __VA_ARGS__);                                                                 \
@@ -367,17 +356,13 @@
   (Slice_Type){.data = (typeof(((Slice_Type){0}).data))_da_s_.data + start, .count = slice_count};             \
 })
 
-/**
- * Creates a `Slice_Type` putting in it full range of `da`.
- */
+/** Creates a `Slice_Type` putting in it full range of `da`. */
 #define da_slice_whole(da, Slice_Type) ({                     \
   typeof((da)) _da_sw_ = (da);                                \
   (Slice_Type){.data = _da_sw_.data, .count = _da_sw_.count}; \
 })
 
-/**
- * Shifts slice head forward by 1, decrements `count`, and returns the dropped first element.
- */
+/** Shifts slice head forward by 1, decrements `count`, and returns the dropped first element. */
 #define da_slice_shift(das) ({                       \
   typeof(*(das)) *_das_s_ = (das);                   \
   typeof(*_das_s_->data) first = da_first(*_das_s_); \
@@ -386,9 +371,7 @@
   first;                                             \
 })
 
-/**
- * Advances slice head past `n` elements (default `1`) and returns a new slice containing the chopped prefix.
- */
+/** Advances slice head past `n` elements (default `1`) and returns a new slice containing the chopped prefix. */
 #define da_slice_chop_left(das, ...) ({                                  \
   typeof(*(das)) *_das_cl_ = (das);                                      \
   size_t _count_ = WITH_DEFAULT(1, __VA_ARGS__);                         \
@@ -399,9 +382,7 @@
   result;                                                                \
 })
 
-/**
- * Shrinks slice tail by `n` elements (default `1`) and returns a new slice containing the chopped suffix.
- */
+/** Shrinks slice tail by `n` elements (default `1`) and returns a new slice containing the chopped suffix. */
 #define da_slice_chop_right(das, ...) ({                                                               \
   typeof(*(das)) *_das_cl_ = (das);                                                                    \
   size_t _count_ = WITH_DEFAULT(1, __VA_ARGS__);                                                       \
@@ -523,9 +504,7 @@
   da_slice_chop_right_by_delim_expr(das, _id, predicate(_id, _id_index)); \
 })
 
-/**
- * Constructs a read-only dynamic array compatible structure initialized from a compound literal array.
- */
+/** Constructs a read-only dynamic array compatible structure initialized from a compound literal array. */
 #define da_const_init_from_arraylit(Value_Type, ...) EXPAND_PARENS(IF_VA_OPT(                                   \
     ({.data = (Value_Type[]){__VA_ARGS__}, .count = sizeof((Value_Type[]){__VA_ARGS__}) / sizeof(Value_Type)}), \
     ({.data = NULL, .count = 0}), __VA_ARGS__))
@@ -537,9 +516,7 @@
   memcpy(_dc_a_, &_src_dca_, sizeof(*_dc_a_)); \
 })
 
-/**
- * Frees `data` buffer, zeroes `count`, and resets pointer to `NULL`.
- */
+/** Frees `data` buffer, zeroes `count`, and resets pointer to `NULL`. */
 #define da_const_free(dc) ({         \
   typeof(*(dc)) *_dc_f_ = (dc);      \
   if (_dc_f_->data) {                \
