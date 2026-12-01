@@ -268,8 +268,10 @@ static inline void string_assign(String *dst, String src) {
                                        const char *const data = _val_.data;      \
                                        sv_from_parts((char *)data, _val_.count); \
                                      }))
+/** Defined a `String_View` literal from a compile-time string literal. */
+#define svlit_from_strlit(str) {.count = sizeof(str) - 1, .data = (str)}
 /** Creates a `String_View` from a compile-time string literal. */
-#define sv_from_strlit(str) ((String_View){.count = sizeof(str) - 1, .data = (str)})
+#define sv_from_strlit(str) ((String_View)svlit_from_strlit(str))
 /** Creates a `String_View` from a standard C-string (`strlen`). */
 #define sv_from_cstr(str) sv_from_parts((str), strlen(str))
 
