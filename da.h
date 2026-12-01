@@ -114,10 +114,10 @@
  * Iterates over `da`, creating a pointer loop variable named `id` and index `id##_index`.
  * Can be used with any da compatible structures.
  */
-#define da_foreach(da, id)                                                             \
-  for (typeof((da)) *_da_##id = &(da); _da_##id; _da_##id = NULL)                      \
-    for (size_t id##_index = 0, count = _da_##id->count; !id##_index; id##_index += 1) \
-      for (typeof(*_da_##id->data) *id = _da_##id->data; id##_index < count; id += 1, id##_index += 1)
+#define da_foreach(da, id)                                                                  \
+  for (typeof((da)) *_da_##id = &(da); _da_##id; _da_##id = NULL)                           \
+    for (size_t id##_index = 0, id##_count = _da_##id->count; !id##_index; id##_index += 1) \
+      for (typeof(*_da_##id->data) *id = _da_##id->data; id##_index < id##_count; id += 1, id##_index += 1)
 
 /**
  * Returns index of first element satisfying `expr`, or array's size if not found.
@@ -173,6 +173,7 @@
  *
  * Can be used with any da compatible structures.
  */
+// FIXME: make proper id##_index
 #define da_find_right_expr(da, id, expr) ({                  \
   typeof((da)) *_da_fre_ = &(da);                            \
   const typeof(*_da_fre_->data) *id##_data = _da_fre_->data; \
@@ -195,14 +196,15 @@
  * `predicate` - is function or macro that accepts (Value_Type *item, size_t index).
  * Can be used with any da compatible structures.
  */
-#define da_find_right_pred(da, predicate) ({                \
-  typeof((da)) *_da_frp_ = &(da);                           \
-  ssize_t _index_ = _da_frp_->count;                        \
-  while (_index_ > 0) {                                     \
-    if (predicate(_da_frp_->data[_index_], _index_)) break; \
-    _index_ -= 1;                                           \
-  }                                                         \
-  _index_;                                                  \
+#define da_find_right_pred(da, predicate) ({                           \
+  typeof((da)) *_da_frp_ = &(da);                                      \
+  ssize_t _index_ = _da_frp_->count;                                   \
+  while (_index_ > 0) {                                                \
+    size_t _real_index_ = _index_ - 1;                                 \
+    if (predicate(&_da_frp_->data[_real_index_], _real_index_)) break; \
+    _index_ -= 1;                                                      \
+  }                                                                    \
+  _index_;                                                             \
 })
 
 /** Internal helper to get modifiable pointer to `data. */
@@ -262,17 +264,18 @@
 })
 
 /** Reserves memory for `new_size` and sets `count = new_size`. */
-#define da_resize(da, new_size) ({ \
-  typeof(*(da)) *_da_r_ = (da);    \
-  da_reserve(_da_r_, (new_size));  \
-  _da_r_->count = (new_size);      \
+#define da_resize(da, new_size) ({   \
+  typeof(*(da)) *_da_resize_ = (da); \
+  size_t _da_ns_ = (new_size);       \
+  da_reserve(_da_resize_, _da_ns_);  \
+  _da_resize_->count = _da_ns_;      \
 })
 
 /** Appends a single `item` to the dynamic array, growing capacity if necessary. */
 #define da_append(da, item) ({                                                     \
   typeof(*(da)) *_da_a_ = (da);                                                    \
-  da_reserve(_da_a_, _da_a_->count + 1);                                           \
   typeof(*_da_a_->data) _item_da_ = (item);                                        \
+  da_reserve(_da_a_, _da_a_->count + 1);                                           \
   memcpy(_da_a_->data + _da_a_->count, &_item_da_, sizeof(typeof(*_da_a_->data))); \
   _da_a_->count += 1;                                                              \
   1;                                                                               \
@@ -324,21 +327,26 @@
 })
 
 /** Removes element at `index` by swapping it with the last element. */
-#define da_remove_unordered(da, index) ({                                                      \
-  typeof(*(da)) *_da_ru_ = (da);                                                               \
-  size_t _index_ = (index);                                                                    \
-  ASSERT(_index_ < _da_ru_->count);                                                            \
-  _da_ru_->data[_index_] = _da_ru_->data[_da_ru_->count - 1];                                  \
-  memcpy(_da_ru_->data + _index_, _da_ru_->data + _da_ru_->count - 1, sizeof(*_da_ru_->data)); \
-  _da_ru_->count -= 1;                                                                         \
+#define da_remove_unordered(da, index) ({                                                        \
+  typeof(*(da)) *_da_ru_ = (da);                                                                 \
+  size_t _index_ = (index);                                                                      \
+  ASSERT(_index_ < _da_ru_->count);                                                              \
+  if (_index_ != _da_ru_->count - 1) {                                                           \
+    _da_ru_->data[_index_] = _da_ru_->data[_da_ru_->count - 1];                                  \
+    memcpy(_da_ru_->data + _index_, _da_ru_->data + _da_ru_->count - 1, sizeof(*_da_ru_->data)); \
+  }                                                                                              \
+  _da_ru_->count -= 1;                                                                           \
 })
 
 /** Removes element at `index` by moving all further elements left. */
-#define da_remove_ordered(da, index) ({                                                                         \
-  typeof(*(da)) *_da_ru_ = (da);                                                                                \
-  ASSERT(index < _da_ru_->count);                                                                               \
-  memmove(_da_ru_->data + index, _da_ru_->data + index + 1, sizeof(*_da_ru_->data) * (_da_ru_->count - index)); \
-  _da_ru_->count -= 1;                                                                                          \
+#define da_remove_ordered(da, index) ({                                                                               \
+  typeof(*(da)) *_da_ru_ = (da);                                                                                      \
+  size_t _da_i = (index);                                                                                             \
+  ASSERT(_da_i < _da_ru_->count);                                                                                     \
+  if (_da_i != _da_ru_->count - 1) {                                                                                  \
+    memmove(_da_ru_->data + _da_i, _da_ru_->data + _da_i + 1, sizeof(*_da_ru_->data) * (_da_ru_->count - _da_i - 1)); \
+  }                                                                                                                   \
+  _da_ru_->count -= 1;                                                                                                \
 })
 
 /** Struct initializer expression for slices, with optional `start` (default `0`) and `count` (defaults to remaining elements). */
@@ -468,7 +476,7 @@
  * `predicate` - is function or macro that accepts (Value_Type *item, size_t index).
  */
 #define da_slice_chop_by_delim_pred(das, predicate) ({              \
-  da_slice_chop_by_delim_expr(das, _id, predicate(_id_index, _id)); \
+  da_slice_chop_by_delim_expr(das, _id, predicate(_id, _id_index)); \
 })
 
 /**
@@ -480,6 +488,7 @@
  * - `id##_data` - pointer to start of the array,
  * - `id##_count` - count of the array.
  */
+// FIXME: Claude marked it as potential bug
 #define da_slice_chop_right_by_delim_expr(das, id, expr) ({                \
   typeof(*(das)) *_das_crde_ = (das);                                      \
   size_t _index_ = da_find_right_expr(*_das_crde_, id, (expr));            \
