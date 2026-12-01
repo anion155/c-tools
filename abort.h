@@ -37,8 +37,8 @@ static inline void panicf(const char *file, int line, const char *label, const c
 #define UNREACHABLE(...) panicf(__FILE__, __LINE__, "UNREACHABLE", WITH_DEFAULT(UNREACHABLE_DEFAULT_MESSAGE, __VA_ARGS__) EXPAND_WITH_COMMA(REST_ARGS(__VA_ARGS__)))
 
 #define ASSERT_DEFAULT_MESSAGE "assertion failed"
-/** If not `condition` panics with "UNREACHABLE" message */
-#define ASSERT(condition, ...) ({ if (!(condition)) UNREACHABLE(WITH_DEFAULT(ASSERT_DEFAULT_MESSAGE, __VA_ARGS__) ": `" STRINGIFY(condition) "`" EXPAND_WITH_COMMA(REST_ARGS(__VA_ARGS__))); })
+/** If not `condition` panics with "ASSERT" message */
+#define ASSERT(condition, ...) ({ if (!(condition)) panicf(__FILE__, __LINE__, "ASSERT", WITH_DEFAULT(ASSERT_DEFAULT_MESSAGE, __VA_ARGS__)": `" STRINGIFY(condition) "`" EXPAND_WITH_COMMA(REST_ARGS(__VA_ARGS__))); })
 /** Static assert as an expression. */
 #define STATIC_ASSERT(condition, ...) sizeof(struct { _Static_assert((condition), WITH_DEFAULT(ASSERT_DEFAULT_MESSAGE, __VA_ARGS__)); int dummy; })
 

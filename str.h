@@ -72,10 +72,10 @@ String_Builder *sb_null_terminate(String_Builder *sb);
   sizeof((char[]){__VA_ARGS__}) / sizeof(char);                                                          \
 })
 /** Appends `separator` string if `sb` isn't already ends with it. */
-#define sb_append_separator(sb, separator) ({                                \
-  String_Builder *_saine = (sb);                                             \
-  String_View _saine_sep = sv_from(separator);                               \
-  if (!sv_ends_with(*_saine, _saine_sep)) sb_append_sv(&_saine, _saine_sep); \
+#define sb_append_separator(sb, separator) ({                                                \
+  String_Builder *_saine = (sb);                                                             \
+  String_View _saine_sep = sv_from(separator);                                               \
+  if (_saine->count && !sv_ends_with(*_saine, _saine_sep)) sb_append_sv(_saine, _saine_sep); \
 })
 /**
  * Appends `count` characters from `buffer`.
