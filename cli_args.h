@@ -761,20 +761,33 @@ bool ca_options_parse(CA_Options_Context *ctx, int argc, char **argv) {
   if (errno != 0) fail_with_error(CA_FLAGS_ERROR_INVALID_VALUE);                             \
   value;                                                                                     \
 })
-#define parse_enum(str) ({                                                  \
-  String_View _str = (str);                                                 \
-  CA_Enum_Pair *pair = NULL;                                                \
-  pair = ca_enum_find_pair_by_name(&option->as_enum.values, _str);          \
-  if (!pair) {                                                              \
-    char *endptr;                                                           \
-    errno = 0;                                                              \
-    intmax_t value = strtoimax(_str.data, &endptr, 10);                     \
-    if (endptr == _str.data || *endptr != '\0') pair = NULL;                \
-    else if (errno != 0) pair = NULL;                                       \
-    else pair = ca_enum_find_pair_by_value(&option->as_enum.values, value); \
-  }                                                                         \
-  if (!pair) fail_with_error(CA_FLAGS_ERROR_UNSUPPORTED_VALUE);             \
-  pair;                                                                     \
+#define parse_enum(str) ({                                                                       \
+  if (parsed.negative) fail_with_error(CA_FLAGS_ERROR_UNKNOWN_OPTION);                           \
+  String_View value_str = {0};                                                                   \
+  if (parsed.equals.data) {                                                                      \
+    value_str = parsed.equals;                                                                   \
+  } else if (ctx->parser.rest_argc && ctx->parser.rest_argv[0][0] != '-') {                      \
+    value_str = ca_args_shift(&ctx->parser);                                                     \
+  }                                                                                              \
+  if (option->as_enum.default_value == CA_ENUM_AUTO) {                                           \
+    if (!value_str.data) fail_with_error(CA_FLAGS_ERROR_NO_VALUE);                               \
+  }                                                                                              \
+  CA_Enum_Pair *pair = NULL;                                                                     \
+  pair = ca_enum_find_pair_by_name(&option->as_enum.values, value_str);                          \
+  if (!pair) {                                                                                   \
+    if (value_str.data) {                                                                        \
+      char *endptr;                                                                              \
+      errno = 0;                                                                                 \
+      intmax_t value = strtoimax(value_str.data, &endptr, 10);                                   \
+      if (endptr == value_str.data || *endptr != '\0') pair = NULL;                              \
+      else if (errno != 0) pair = NULL;                                                          \
+      else pair = ca_enum_find_pair_by_value(&option->as_enum.values, value);                    \
+    } else {                                                                                     \
+      pair = ca_enum_find_pair_by_value(&option->as_enum.values, option->as_enum.default_value); \
+    }                                                                                            \
+  }                                                                                              \
+  if (!pair) fail_with_error(CA_FLAGS_ERROR_UNSUPPORTED_VALUE);                                  \
+  pair;                                                                                          \
 })
     switch (option->kind) {
       case CA_OPTION_KIND_UNSET: UNREACHABLE("option kind is still unset");
@@ -855,14 +868,12 @@ bool ca_options_parse(CA_Options_Context *ctx, int argc, char **argv) {
         da_append(option->as_list.ref, value);
       } break;
       case CA_OPTION_KIND_ENUM: {
-        String_View value_str = get_value();
-        CA_Enum_Pair *pair = parse_enum(value_str);
+        CA_Enum_Pair *pair = parse_enum();
         if (parsed.ignore) continue;
         option->as_enum.value = pair->value;
       } break;
       case CA_OPTION_KIND_ENUM_REF: {
-        String_View value_str = get_value();
-        CA_Enum_Pair *pair = parse_enum(value_str);
+        CA_Enum_Pair *pair = parse_enum();
         if (parsed.ignore) continue;
         *option->as_enum.ref = pair->value;
       } break;
@@ -989,11 +1000,11 @@ void ca_option_print_info(CA_Option *option, FILE *stream, size_t indent) {
     } break;
 #undef print_enum
     case CA_OPTION_KIND_CLOSURE_WITH_ARG: {
-      fprintf(ca__pad(stream, indent), "-" SV_FMT "( |=)<value>", sv_fmt_arg(option->name));
+      fprintf(ca__pad(stream, indent), "-" SV_FMT "( |=)<value>\n", sv_fmt_arg(option->name));
       fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
     } break;
     case CA_OPTION_KIND_CLOSURE: {
-      fprintf(ca__pad(stream, indent), "-" SV_FMT "[=<value>]", sv_fmt_arg(option->name));
+      fprintf(ca__pad(stream, indent), "-" SV_FMT "[=<value>]\n", sv_fmt_arg(option->name));
       fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
     } break;
   }
