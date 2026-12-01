@@ -324,22 +324,32 @@ static inline CA_Option *ca_enum_option_set_default_value(CA_Option *option, int
 }
 static inline intmax_t *ca_option_get_enum_value(CA_Option *option, String_View default_name) {
   _ca_option_assert_kind(option, CA_OPTION_KIND_ENUM);
-  option->as_enum.default_value = ca_enum_find_value_by_name(&option->as_enum.values, default_name, CA_ENUM_AUTO);
-  ASSERT(option->as_enum.default_value != CA_ENUM_AUTO);
-  option->as_enum.value = option->as_enum.default_value;
+  if (default_name.data) {
+    option->as_enum.default_value = ca_enum_find_value_by_name(&option->as_enum.values, default_name, CA_ENUM_AUTO);
+    ASSERT(option->as_enum.default_value != CA_ENUM_AUTO);
+    option->as_enum.value = option->as_enum.default_value;
+  } else {
+    option->as_enum.default_value = CA_ENUM_AUTO;
+    option->as_enum.value = CA_ENUM_AUTO;
+  }
   return &option->as_enum.value;
 }
 static inline void ca_option_set_enum_value_ref(CA_Option *option, intmax_t *var, String_View default_name) {
   _ca_option_assert_kind(option, CA_OPTION_KIND_ENUM_REF);
-  option->as_enum.default_value = ca_enum_find_value_by_name(&option->as_enum.values, default_name, CA_ENUM_AUTO);
-  ASSERT(option->as_enum.default_value != CA_ENUM_AUTO);
   option->as_enum.ref = var;
-  *option->as_enum.ref = option->as_enum.default_value;
+  if (default_name.data) {
+    option->as_enum.default_value = ca_enum_find_value_by_name(&option->as_enum.values, default_name, CA_ENUM_AUTO);
+    ASSERT(option->as_enum.default_value != CA_ENUM_AUTO);
+    *option->as_enum.ref = option->as_enum.default_value;
+  } else {
+    option->as_enum.default_value = CA_ENUM_AUTO;
+    *option->as_enum.ref = CA_ENUM_AUTO;
+  }
 }
 #define ca_options__append_enum(ctx, _name, desc, values) ca_option__set_enum_values( \
     ca_options_append(ctx, _name, desc),                                              \
     ca_enum_values_arg(values))
-#define ca_options__default_value_name(values, ...) IF_VA_OPT(sv_from(FIRST_ARG(__VA_ARGS__)), da_first(ca_enum_values_arg(values)).name, __VA_ARGS__)
+#define ca_options__default_value_name(values, ...) IF_VA_OPT(sv_from(FIRST_ARG(__VA_ARGS__)), ((String_View){0}), __VA_ARGS__)
 #define ca_options_append_enum(ctx, name, desc, values, ...) ca_option_get_enum_value(ca_options__append_enum(ctx, name, desc, values), ca_options__default_value_name(values, __VA_ARGS__))
 #define ca_options_append_enum_ref(ctx, name, desc, values, var, ...) ca_option_set_enum_value_ref(ca_options__append_enum(ctx, name, desc, values), (var), ca_options__default_value_name(values, __VA_ARGS__))
 
@@ -744,23 +754,23 @@ bool ca_options_parse(CA_Options_Context *ctx, int argc, char **argv) {
   if (parsed.negative) value = !value;                                              \
   value;                                                                            \
 })
-#define parse_number(str, Type, parser, ...) ({                                              \
-  String_View _str = (str);                                                                  \
-  if (isspace((unsigned char)_str.data[0])) fail_with_error(CA_FLAGS_ERROR_INVALID_VALUE);   \
-  Type value = 0;                                                                            \
-  char *endptr;                                                                              \
-  errno = 0;                                                                                 \
-  value = parser(_str.data, &endptr __VA_OPT__(, ) __VA_ARGS__);                             \
-  if (endptr == _str.data || *endptr != '\0') fail_with_error(CA_FLAGS_ERROR_INVALID_VALUE); \
-  if (errno != 0) fail_with_error(CA_FLAGS_ERROR_INVALID_VALUE);                             \
-  value;                                                                                     \
+#define parse_number(str, Type, parser, ...) ({                                                 \
+  String_View _pn_str = (str);                                                                  \
+  if (isspace((unsigned char)_pn_str.data[0])) fail_with_error(CA_FLAGS_ERROR_INVALID_VALUE);   \
+  Type value = 0;                                                                               \
+  char *endptr;                                                                                 \
+  errno = 0;                                                                                    \
+  value = parser(_pn_str.data, &endptr __VA_OPT__(, ) __VA_ARGS__);                             \
+  if (endptr == _pn_str.data || *endptr != '\0') fail_with_error(CA_FLAGS_ERROR_INVALID_VALUE); \
+  if (errno != 0) fail_with_error(CA_FLAGS_ERROR_INVALID_VALUE);                                \
+  value;                                                                                        \
 })
 #define parse_enum(str) ({                                             \
-  String_View _str = (str);                                            \
+  String_View _pe_str = (str);                                         \
   CA_Enum_Pair *pair = NULL;                                           \
-  pair = ca_enum_find_pair_by_name(&option->as_enum.values, _str);     \
+  pair = ca_enum_find_pair_by_name(&option->as_enum.values, _pe_str);  \
   if (!pair) {                                                         \
-    intmax_t value = parse_number(_str, intmax_t, strtoimax, 10);      \
+    intmax_t value = parse_number(_pe_str, intmax_t, strtoimax, 10);   \
     pair = ca_enum_find_pair_by_value(&option->as_enum.values, value); \
   }                                                                    \
   if (!pair) fail_with_error(CA_FLAGS_ERROR_UNSUPPORTED_VALUE);        \
@@ -814,13 +824,13 @@ bool ca_options_parse(CA_Options_Context *ctx, int argc, char **argv) {
       } break;
       case CA_OPTION_KIND_DOUBLE: {
         String_View value_str = get_value();
-        double value = parse_number(value_str, uintmax_t, strtod);
+        double value = parse_number(value_str, double, strtod);
         if (parsed.ignore) continue;
         option->as_double.value = value;
       } break;
       case CA_OPTION_KIND_DOUBLE_REF: {
         String_View value_str = get_value();
-        double value = parse_number(value_str, uintmax_t, strtod);
+        double value = parse_number(value_str, double, strtod);
         if (parsed.ignore) continue;
         *option->as_double.ref = value;
       } break;
@@ -883,77 +893,78 @@ void ca_option_print_info(CA_Option *option, FILE *stream, size_t indent) {
   switch (option->kind) {
     case CA_OPTION_KIND_UNSET: UNREACHABLE();
     case CA_OPTION_KIND_FLAG: {
-      fprintf(ca__pad(stream, indent), "-" SV_FMT "\n", sv_fmt_arg(option->name));
+      fprintf(ca__pad(stream, indent), "-[no-]" SV_FMT "[=<bool>]\n", sv_fmt_arg(option->name));
       fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
     } break;
     case CA_OPTION_KIND_FLAG_REF: {
-      fprintf(ca__pad(stream, indent), "-" SV_FMT "\n", sv_fmt_arg(option->name));
+      fprintf(ca__pad(stream, indent), "-[no-]" SV_FMT "[=<bool>]\n", sv_fmt_arg(option->name));
       fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
     } break;
     case CA_OPTION_KIND_BOOL: {
-      fprintf(ca__pad(stream, indent), "-" SV_FMT "\n", sv_fmt_arg(option->name));
+      fprintf(ca__pad(stream, indent), "-[no-]" SV_FMT "[=<bool>]\n", sv_fmt_arg(option->name));
       fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
       if (option->as_bool.default_value) fprintf(ca__pad(stream, indent), "  Default: true\n");
     } break;
     case CA_OPTION_KIND_BOOL_REF: {
-      fprintf(ca__pad(stream, indent), "-" SV_FMT "\n", sv_fmt_arg(option->name));
+      fprintf(ca__pad(stream, indent), "-[no-]" SV_FMT "[=<bool>]\n", sv_fmt_arg(option->name));
       fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
       if (option->as_bool.default_value) fprintf(ca__pad(stream, indent), "  Default: true\n");
     } break;
     case CA_OPTION_KIND_SINT: {
-      fprintf(ca__pad(stream, indent), "-" SV_FMT " <signed int>\n", sv_fmt_arg(option->name));
+      fprintf(ca__pad(stream, indent), "-" SV_FMT "( |=)<signed int>\n", sv_fmt_arg(option->name));
       fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
       fprintf(ca__pad(stream, indent), "  Default: %" PRIiMAX "\n", option->as_sint.default_value);
     } break;
     case CA_OPTION_KIND_SINT_REF: {
-      fprintf(ca__pad(stream, indent), "-" SV_FMT " <signed int>\n", sv_fmt_arg(option->name));
+      fprintf(ca__pad(stream, indent), "-" SV_FMT "( |=)<signed int>\n", sv_fmt_arg(option->name));
       fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
       fprintf(ca__pad(stream, indent), "  Default: %" PRIiMAX "\n", option->as_sint.default_value);
     } break;
     case CA_OPTION_KIND_UINT: {
-      fprintf(ca__pad(stream, indent), "-" SV_FMT " <unsigned int>\n", sv_fmt_arg(option->name));
+      fprintf(ca__pad(stream, indent), "-" SV_FMT "( |=)<unsigned int>\n", sv_fmt_arg(option->name));
       fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
       fprintf(ca__pad(stream, indent), "  Default: %" PRIuMAX "\n", option->as_uint.default_value);
     } break;
     case CA_OPTION_KIND_UINT_REF: {
-      fprintf(ca__pad(stream, indent), "-" SV_FMT " <unsigned int>\n", sv_fmt_arg(option->name));
+      fprintf(ca__pad(stream, indent), "-" SV_FMT "( |=)<unsigned int>\n", sv_fmt_arg(option->name));
       fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
       fprintf(ca__pad(stream, indent), "  Default: %" PRIuMAX "\n", option->as_uint.default_value);
     } break;
     case CA_OPTION_KIND_DOUBLE: {
-      fprintf(ca__pad(stream, indent), "-" SV_FMT " <double>\n", sv_fmt_arg(option->name));
+      fprintf(ca__pad(stream, indent), "-" SV_FMT "( |=)<double>\n", sv_fmt_arg(option->name));
       fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
       fprintf(ca__pad(stream, indent), "  Default: %lf\n", option->as_double.default_value);
     } break;
     case CA_OPTION_KIND_DOUBLE_REF: {
-      fprintf(ca__pad(stream, indent), "-" SV_FMT " <double>\n", sv_fmt_arg(option->name));
+      fprintf(ca__pad(stream, indent), "-" SV_FMT "( |=)<double>\n", sv_fmt_arg(option->name));
       fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
       fprintf(ca__pad(stream, indent), "  Default: %lf\n", option->as_double.default_value);
     } break;
     case CA_OPTION_KIND_STRING: {
-      fprintf(ca__pad(stream, indent), "-" SV_FMT " <value>\n", sv_fmt_arg(option->name));
+      fprintf(ca__pad(stream, indent), "-" SV_FMT "( |=)<value>\n", sv_fmt_arg(option->name));
       fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
       if (option->as_string.default_value.count) {
         fprintf(ca__pad(stream, indent), "  Default: '" SV_FMT "'\n", sv_fmt_arg(option->as_string.default_value));
       }
     } break;
     case CA_OPTION_KIND_STRING_REF: {
-      fprintf(ca__pad(stream, indent), "-" SV_FMT " <value>\n", sv_fmt_arg(option->name));
+      fprintf(ca__pad(stream, indent), "-" SV_FMT "( |=)<value>\n", sv_fmt_arg(option->name));
       fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
       if (option->as_string.default_value.count) {
         fprintf(ca__pad(stream, indent), "  Default: '" SV_FMT "'\n", sv_fmt_arg(option->as_string.default_value));
       }
     } break;
     case CA_OPTION_KIND_LIST: {
-      fprintf(ca__pad(stream, indent), "-" SV_FMT " <value>\n", sv_fmt_arg(option->name));
+      fprintf(ca__pad(stream, indent), "-" SV_FMT "( |=)<value>\n", sv_fmt_arg(option->name));
       fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
     } break;
     case CA_OPTION_KIND_LIST_REF: {
-      fprintf(ca__pad(stream, indent), "-" SV_FMT " <value>\n", sv_fmt_arg(option->name));
+      fprintf(ca__pad(stream, indent), "-" SV_FMT "( |=)<value>\n", sv_fmt_arg(option->name));
       fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
     } break;
 #define print_enum() ({                                                    \
   if (option->as_enum.default_value != CA_ENUM_AUTO) fprintf(stream, "["); \
+  fprintf(stream, "( |=)");                                                \
   da_foreach(option->as_enum.values, pair) {                               \
     if (pair_index) fprintf(stream, "|");                                  \
     fprintf(stream, SV_FMT, sv_fmt_arg(pair->name));                       \
@@ -961,30 +972,28 @@ void ca_option_print_info(CA_Option *option, FILE *stream, size_t indent) {
   if (option->as_enum.default_value != CA_ENUM_AUTO) fprintf(stream, "]"); \
 })
     case CA_OPTION_KIND_ENUM: {
-      fprintf(ca__pad(stream, indent), "-" SV_FMT " ", sv_fmt_arg(option->name));
+      fprintf(ca__pad(stream, indent), "-" SV_FMT, sv_fmt_arg(option->name));
       print_enum();
       fprintf(stream, "\n");
       fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
       CA_Enum_Pair *pair = ca_enum_find_pair_by_value(&option->as_enum.values, option->as_enum.default_value);
-      ASSERT(pair);
-      fprintf(ca__pad(stream, indent), "  Default: '" SV_FMT "'\n", sv_fmt_arg(pair->name));
+      if (pair) fprintf(ca__pad(stream, indent), "  Default: '" SV_FMT "'\n", sv_fmt_arg(pair->name));
     } break;
     case CA_OPTION_KIND_ENUM_REF: {
-      fprintf(ca__pad(stream, indent), "-" SV_FMT " ", sv_fmt_arg(option->name));
+      fprintf(ca__pad(stream, indent), "-" SV_FMT, sv_fmt_arg(option->name));
       print_enum();
       fprintf(stream, "\n");
       fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
       CA_Enum_Pair *pair = ca_enum_find_pair_by_value(&option->as_enum.values, option->as_enum.default_value);
-      ASSERT(pair);
-      fprintf(ca__pad(stream, indent), "  Default: '" SV_FMT "'\n", sv_fmt_arg(pair->name));
+      if (pair) fprintf(ca__pad(stream, indent), "  Default: '" SV_FMT "'\n", sv_fmt_arg(pair->name));
     } break;
 #undef print_enum
     case CA_OPTION_KIND_CLOSURE_WITH_ARG: {
-      fprintf(ca__pad(stream, indent), "-" SV_FMT, sv_fmt_arg(option->name));
+      fprintf(ca__pad(stream, indent), "-" SV_FMT "( |=)<value>", sv_fmt_arg(option->name));
       fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
     } break;
     case CA_OPTION_KIND_CLOSURE: {
-      fprintf(ca__pad(stream, indent), "-" SV_FMT, sv_fmt_arg(option->name));
+      fprintf(ca__pad(stream, indent), "-" SV_FMT "[=<value>]", sv_fmt_arg(option->name));
       fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
     } break;
   }
