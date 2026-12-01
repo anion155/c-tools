@@ -12,6 +12,8 @@
 #include "rc.h"
 #define FS_IMPL
 #include "fs.h"
+#define CLI_ARGS_IMPL
+#include "cli_args.h"
 
 static void show(const char *label, Fs_Path path) {
   printf("%-10s %-22s %zu segments: [", label, path.cstr.data, path.count);
