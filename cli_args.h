@@ -8,50 +8,52 @@
   #define CLI_ARGS_IMPL
   #include "cli_args.h"
 
-  void print_usage(FILE *stream, CA_Flags *flags, CA_Commands *commands) {
-    fprintf(stream, "usage: " SV_FMT " [options] [build|run|clean]\n", sv_fmt_arg(flags->program_name));
-    if (flags) {
-      fprintf(stream, "options:\n");
-      ca_flags_print(flags, stream);
-    }
-    if (commands) {
-      fprintf(stream, "commands:\n");
-      ca_commands_print(&commands, stream);
-    }
-  }
-
   int main(int argc, char **argv) {
-    CA_Flags flags = {0};
-    bool *flag_help = ca_flags_append_bool(&flags, "help", "Print this help");
-    bool *flag_clear = ca_flags_append_bool(&flags, "c", "Clear terminal before running");
+    CA_Sequence_Context ca = make_ca_sequence();
+    CA_Options_Context *ca_options = ca_sequence_append(&ca, "options", &make_ca_options());
+    bool *flag_ccjson = ca_options_append_bool(ca_options, "ccjson", "Disable creation of compile_commands.json", true);
+    CA_Flag_State *flag_clear = ca_options_append_flag_state(ca_options, "c", "Clear terminal before running");
+    // ca_options_append_help(ca_options, &ca.base);
 
-    if (!ca_flags_parse(&flags, argc, argv)) {
-      ca_flags_print_error(&flags, stderr);
-      print_usage(stderr, &flags, NULL);
+    CA_Commands_Context *ca_commands = ca_sequence_append(&ca, "commands", &make_ca_commands());
+    CA_Command *cm_build = ca_commands->default_command = ca_commands_append(ca_commands, "build", "Build project");
+    bool *flag_debug = ca_options_append_bool(ca_command_get_nested(cm_build, &make_ca_options()), "debug", "Build with debug symbols");
+    intmax_t *flag_test = ca_options_append_sint(ca_command_get_nested(cm_build, &make_ca_options()), "test", "Test sint", 50);
+    CA_Command *cm_run = ca_commands_append(ca_commands, "run", "Run project, with arguments provided after '--'");
+    CA_Enum_Values flag_mode_values = make_ca_enum_values({sv_from_strlit("fast"), 45},
+                                                          {sv_from_strlit("slow"), 0},
+                                                          {sv_from_strlit("JoJo"), 0});
+    intmax_t *flag_mode = ca_options_append_enum(ca_command_get_nested(cm_run, &make_ca_options()), "mode", "Build mode", flag_mode_values);
+    CA_Command *cm_clean = ca_commands_append(ca_commands, "clean", "Clean artifacts");
+    auto it_playground = ca_commands_append_nested(ca_commands, "playground", "Build and run playground project", &make_ca_options());
+    intmax_t *flag_build = ca_options_append_enum(it_playground.nested, "build", "Build mode", flag_mode_values);
+    CA_Command *cm_vendor = ca_commands_append(ca_commands, "vendor", "Sync vendored sources");
+    ca_commands_append_help(ca_commands);
+
+    if (!ca_sequence_parse(&ca, argc, argv)) {
+      ca_print_report(&ca.parser, stderr);
+      ca_print_affected_help(&ca.parser, stderr);
       main_exit(1);
     }
-
-    CA_Commands commands = {.program_name = flags.program_name};
-    CA_Command *cm_build = ctx.commands.default_command = ca_commands_append(&commands, "build", "Build project");
-    CA_Command *cm_run = ca_commands_append(&commands, "run", "Run project");
-    CA_Command *cm_clean = ca_commands_append(&commands, "clean", "Clean artifacts");
-
-    if (*flag_help) {
-      print_usage(stdout, &flags, &commands);
-      main_exit(0);
-    }
-
-    CA_Command *command = ca_commands_parse(&commands, flags.rest_argc, flags.rest_argv);
-    if (command == cm_build) {
-      ...
-    } else if (command == cm_run) {
-      ...
-    } else if (command == cm_clean) {
-      ...
+    printf("flags:\n");
+    printf("  -ccjson = %s\n", *flag_ccjson ? "true" : "false");
+    printf("  -clear = %s\n", ca_flag_state_name(*flag_clear).data);
+    if (ca_commands->result_command == cm_build) {
+      printf("  -debug = %s\n", *flag_debug ? "true" : "false");
+      printf("  -test = %jd\n", *flag_test);
+      TODO("build");
+    } else if (ca_commands->result_command == cm_run) {
+      printf("  -mode = %s\n", ca_enum_find_name_by_value(&flag_mode_values, *flag_mode).data);
+      TODO("run");
+    } else if (ca_commands->result_command == cm_clean) {
+      TODO("clean");
+    } else if (ca_commands->result_command == it_playground.command) {
+      printf("  -build = %s\n", ca_enum_find_name_by_value(&flag_mode_values, *flag_build).data);
+      TODO("playground");
+    } else if (ca_commands->result_command == cm_vendor) {
+      TODO("vendor");
     } else {
-      ca_commands_print_error(&commands, stderr);
-      print_usage(stderr, &flags, &commands);
-      main_exit(1);
+      UNREACHABLE();
     }
   }
  * ```
