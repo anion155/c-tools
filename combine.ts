@@ -30,27 +30,47 @@ class Feature {
     return false;
   }
 
-  renderDefines(which: "enableDefine" | "implDefine") {
+  renderEnableDefines() {
     let output = "";
     output += `#ifdef ${this.enableDefine}\n`;
     let count = 0;
     for (const dependency of this.dependencies) {
-      if (!dependency[which]) continue;
-      output += `#define ${dependency[which]}\n`;
+      if (!dependency.enableDefine) continue;
+      output += `#define ${dependency.enableDefine}\n`;
       count += 1;
     }
     if (!count) return "";
     output += `#endif // ${this.enableDefine}\n`;
     return output;
   }
-  static renderDefines(defines: Feature[], which: "enableDefine" | "implDefine") {
+  renderImplDefines() {
+    if (!this.implDefine) return "";
     let output = "";
-    for (const library of defines) {
-      const content = library.renderDefines(which);
+    output += `#ifdef ${this.enableDefine}\n`;
+    output += `#define ${this.implDefine}\n`;
+    output += `#endif // ${this.enableDefine}\n`;
+    return output;
+  }
+  static renderEnableDefines(defines: Feature[]) {
+    let output = "";
+    for (const library of defines.toReversed()) {
+      const content = library.renderEnableDefines();
       if (!content) continue;
       if (output) output += "\n";
       output += content;
     }
+    return output;
+  }
+  static renderImplDefines(defines: Feature[]) {
+    let output = "";
+    output += `#ifdef C_TOOLS_IMPL\n`;
+    for (const library of defines) {
+      const content = library.renderImplDefines();
+      if (!content) continue;
+      if (output) output += "\n";
+      output += content;
+    }
+    output += `#endif // C_TOOLS_IMPL\n`;
     return output;
   }
 }
@@ -61,11 +81,42 @@ interface LibraryParams extends Omit<FeatureParams, "define"> {
 }
 class Library extends Feature {
   filename: string;
+  filepath: string;
 
   constructor({ filename, define, ...rest }: LibraryParams) {
     if (!define) define = filename.replace(".h", "").toUpperCase();
     super({ ...rest, define });
-    this.filename = path.join(import.meta.dirname, filename);
+    this.filename = filename;
+    this.filepath = path.join(import.meta.dirname, this.filename);
+  }
+
+  async renderFileContent() {
+    let content = await fs.readFile(this.filepath, "utf8");
+    let lines = content.split(/\r?\n/);
+    let startIdx = lines.findIndex((line) => /^\s*#\s*ifndef\b/.test(line));
+    if (startIdx < 0) startIdx = 0;
+    let endIdx = lines.findLastIndex((line) => /^\s*#\s*endif\b/.test(line));
+    if (endIdx < 0) endIdx = lines.length - 1;
+    lines = lines.slice(startIdx, endIdx + 1);
+    lines = lines.filter((line) => {
+      const match = /^\s*#\s*include\s*([<"])([^>"]+)[>"]/.exec(line);
+      if (!match) return true;
+      const included = match[2];
+      if ([...this.dependencies].findIndex((library) => library instanceof Library && library.filename == included) > -1) return false;
+      if ([...this.optionalDependencies].findIndex((library) => library instanceof Library && library.filename == included) > -1) return false;
+      return true;
+    });
+    content = lines.join("\n");
+    return content;
+  }
+
+  async renderFile() {
+    let output = "";
+    output += `#if defined(${this.enableDefine}) && !defined(${this.guardDefine})\n`;
+    output += `#define ${this.guardDefine}\n`;
+    output += (await this.renderFileContent()) + "\n";
+    output += `#endif // ${this.enableDefine}\n`;
+    return output;
   }
 }
 
@@ -118,25 +169,13 @@ const OUTPUT_FILE = "c_tools.h";
 
 async function main() {
   let output = "";
-  output += Feature.renderDefines(FEATURES.toReversed(), "enableDefine");
+  output += Feature.renderEnableDefines(FEATURES);
   output += `\n\n`;
-  output += `#ifdef C_TOOLS_IMPL\n`;
-  output += Feature.renderDefines(FEATURES, "implDefine");
-  output += `#endif // C_TOOLS_IMPL\n`;
+  output += Feature.renderImplDefines(FEATURES);
   for (const library of FEATURES) {
     if (!(library instanceof Library)) continue;
-    let content = await fs.readFile(library.filename, "utf8");
-    const lines = content.split(/\r?\n/);
-    let startIdx = lines.findIndex((line) => /^\s*#\s*ifndef\b/.test(line));
-    if (startIdx < 0) startIdx = 0;
-    let endIdx = lines.findLastIndex((line) => /^\s*#\s*endif\b/.test(line));
-    if (endIdx < 0) endIdx = lines.length - 1;
-    content = lines.slice(startIdx, endIdx + 1).join("\n");
     if (output) output += "\n\n";
-    output += `#if defined(${library.enableDefine}) && !defined(${library.guardDefine})\n`;
-    output += `#define ${library.guardDefine}\n`;
-    output += content + "\n";
-    output += `#endif // ${library.enableDefine}\n`;
+    output += await library.renderFile();
   }
   output += "\n\n";
   const license = await fs.readFile(path.join(import.meta.dirname, "LICENSE.md"), "utf8");

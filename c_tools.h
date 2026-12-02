@@ -94,72 +94,69 @@
 
 
 #ifdef C_TOOLS_IMPL
-#ifdef C_TOOLS_STR
+
+#ifdef C_TOOLS_FLOATS
+#define FLOATS_IMPL
+#endif // C_TOOLS_FLOATS
+
+#ifdef C_TOOLS_DA
 #define DA_IMPL
+#endif // C_TOOLS_DA
+
+#ifdef C_TOOLS_STR
+#define STR_IMPL
 #endif // C_TOOLS_STR
 
 #ifdef C_TOOLS_STR_INTEGERS
-#define STR_IMPL
+#define STR_INTEGERS_IMPL
 #endif // C_TOOLS_STR_INTEGERS
 
 #ifdef C_TOOLS_STR_FLOATS
-#define FLOATS_IMPL
-#define STR_IMPL
+#define STR_FLOATS_IMPL
 #endif // C_TOOLS_STR_FLOATS
 
 #ifdef C_TOOLS_STR_NUMBERS
-#define STR_IMPL
-#define STR_FLOATS_IMPL
-#define STR_INTEGERS_IMPL
+#define STR_NUMBERS_IMPL
 #endif // C_TOOLS_STR_NUMBERS
 
 #ifdef C_TOOLS_STR_UTF8_GRAPHEMES
-#define DA_IMPL
+#define STR_UTF8_GRAPHEMES_IMPL
 #endif // C_TOOLS_STR_UTF8_GRAPHEMES
 
 #ifdef C_TOOLS_STR_UTF
-#define STR_IMPL
+#define STR_UTF_IMPL
 #endif // C_TOOLS_STR_UTF
 
 #ifdef C_TOOLS_FS_PATH
-#define DA_IMPL
-#define STR_IMPL
+#define FS_PATH_IMPL
 #endif // C_TOOLS_FS_PATH
 
 #ifdef C_TOOLS_FS
-#define FS_PATH_IMPL
+#define FS_IMPL
 #endif // C_TOOLS_FS
 
 #ifdef C_TOOLS_NANOID
-#define STR_IMPL
+#define NANOID_IMPL
 #endif // C_TOOLS_NANOID
 
-#ifdef C_TOOLS_CLI_ARGS
-#define DA_IMPL
-#define STR_IMPL
+#ifdef C_TOOLS_CLI
 #define CLI_IMPL
+#endif // C_TOOLS_CLI
+
+#ifdef C_TOOLS_CLI_ARGS
+#define CLI_ARGS_IMPL
 #endif // C_TOOLS_CLI_ARGS
 
 #ifdef C_TOOLS_STR_GROUP
-#define STR_IMPL
-#define STR_INTEGERS_IMPL
-#define STR_FLOATS_IMPL
-#define STR_NUMBERS_IMPL
-#define STR_UTF_IMPL
-#define STR_UTF8_GRAPHEMES_IMPL
+#define STR_GROUP_IMPL
 #endif // C_TOOLS_STR_GROUP
 
 #ifdef C_TOOLS_BASIC_GROUP
-#define DA_IMPL
-#define STR_GROUP_IMPL
+#define BASIC_GROUP_IMPL
 #endif // C_TOOLS_BASIC_GROUP
 
 #ifdef C_TOOLS_CLI_GROUP
-#define BASIC_GROUP_IMPL
-#define FS_PATH_IMPL
-#define FS_IMPL
-#define CLI_IMPL
-#define CLI_ARGS_IMPL
+#define CLI_GROUP_IMPL
 #endif // C_TOOLS_CLI_GROUP
 #endif // C_TOOLS_IMPL
 
@@ -282,7 +279,6 @@
 #ifndef ABORT_H
 #define ABORT_H
 
-#include <defines.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -325,7 +321,6 @@ static inline void panicf(const char *file, int line, const char *label, const c
 #ifndef FLOATS_H
 #define FLOATS_H
 
-#include <defines.h>
 #include <float.h>
 #include <stdint.h>
 #include <string.h>
@@ -619,7 +614,6 @@ __uint128_t f64pair_to_bits(f64pair_t value);
 #if defined(FLOATS_IMPL) && !defined(FLOATS_IMPL_C)
 #define FLOATS_IMPL_C
 
-#include <abort.h>
 
 #define FLOATS_MEMORYCOPY(value, dest_type) ({             \
   dest_type dest = {0};                                    \
@@ -1036,8 +1030,6 @@ __attribute__((used, noinline, visibility("default"))) _Float16 ___floatuntihf(_
 #ifndef DA_H
 #define DA_H
 
-#include <abort.h>
-#include <defines.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -1585,7 +1577,6 @@ __attribute__((used, noinline, visibility("default"))) _Float16 ___floatuntihf(_
 #define STR_H
 
 #include <ctype.h>
-#include <da.h>
 #include <stdarg.h>
 #include <stdbool.h>
 #include <stdio.h>
@@ -2269,11 +2260,9 @@ not_found:
 #ifndef STR_INTEGERS_H
 #define STR_INTEGERS_H
 
-#include <defines.h>
 #include <limits.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <str.h>
 
 #ifndef __INT128_MAX__
 #  define __INT128_MAX__ ((__int128_t) ~(((__uint128_t)1) << 127))
@@ -2439,8 +2428,6 @@ size_t sb_append_u128_number_fmt(String_Builder *sb, __uint128_t value, Sb_Integ
 
 #define STR_IMPL
 
-#include <abort.h>
-#include <str.h>
 
 void __string_reverse(char *string, size_t width) {
   if (width < 2) return;
@@ -2631,9 +2618,6 @@ size_t sb_append_u128_number_fmt(String_Builder *sb, __uint128_t value, Sb_Integ
 #ifndef STR_FLOATS_H
 #define STR_FLOATS_H
 
-#include <defines.h>
-#include <floats.h>
-#include <str.h>
 
 /** Floating format kinds. */
 typedef enum Sb_Floating_Format_Kind {
@@ -2771,11 +2755,8 @@ size_t sb_append_f64pair_canonical_number_fmt(String_Builder *sb, f64pair_canoni
 #define RYU_GENERIC_INTRINSICS_IMPL
 #define RYU_GENERIC_IMPL
 
-#include <abort.h>
 #define STR_IMPL
-#include <str.h>
 #define FLOATS_IMPL
-#include <floats.h>
 
 #define sb___mantissa_type(binary_width) typeof((struct floating_decimal_f##binary_width){0}.mantissa)
 
@@ -5247,9 +5228,6 @@ floating_decimal_generic ryu_generic_parse(floating_ieee_generic ieee) {
 #ifndef STR_NUMBERS_H
 #define STR_NUMBERS_H
 
-#include <str.h>
-#include <str_floats.h>
-#include <str_integers.h>
 
 // clang-format off
 #define sb_append_number_fmt(sb, value, fmt) _Generic((value), \
@@ -5299,8 +5277,6 @@ floating_decimal_generic ryu_generic_parse(floating_ieee_generic ieee) {
 #define STR_FLOATS_IMPL
 #define STR_INTEGERS_IMPL
 
-#include <str_floats.h>
-#include <str_integers.h>
 
 #endif // STR_NUMBERS_IMPL_C
 #endif // C_TOOLS_STR_NUMBERS
@@ -5311,7 +5287,6 @@ floating_decimal_generic ryu_generic_parse(floating_ieee_generic ieee) {
 #ifndef STR_UTF8_GRAPHEMES_H
 #define STR_UTF8_GRAPHEMES_H
 
-#include <da.h>
 #include <unistd.h>
 
 typedef struct {
@@ -7388,7 +7363,6 @@ const Da_Const(Ucd_Range_U8) STR_UTF8_INCB_RANGES = {
 
 #include <stddef.h>
 #include <stdint.h>
-#include <str.h>
 
 /** Array that maps every `char` value to utf8 bytes length. */
 extern const uint8_t utf8_character_lengths[0x100];
@@ -7434,8 +7408,6 @@ ssize_t sv_utf8_graphemes_length(String_View sv);
 
 #define STR_IMPL
 
-#include <str.h>
-#include <str_utf8_graphemes/ranges.h>
 
 // clang-format off
 const uint8_t utf8_character_lengths[] = {
@@ -7703,10 +7675,7 @@ ssize_t sv_utf8_graphemes_length(String_View sv) {
 #ifndef FS_PATH_H
 #define FS_PATH_H
 
-#include <da.h>
-#include <defines.h>
 #include <stdlib.h>
-#include <str.h>
 
 typedef struct Fs_Path {
   String_Builder cstr;
@@ -7947,7 +7916,6 @@ Fs_Path fs_path_dir_name(Fs_Path path) {
 #define FS_H
 
 #include <dirent.h>
-#include <fs_path.h>
 #include <stdio.h>
 
 #define fs_file_exists(path) (access((path).cstr.data, F_OK) == 0)
@@ -8062,7 +8030,6 @@ int fs_delete_dir(Fs_Path path);
 #include <unistd.h>
 
 #define FS_PATH_IMPL
-#include <fs_path.h>
 
 Fs_File_Kind fs_file_kind(Fs_Path path) {
   struct stat statbuf;
@@ -8410,7 +8377,6 @@ int fs_delete_dir(Fs_Path path) {
 #define NANOID_H
 
 #include <stdio.h>
-#include <str.h>
 
 char *nanoid_alph(String_View alphabet, const char *prefix, size_t size);
 char *nanoid(const char *prefix, size_t size);
@@ -8449,7 +8415,6 @@ char *nanoid(const char *prefix, size_t size) {
 #ifndef CLI_H
 #define CLI_H
 
-#include <defines.h>
 #include <stdlib.h>
 
 #define CLI_ESC "\x1b["
@@ -8514,8 +8479,6 @@ cli_term_size cli_get_window_size() {
 #ifndef CLI_ARGS_H
 #define CLI_ARGS_H
 
-#include <da.h>
-#include <str.h>
 
 typedef enum CA_Kind {
   CA_KIND_OPTIONS,
@@ -8941,11 +8904,8 @@ void ca_sequence__find_nested(CA_Sequence_Context *ctx, CA_Find_Results *results
 #define DA_IMPL
 #define STR_IMPL
 
-#include <abort.h>
-#include <da.h>
 #include <errno.h>
 #include <inttypes.h>
-#include <str.h>
 
 static String_View ca_args_shift(CA_Parser_Context *ctx) {
   ASSERT(ctx->rest_argc > 0, "no arguments left");
