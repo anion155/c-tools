@@ -196,8 +196,9 @@ size_t sb_append_u128_number_fmt(String_Builder *sb, __uint128_t value, Sb_Integ
 #if defined(STR_INTEGERS_IMPL) && !defined(STR_INTEGERS_IMPL_C)
 #define STR_INTEGERS_IMPL_C
 
-#include <abort.h>
 #define STR_IMPL
+
+#include <abort.h>
 #include <str.h>
 
 void __string_reverse(char *string, size_t width) {

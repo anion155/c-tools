@@ -3,6 +3,9 @@
  *
  * Fixed width float types for c23.
  *
+ * ## Defines
+ * - FLOATS_IMPL
+ *
  * ## Usage example
  * ```c
   #define FLOATS_IMPL

@@ -80,10 +80,11 @@
 #if defined(STR_NUMBERS_IMPL) && !defined(STR_NUMBERS_IMPL_C)
 #define STR_NUMBERS_IMPL_C
 
-#define STR_INTEGERS_IMPL
-#include <str_integers.h>
 #define STR_FLOATS_IMPL
+#define STR_INTEGERS_IMPL
+
 #include <str_floats.h>
+#include <str_integers.h>
 
 #endif // STR_NUMBERS_IMPL_C
 

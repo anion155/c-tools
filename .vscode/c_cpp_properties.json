@@ -5,8 +5,20 @@
       "includePath": ["${workspaceFolder}/**"],
       "defines": [
         "constexpr=static const",
-        "CLI_ARGS_IMPL",
-        "STR_UTF8_TABLES_IMPL"
+        "FLOATS_IMPL",
+        "FLOATS_IGNORE_F16_WARNINGS",
+        "FS_PATH_IMPL",
+        "FS_IMPL",
+        "NANOID_IMPL",
+        "RC_IMPL",
+        "STR_IMPL",
+        "STR_INTEGERS_IMPL",
+        "STR_FLOATS_IMPL",
+        "STR_NUMBERS_IMPL",
+        "STR_UTF_IMPL",
+        "STR_UTF8_GRAPHEMES_IMPL",
+        "CLI_IMPL",
+        "CLI_ARGS_IMPL"
       ],
       "compilerPath": "/usr/bin/clang",
       "cStandard": "gnu23",

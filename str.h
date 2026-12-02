@@ -3,6 +3,9 @@
  *
  * String utilities for c23.
  *
+ * ## Defines
+ * - STR_IMPL
+ *
  * ## Usage example
  * ```c
   #define STR_IMPL
