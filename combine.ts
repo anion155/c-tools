@@ -191,7 +191,7 @@ const ALL_GROUP = new Feature({ define: "ALL", dependencies: FILES });
 
 const FEATURES = Feature.sortedFeatures(...FILES, STR_GROUP, BASIC_GROUP, CLI_GROUP, ALL_GROUP);
 
-const OUTPUT_FILE = "c_tools.h";
+const OUTPUT_FILE = path.join(import.meta.dirname, "c_tools.h");
 
 async function main() {
   await Promise.all(FILES.map((file) => file.parseFile(FILES)));
