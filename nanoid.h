@@ -12,7 +12,10 @@ char *nanoid(const char *prefix, size_t size);
 #if defined(NANOID_IMPL) && !defined(NANOID_IMPL_C)
 #define NANOID_IMPL_C
 
+#define STR_IMPL
+
 #include <stdlib.h>
+#include <str.h>
 
 char *nanoid_alph(String_View alphabet, const char *prefix, size_t size) {
   size_t prefix_size = prefix ? strlen(prefix) : 0;

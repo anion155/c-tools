@@ -91,6 +91,10 @@ Fs_Path fs_path_dir_name(Fs_Path path);
 #if defined(FS_PATH_IMPL) && !defined(FS_PATH_IMPL_C)
 #define FS_PATH_IMPL_C
 
+#define STR_IMPL
+
+#include <str.h>
+
 static const Fs_Path fs_path_absolute_root = fs_path_const("/", sv_from_parts(NULL, 0));
 static const Fs_Path fs_path_relative_root = fs_path_const(".");
 
