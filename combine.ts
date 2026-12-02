@@ -14,7 +14,7 @@ class Feature {
   dependencies: Set<Feature>;
   optionalDependencies: Set<Feature>;
 
-  constructor({ define, implDefine = true, dependencies, optionalDependencies }: FeatureParams) {
+  constructor({ define, implDefine = false, dependencies, optionalDependencies }: FeatureParams) {
     this.enableDefine = `C_TOOLS_${define}`;
     this.guardDefine = `C_TOOLS_${define}_H`;
     this.implDefine = typeof implDefine === "string" ? implDefine : implDefine ? `${define}_IMPL` : undefined;
@@ -22,24 +22,13 @@ class Feature {
     this.optionalDependencies = new Set(optionalDependencies);
   }
 
-  dependsOn(candidate: Feature): boolean {
-    if (this.dependencies.has(candidate)) return true;
-    if ([...this.dependencies].findIndex((dep) => dep.dependsOn(candidate)) >= 0) return true;
-    if (this.optionalDependencies.has(candidate)) return true;
-    if ([...this.optionalDependencies].findIndex((dep) => dep.dependsOn(candidate)) >= 0) return true;
-    return false;
-  }
-
   renderEnableDefines() {
+    if (!this.dependencies.size) return "";
     let output = "";
     output += `#ifdef ${this.enableDefine}\n`;
-    let count = 0;
     for (const dependency of this.dependencies) {
-      if (!dependency.enableDefine) continue;
       output += `#define ${dependency.enableDefine}\n`;
-      count += 1;
     }
-    if (!count) return "";
     output += `#endif // ${this.enableDefine}\n`;
     return output;
   }
@@ -98,9 +87,9 @@ class Library extends Feature {
   filepath: string;
   content?: string;
 
-  constructor({ filename, define, ...rest }: LibraryParams) {
-    if (!define) define = filename.replace(".h", "").toUpperCase();
-    super({ ...rest, define });
+  constructor({ filename, define, implDefine = true, ...rest }: LibraryParams) {
+    if (!define) define = filename.replace(/\.h$/, "").toUpperCase();
+    super({ ...rest, define, implDefine });
     this.filename = filename;
     this.filepath = path.join(import.meta.dirname, this.filename);
   }
@@ -123,6 +112,7 @@ class Library extends Feature {
       if (defineImplMatch) {
         const filename = defineImplMatch[1].toLowerCase() + ".h";
         defines.add(filename);
+        continue;
       } else if (includeMatch) {
         const filename = includeMatch[2];
         const library = files.find((f) => f.filename == filename);
@@ -189,8 +179,6 @@ const BASIC_GROUP = new Feature({ define: "BASIC_GROUP", dependencies: [DEFINES_
 const CLI_GROUP = new Feature({ define: "CLI_GROUP", dependencies: [BASIC_GROUP, FS_PATH_H, FS_H, CLI_H, CLI_ARGS_H] });
 const ALL_GROUP = new Feature({ define: "ALL", dependencies: FILES });
 
-const FEATURES = Feature.sortedFeatures(...FILES, STR_GROUP, BASIC_GROUP, CLI_GROUP, ALL_GROUP);
-
 const OUTPUT_FILE = path.join(import.meta.dirname, "c_tools.h");
 
 async function main() {
@@ -204,6 +192,7 @@ async function main() {
   //   ),
   // );
 
+  const FEATURES = Feature.sortedFeatures(...FILES, STR_GROUP, BASIC_GROUP, CLI_GROUP, ALL_GROUP);
   let output = "";
   output += Feature.renderEnableDefines(FEATURES);
   output += `\n\n`;
