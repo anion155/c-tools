@@ -85,7 +85,7 @@ ssize_t sv_utf8_graphemes_length(String_View sv);
 #define STR_IMPL
 
 #include <str.h>
-#include <str_utf8_graphemes/ranges.h>
+#include <str_utf8_graphemes.h>
 
 // clang-format off
 const uint8_t utf8_character_lengths[] = {
@@ -159,163 +159,22 @@ size_t sb_append_utf8_codepoint(String_Builder *sb, uint32_t codepoint) {
   return state.count;
 }
 
-#define ucd_lookup(ranges, value, other) ({ \
-  size_t lo = 0;                            \
-  size_t hi = (ranges).count;               \
-  while (lo < hi) {                         \
-    size_t mid = lo + (hi - lo) / 2;        \
-    auto r = &(ranges).data[mid];           \
-    if (cp < r->start) {                    \
-      hi = mid;                             \
-    } else if (cp > r->end) {               \
-      lo = mid + 1;                         \
-    } else {                                \
-      return (value);                       \
-    }                                       \
-  }                                         \
-  return (other);                           \
-})
-
-enum Str_UTF8_Grapheme_Cluster_Break {
-  STR_UTF8_GCB_OTHER = 0,
-  STR_UTF8_GCB_CR,
-  STR_UTF8_GCB_LF,
-  STR_UTF8_GCB_CONTROL,
-  STR_UTF8_GCB_EXTEND,
-  STR_UTF8_GCB_ZWJ,
-  STR_UTF8_GCB_REGIONAL_INDICATOR,
-  STR_UTF8_GCB_PREPEND,
-  STR_UTF8_GCB_SPACING_MARK,
-  STR_UTF8_GCB_L,
-  STR_UTF8_GCB_V,
-  STR_UTF8_GCB_T,
-  STR_UTF8_GCB_LV,
-  STR_UTF8_GCB_LVT,
-};
-static enum Str_UTF8_Grapheme_Cluster_Break str_utf8_gcb_lookup(uint32_t cp) {
-#ifdef STR_UTF8_GRAPHEMES_IMPL_C
-  ucd_lookup(STR_UTF8_GCB_RANGES, (enum Str_UTF8_Grapheme_Cluster_Break)r->value, STR_UTF8_GCB_OTHER);
-#else
-  UNREACHABLE("Need to add STR_UTF8_GRAPHEMES_IMPL to enable grapheme parser");
-#endif // STR_UTF8_GRAPHEMES_IMPL_C
-}
-
-static bool str_utf8_is_extended_pictographic(uint32_t cp) {
-#ifdef STR_UTF8_GRAPHEMES_IMPL_C
-  ucd_lookup(EXT_PICT_RANGES, true, false);
-#else
-  UNREACHABLE("Need to add STR_UTF8_GRAPHEMES_IMPL to enable grapheme parser");
-#endif // STR_UTF8_GRAPHEMES_IMPL_C
-}
-
-enum Str_UTF8_Indic_Conjunct_Break {
-  STR_UTF8_INCB_NONE = 0,
-  STR_UTF8_INCB_CONSONANT,
-  STR_UTF8_INCB_EXTEND,
-  STR_UTF8_INCB_LINKER,
-};
-static enum Str_UTF8_Indic_Conjunct_Break str_utf8_incb_lookup(uint32_t cp) {
-#ifdef STR_UTF8_GRAPHEMES_IMPL_C
-  ucd_lookup(STR_UTF8_INCB_RANGES, (enum Str_UTF8_Indic_Conjunct_Break)r->value, STR_UTF8_INCB_NONE);
-#else
-  UNREACHABLE("Need to add STR_UTF8_GRAPHEMES_IMPL to enable grapheme parser");
-#endif // STR_UTF8_GRAPHEMES_IMPL_C
-}
-
-#undef ucd_lookup
-
-struct Str_UTF8_Grapheme_State {
-  ssize_t total_bytes;
-  uint32_t prev_cp;
-  enum Str_UTF8_Grapheme_Cluster_Break prev_gcb;
-  uint32_t curr_cp;
-  enum Str_UTF8_Grapheme_Cluster_Break curr_gcb;
-  bool curr_expic;
-  enum Str_UTF8_Indic_Conjunct_Break curr_incb;
-  size_t ri_count;
-  bool saw_ext_pict;
-  bool saw_ext_pict_zwj;
-  int incb_state;
-};
-static bool str_utf8_is_break_between(struct Str_UTF8_Grapheme_State *s) {
-  if (s->prev_gcb == STR_UTF8_GCB_ZWJ && s->saw_ext_pict) {
-    s->saw_ext_pict_zwj = true;
-  } else if (s->curr_gcb != STR_UTF8_GCB_EXTEND && s->curr_gcb != STR_UTF8_GCB_ZWJ) {
-    s->saw_ext_pict_zwj = false;
-    if (!s->curr_expic) {
-      s->saw_ext_pict = false;
-    }
-  }
-  /* GB3: CR x LF */
-  if (s->prev_gcb == STR_UTF8_GCB_CR && s->curr_gcb == STR_UTF8_GCB_LF) {
-    s->ri_count = 0;
-    s->saw_ext_pict_zwj = false;
-    s->incb_state = 0;
-    return false;
-  }
-  /* GB4 & GB5: Break before and after Controls, CR, and LF */
-  if (s->prev_gcb == STR_UTF8_GCB_CONTROL || s->prev_gcb == STR_UTF8_GCB_CR || s->prev_gcb == STR_UTF8_GCB_LF || s->curr_gcb == STR_UTF8_GCB_CONTROL || s->curr_gcb == STR_UTF8_GCB_CR || s->curr_gcb == STR_UTF8_GCB_LF) {
-    s->ri_count = 0;
-    s->saw_ext_pict_zwj = false;
-    s->incb_state = 0;
-    return true;
-  }
-  /* GB6: L x (L | V | LV | LVT) */
-  if (s->prev_gcb == STR_UTF8_GCB_L) {
-    if (s->curr_gcb == STR_UTF8_GCB_L || s->curr_gcb == STR_UTF8_GCB_V || s->curr_gcb == STR_UTF8_GCB_LV || s->curr_gcb == STR_UTF8_GCB_LVT) return false;
-  }
-  /* GB7: (LV | V) x (V | T) */
-  if ((s->prev_gcb == STR_UTF8_GCB_LV || s->prev_gcb == STR_UTF8_GCB_V) && (s->curr_gcb == STR_UTF8_GCB_V || s->curr_gcb == STR_UTF8_GCB_T)) return false;
-  /* GB8: (LVT | T) x T */
-  if ((s->prev_gcb == STR_UTF8_GCB_LVT || s->prev_gcb == STR_UTF8_GCB_T) && s->curr_gcb == STR_UTF8_GCB_T) return false;
-  /* GB9: x (Extend | ZWJ) */
-  if (s->curr_gcb == STR_UTF8_GCB_EXTEND || s->curr_gcb == STR_UTF8_GCB_ZWJ) {
-    if (s->saw_ext_pict_zwj && s->curr_gcb != STR_UTF8_GCB_ZWJ && s->curr_gcb != STR_UTF8_GCB_EXTEND) {
-      s->saw_ext_pict_zwj = false;
-    }
-    if (s->incb_state == 1 || s->incb_state == 2) {
-      if (s->curr_incb == STR_UTF8_INCB_LINKER || s->curr_incb == STR_UTF8_INCB_EXTEND) s->incb_state = 2;
-    }
-    return false;
-  }
-  /* GB9a: x SpacingMark */
-  if (s->curr_gcb == STR_UTF8_GCB_SPACING_MARK) return false;
-  /* GB9b: Prepend x */
-  if (s->prev_gcb == STR_UTF8_GCB_PREPEND) return false;
-  /* GB9c: Indic Conjunct Break */
-  if (s->incb_state == 2 && s->curr_incb == STR_UTF8_INCB_CONSONANT) {
-    s->incb_state = 1;
-    return false;
-  }
-  /* GB11: Extended_Pictographic Extend* ZWJ x Extended_Pictographic */
-  if (s->saw_ext_pict_zwj && s->curr_expic) {
-    s->saw_ext_pict_zwj = false;
-    return false;
-  }
-  /* GB12 / GB13: RI x RI (only when previous RI is odd in current run) */
-  if (s->prev_gcb == STR_UTF8_GCB_REGIONAL_INDICATOR && s->curr_gcb == STR_UTF8_GCB_REGIONAL_INDICATOR) {
-    if ((s->ri_count % 2) == 1) return false;
-  }
-  /* GB999: Any ÷ Any */
-  return true;
-}
 ssize_t sv_first_utf8_grapheme_length(String_View sv) {
   if (!sv.count) return -10;
   struct Str_UTF8_Grapheme_State s = {0};
-  s.total_bytes = sv_first_utf8_codepoint(sv, &s.prev_cp);
-  if (s.total_bytes < 0) return s.total_bytes;
-  sv_chop_left(&sv, s.total_bytes);
-  s.prev_gcb = str_utf8_gcb_lookup(s.prev_cp);
-  s.ri_count = (s.prev_gcb == STR_UTF8_GCB_REGIONAL_INDICATOR) ? 1 : 0;
-  s.saw_ext_pict = str_utf8_is_extended_pictographic(s.prev_cp);
+  if (str_utf8_grapheme_handle_codepoint(&sv, &s) < 0) return -10;
+  s.ri_count = (s.curr_gcb == STR_UTF8_GCB_REGIONAL_INDICATOR) ? 1 : 0;
+  s.saw_ext_pict = str_utf8_is_extended_pictographic(s.curr_cp);
   s.saw_ext_pict_zwj = false;
-  s.incb_state = (str_utf8_incb_lookup(s.prev_cp) == STR_UTF8_INCB_CONSONANT) ? 1 : 0;
+  s.incb_state = (str_utf8_incb_lookup(s.curr_cp) == STR_UTF8_INCB_CONSONANT) ? 1 : 0;
   while (sv.count) {
-    ssize_t codepoint_length = sv_first_utf8_codepoint(sv, &s.curr_cp);
-    if (codepoint_length < 0) return codepoint_length;
-    s.curr_gcb = str_utf8_gcb_lookup(s.curr_cp);
-    s.curr_expic = str_utf8_is_extended_pictographic(s.curr_cp);
-    s.curr_incb = str_utf8_incb_lookup(s.curr_cp);
+    if (str_utf8_grapheme_handle_codepoint(&sv, &s) < 0) return -10;
+    if (s.prev_gcb == STR_UTF8_GCB_ZWJ && s.saw_ext_pict) {
+      s.saw_ext_pict_zwj = true;
+    } else if (s.curr_gcb != STR_UTF8_GCB_EXTEND && s.curr_gcb != STR_UTF8_GCB_ZWJ) {
+      s.saw_ext_pict_zwj = false;
+      if (!s.curr_expic) s.saw_ext_pict = false;
+    }
     if (str_utf8_is_break_between(&s)) break;
     if (s.curr_gcb == STR_UTF8_GCB_REGIONAL_INDICATOR) s.ri_count += 1;
     else s.ri_count = 0;
@@ -324,10 +183,6 @@ ssize_t sv_first_utf8_grapheme_length(String_View sv) {
     else if (s.incb_state == 1 && (s.curr_incb == STR_UTF8_INCB_LINKER || s.curr_incb == STR_UTF8_INCB_EXTEND)) s.incb_state = 2;
     else if (s.incb_state == 2 && (s.curr_incb == STR_UTF8_INCB_LINKER || s.curr_incb == STR_UTF8_INCB_EXTEND)) s.incb_state = 2;
     else if (s.curr_gcb != STR_UTF8_GCB_EXTEND && s.curr_gcb != STR_UTF8_GCB_ZWJ) s.incb_state = 0;
-    s.total_bytes += codepoint_length;
-    sv_chop_left(&sv, codepoint_length);
-    s.prev_cp = s.curr_cp;
-    s.prev_gcb = s.curr_gcb;
   }
   return s.total_bytes;
 }
