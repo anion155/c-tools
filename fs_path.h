@@ -13,17 +13,17 @@ typedef struct Fs_Path {
   size_t capacity;
 } Fs_Path;
 
-#define fs_path_block(str, path_var)                                       \
-  for (                                                                    \
-      Fs_Path path_var = fs_path_parse(sv_from(str)), *_forb_ = &path_var; \
-      _forb_;                                                              \
-      ({                                                                   \
-        _forb_ = NULL;                                                     \
-        fs_path_free(&path_var);                                           \
+#define fs_path_block(str, path_var)                              \
+  for (                                                           \
+      Fs_Path path_var = fs_path_parse(str), *_forb_ = &path_var; \
+      _forb_;                                                     \
+      ({                                                          \
+        _forb_ = NULL;                                            \
+        fs_path_free(&path_var);                                  \
       }))
 #define fs_path_with_lvalue(Return_Type, block_header, block) ({ \
   Return_Type result = {0};                                      \
-  block_header{result = block};                                  \
+  block_header { result = block; };                              \
   result;                                                        \
 })
 #define fs_path_with_path(block_header, block) ({   \
@@ -38,13 +38,15 @@ typedef struct Fs_Path {
       .capacity = sizeof((String_View[]){__VA_ARGS__}) / sizeof(String_View), \
       .count = sizeof((String_View[]){__VA_ARGS__}) / sizeof(String_View),    \
       .cstr = {.data = strlit, .capacity = sizeof(strlit) - 1, .count = sizeof(strlit) - 1}}
-Fs_Path fs_path_copy(Fs_Path path);
+Fs_Path fs_path_clone(Fs_Path path);
 #define fs_path_free(path) ({    \
   typeof(*path) *_fpt_ = (path); \
   sb_free(&_fpt_->cstr);         \
   da_free(_fpt_);                \
 })
 void fs_path_assign(Fs_Path *dst, Fs_Path src);
+void fs_path_copy(Fs_Path *dst, Fs_Path src);
+void fs_path_move(Fs_Path *dst, Fs_Path *src);
 void fs_path_destructor(void *data);
 void fs_path_trim(Fs_Path *path);
 
@@ -78,9 +80,20 @@ void fs_path_append_path(Fs_Path *path, Fs_Path other);
 
 Fs_Path fs__path_parse(String_View str);
 #define fs_path_parse(str) fs__path_parse(sv_from(str))
+#define _fs_path_from_p0(x) (x)             /* not parenthesized */
+#define _fs_path_from_p1(x) fs_path_parse x /* parenthesized     */
+#define fs_path_from(x) CONCAT(_fs_path_from_p, IS_PAREN(x))(x)
 
-Fs_Path fs_path_join(Fs_Path base, Fs_Path other);
-#define fs_path_join_sv(base, str) fs_path_join((base), fs__path_parse(sv_from(str)))
+Fs_Path fs_path__join(Fs_Path *paths, size_t count);
+#define fs_path_join(base, ...) ({                                                             \
+  bool created[] = {IS_PAREN(base), FOR_EACH(IS_PAREN, __VA_ARGS__)};                          \
+  Fs_Path paths[] = {fs_path_from(base), FOR_EACH(fs_path_from, __VA_ARGS__)};                 \
+  Fs_Path result = fs_path__join(paths, sizeof(paths) / sizeof(Fs_Path));                      \
+  for (size_t index = 0, count = sizeof(paths) / sizeof(Fs_Path); index < count; index += 1) { \
+    if (created[index]) fs_path_free(&paths[index]);                                           \
+  }                                                                                            \
+  result;                                                                                      \
+})
 
 String_View fs_path_file_name(Fs_Path path);
 String_View fs_path_file_ext(Fs_Path path);
@@ -124,14 +137,30 @@ void fs__path_resync(Fs_Path *path, const char *orig_cstr) {
   }
 }
 
-Fs_Path fs_path_copy(Fs_Path path) {
+Fs_Path fs_path_clone(Fs_Path path) {
   Fs_Path result = {0};
   fs_path_append_path(&result, path);
   return result;
 }
 
 void fs_path_assign(Fs_Path *dst, Fs_Path src) {
-  da_const_assign(dst, src);
+  ASSERT(dst && !dst->data);
+  memcpy(dst, &src, sizeof(Fs_Path));
+}
+
+void fs_path_copy(Fs_Path *dst, Fs_Path src) {
+  fs_path_assign(dst, fs_path_clone(src));
+}
+
+void fs_path_move(Fs_Path *dst, Fs_Path *src) {
+  ASSERT(dst && !dst->data);
+  memcpy(dst, src, sizeof(Fs_Path));
+  *da__reassign(src) = NULL;
+  src->count = 0;
+  src->capacity = 0;
+  *da__reassign(&src->cstr) = NULL;
+  src->cstr.count = 0;
+  src->cstr.capacity = 0;
 }
 
 void fs_path_destructor(void *data) {
@@ -206,10 +235,19 @@ Fs_Path fs__path_parse(String_View str) {
   return path;
 }
 
-Fs_Path fs_path_join(Fs_Path base, Fs_Path other) {
+Fs_Path fs_path__join(Fs_Path *paths, size_t count) {
+  for (size_t _index = count; _index > 0; _index -= 1) {
+    size_t index = _index - 1;
+    if (fs_path_is_absolute(paths[index])) {
+      paths += index;
+      count -= index;
+      break;
+    }
+  }
   Fs_Path result = {0};
-  if (!fs_path_is_absolute(other)) fs_path_append_path(&result, base);
-  fs_path_append_path(&result, other);
+  for (size_t index = 0; index < count; index += 1) {
+    fs_path_append_path(&result, paths[index]);
+  }
   return result;
 }
 
@@ -234,7 +272,7 @@ Fs_Path fs_path_dir_name(Fs_Path path) {
     fs_path_append_root(&result);
     return result;
   }
-  Fs_Path result = fs_path_copy(path);
+  Fs_Path result = fs_path_clone(path);
   fs_path_pop(&result);
   return result;
 }

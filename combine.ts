@@ -176,7 +176,8 @@ const STR_GROUP = new Feature({
   dependencies: [STR_H, STR_INTEGERS_H, STR_FLOATS_H, STR_NUMBERS_H, STR_UTF_H, STR_UTF8_GRAPHEMES_H],
 });
 const BASIC_GROUP = new Feature({ define: "BASIC_GROUP", dependencies: [DEFINES_H, ABORT_H, DA_H, STR_GROUP] });
-const CLI_GROUP = new Feature({ define: "CLI_GROUP", dependencies: [BASIC_GROUP, FS_PATH_H, FS_H, CLI_H, CLI_ARGS_H] });
+const CLI_GROUP = new Feature({ define: "CLI_GROUP", dependencies: [BASIC_GROUP, CLI_H, CLI_ARGS_H] });
+const SCRIPT_GROUP = new Feature({ define: "SCRIPT_GROUP", dependencies: [BASIC_GROUP, FS_PATH_H, FS_H, CLI_GROUP] });
 const ALL_GROUP = new Feature({ define: "ALL", dependencies: FILES });
 
 const OUTPUT_FILE = path.join(import.meta.dirname, "c_tools.h");
@@ -191,8 +192,16 @@ async function main() {
   //     [...file.optionalDependencies].map((f) => f.enableDefine),
   //   ),
   // );
+  const FEATURES = Feature.sortedFeatures(...FILES, STR_GROUP, BASIC_GROUP, CLI_GROUP, SCRIPT_GROUP, ALL_GROUP);
+  // FEATURES.forEach((file) =>
+  //   console.log(
+  //     "GG:",
+  //     file.enableDefine,
+  //     [...file.dependencies].map((f) => f.enableDefine),
+  //     [...file.optionalDependencies].map((f) => f.enableDefine),
+  //   ),
+  // );
 
-  const FEATURES = Feature.sortedFeatures(...FILES, STR_GROUP, BASIC_GROUP, CLI_GROUP, ALL_GROUP);
   let output = "";
   output += Feature.renderEnableDefines(FEATURES);
   output += `\n\n`;

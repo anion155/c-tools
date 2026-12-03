@@ -237,8 +237,9 @@ Stringify_State make_stringify_state(String_Builder *sb, size_t capacity);
  */
 #define printf_stringify(some_sb_append, ...) fprintf_stringify(stdout, some_sb_append __VA_OPT__(, ) __VA_ARGS__)
 
-/** Constructs a `String` from pointer and length. */
-#define string_from_parts(data_, count_) ((String){.data = (data_), .count = (count_)})
+String string__dup(String_View sv);
+/** Creates copy of `sv`, null-terminates it, and wraps it into `String`. */
+#define string_dup(sv) string__dup(sv_from(sv))
 /** Consumes `sb`, null-terminates it, transfers dynamic buffer ownership to a `String`. */
 #define string_from_sb(sb) ({                                 \
   String_Builder *_sb_ = (sb);                                \
@@ -256,10 +257,13 @@ Stringify_State make_stringify_state(String_Builder *sb, size_t capacity);
 })
 /** Initializes an immutable `String` wrapper pointing directly to `str`. */
 #define string_from_strlit(str) (String){.data = str, .count = sizeof(str) - 1}
-/** Assign `src` to `dst`, `dst` must be empty. */
-static inline void string_assign(String *dst, String src) {
+static inline void string__assign(String *dst, String_View src) {
   da_const_assign(dst, src);
 }
+/** Assign `src` to `dst`, `dst` must be empty. */
+#define string_assign(dst, src) string__assign((dst), sv_from(src))
+/** Copy `src` to `dst`, `dst` must be empty. */
+#define string_copy_to(dst, src) string__assign((dst), sv_from_like(string_dup(src)))
 /** Frees the heap allocation backing `str` and zeroes out the struct. */
 #define string_free(str) da_const_free((str))
 
@@ -271,13 +275,10 @@ static inline void string_assign(String *dst, String src) {
                                        const char *const data = _val_.data;      \
                                        sv_from_parts((char *)data, _val_.count); \
                                      }))
-/** Defined a `String_View` literal from a compile-time string literal. */
-#define svlit_from_strlit(str) {.count = sizeof(str) - 1, .data = (str)}
 /** Creates a `String_View` from a compile-time string literal. */
 #define sv_from_strlit(str) ((String_View)svlit_from_strlit(str))
 /** Creates a `String_View` from a standard C-string (`strlen`). */
 #define sv_from_cstr(str) sv_from_parts((str), strlen(str))
-
 /**
  * Some heavy duty macro bs to make `sv_from` accept most of the cases it needs to.
  * Even on -O0 it will throw out most of the code in here.
@@ -286,7 +287,7 @@ static inline void string_assign(String *dst, String src) {
 #define _SV_AS_SV(v) _Generic((v), char *: (String_View){0}, const char *: (String_View){0}, default: (v))
 #define _SV_MAYBE_LIT(v, lit) ({                                                             \
   char *_sml = (char *)_SV_AS_CSTR(v);                                                       \
-  UNUSED(v);                                                                                 \
+  (void)(v);                                                                                 \
   sizeof(lit) == sizeof(char *) ? sv_from_cstr(_sml) : sv_from_parts(_sml, sizeof(lit) - 1); \
 })
 #define _sv_from_value(x) ({                           \
@@ -307,6 +308,15 @@ static inline void string_assign(String *dst, String src) {
 #define _sv_from_p1(x) CONCAT(_sv_from_n, NARGS x)(x) /* parenthesized     */
 /** Creates a `String_View`. */
 #define sv_from(x) CONCAT(_sv_from_p, IS_PAREN(x))(x)
+
+/** Defined a `String_View` literal from a compile-time string literal. */
+#define svlit_from_strlit(str) {.data = (str), .count = sizeof(str) - 1}
+/** Defined a `String_View` literal from a parts. */
+#define svlit_from_parts(data_, count_) {.data = data_, .count = count_}
+#define _svlit_from_p0(x) svlit_from_strlit(x) /* not parenthesized */
+#define _svlit_from_p1(x) svlit_from_parts x   /* parenthesized     */
+/** Defined a `String_View` literal. */
+#define svlit_from(x) CONCAT(_svlit_from_p, IS_PAREN(x))(x)
 
 static inline bool sv__eq(String_View a, String_View b) {
   if (a.count != b.count) return false;
@@ -382,14 +392,14 @@ static inline String_View sv__chop_right(String_View *sv, size_t count) {
  */
 #define sv_chop_right(sv, ...) sv__chop_right((sv), WITH_DEFAULT(1, __VA_ARGS__))
 
-/** Searches forward for element matching `expr`. Same as `da_find_expr`. */
-#define sv_find_expr(sv, id, expr) da_find_expr((sv), id, expr)
-/** Searches forward for element satisfying `predicate`. Same as `da_find_pred`. */
-#define sv_find_pred(sv, predicate) da_find_pred((sv), predicate)
-/** Searches backward for element matching `expr`. Same as `da_find_right_expr`. */
-#define sv_find_right_expr(sv, id, expr) da_find_right_expr((sv), id, expr)
-/** Searches backward for element satisfying `predicate`. Same as `da_find_right_pred`. */
-#define sv_find_right_pred(sv, predicate) da_find_right_pred((sv), predicate)
+/** Searches forward for element matching `expr`. Same as `da_find_index_expr`. */
+#define sv_find_expr(sv, id, expr) da_find_index_expr((sv), id, expr)
+/** Searches forward for element satisfying `predicate`. Same as `da_find_index_pred`. */
+#define sv_find_pred(sv, predicate) da_find_index_pred((sv), predicate)
+/** Searches backward for element matching `expr`. Same as `da_find_index_right_expr`. */
+#define sv_find_right_expr(sv, id, expr) da_find_index_right_expr((sv), id, expr)
+/** Searches backward for element satisfying `predicate`. Same as `da_find_index_right_pred`. */
+#define sv_find_right_pred(sv, predicate) da_find_index_right_pred((sv), predicate)
 
 ssize_t sv__find_int(String_View sv, int (*predicate)(int x));
 ssize_t sv__find_i(String_View sv, bool (*predicate)(char character, size_t index));
@@ -418,6 +428,13 @@ ssize_t sv__find_sv(String_View sv, String_View subsv);
 
 ssize_t sv__find_right_sv(String_View sv, String_View subsv);
 #define sv_find_right_sv(sv, subsv) sv__find_right_sv(sv_from(sv), sv_from(subsv))
+
+String_View sv__substr(String_View sv, ssize_t start, ssize_t end);
+/** Returns a view to `sv` from `[start, end)`. */
+#define sv_substr(sv, start, ...) ({                                         \
+  String_View _svs = sv_from(sv);                                            \
+  sv__substr(_svs, (start), WITH_DEFAULT((ssize_t)_svs.count, __VA_ARGS__)); \
+})
 
 /** Chops prefix while `expr` evaluates to true. Same as `da_slice_chop_while_expr`. */
 #define sv_chop_while_expr(sv, id, expr) da_slice_chop_while_expr((sv), id, expr)
@@ -557,6 +574,13 @@ Stringify_State make_stringify_state(String_Builder *sb, size_t capacity) {
   return (Stringify_State){.sb = sb, .count = 0, .start = sb ? sb->count : 0};
 }
 
+String string__dup(String_View sv) {
+  String string = {.data = malloc(sizeof(char) * sv.count + 1), .count = sv.count};
+  memcpy((void *)string.data, (void *)sv.data, sizeof(char) * sv.count);
+  ((char *)string.data)[string.count] = '\0';
+  return string;
+}
+
 ssize_t sv__find_int(String_View sv, int (*predicate)(int x)) {
   return sv_find_expr(sv, character, (bool)predicate((int)(unsigned char)*character));
 }
@@ -599,6 +623,16 @@ ssize_t sv__find_right_sv(String_View sv, String_View subsv) {
   if (sv.count < subsv.count) return 0;
   if (sv_eq(sv, subsv)) return 1;
   return sv_find_right_expr(sv, it, ((it_count - it_index + 1) >= subsv.count) && memcmp(it, subsv.data, subsv.count) == 0);
+}
+
+String_View sv__substr(String_View sv, ssize_t start, ssize_t end) {
+  ssize_t count = sv.count;
+  if (start < 0) start = 0;
+  else if (start > count) start = count;
+  if (end < 0) end = MAX(count + end, (ssize_t)0);
+  else if (end > count) end = count;
+  if (start > end) end = start;
+  return sv_from_parts(sv.data + start, end - start);
 }
 
 String_View sv__chop_while_int(String_View *sv, int (*predicate)(int x)) {

@@ -649,14 +649,10 @@ CA_Option *ca_options__append(CA_Options_Context *ctx, String_View name, String_
 }
 
 CA_Enum_Pair *ca_enum_find_pair_by_name(const CA_Enum_Values *values, String_View name) {
-  size_t pair_index = da_find_expr(*values, pair, sv_ieq(name, pair->name));
-  if (pair_index >= values->count) return NULL;
-  return &values->data[pair_index];
+  return da_find_expr(*values, pair, sv_ieq(name, pair->name));
 }
 CA_Enum_Pair *ca_enum_find_pair_by_value(const CA_Enum_Values *values, intmax_t value) {
-  size_t pair_index = da_find_expr(*values, pair, pair->value == value);
-  if (pair_index >= values->count) return NULL;
-  return &values->data[pair_index];
+  return da_find_expr(*values, pair, pair->value == value);
 }
 
 CA_Error_Number ca_options_help_closure(CA_Options_Closure_Data data) {
@@ -721,14 +717,13 @@ bool ca_options_parse(CA_Options_Context *ctx, int argc, char **argv) {
     if (sv_eq(arg, "--")) return true;
     auto parsed = ca__options_parse_arg(arg);
     ctx->parser.error_desc = parsed.error_description;
-    size_t option_index = da_find_expr(ctx->da, flag, sv_ieq(flag->name, parsed.name));
-    if (parsed.negative && option_index >= ctx->da.count) {
-      option_index = da_find_expr(ctx->da, flag, sv_ieq(flag->name, parsed.no_name));
+    CA_Option *option = da_find_expr(ctx->da, flag, sv_ieq(flag->name, parsed.name));
+    if (parsed.negative && !option) {
+      option = da_find_expr(ctx->da, flag, sv_ieq(flag->name, parsed.no_name));
       parsed.negative = false;
     }
-    if (option_index >= ctx->da.count) fail_with_error(CA_FLAGS_ERROR_UNKNOWN_OPTION);
+    if (!option) fail_with_error(CA_FLAGS_ERROR_UNKNOWN_OPTION);
     if (parsed.negative && parsed.equals.count) fail_with_error(CA_FLAGS_ERROR_INVALID_VALUE);
-    CA_Option *option = &ctx->da.data[option_index];
 #define get_value() ({                                                      \
   if (parsed.negative) fail_with_error(CA_FLAGS_ERROR_UNKNOWN_OPTION);      \
   String_View value = {0};                                                  \
@@ -1144,9 +1139,8 @@ CA_Command *ca_commands_parse(CA_Commands_Context *ctx, int argc, char **argv) {
     goto parse_flags;
   }
   ctx->parser.error_desc = arg;
-  size_t command_index = da_find_expr(ctx->da, command, sv_eq(command->name, arg));
-  if (command_index >= ctx->da.count) fail_with_error(CA_COMMANDS_ERROR_UNKNOWN_COMMAND);
-  else ctx->result_command = &ctx->da.data[command_index];
+  ctx->result_command = da_find_expr(ctx->da, command, sv_eq(command->name, arg));
+  if (!ctx->result_command) fail_with_error(CA_COMMANDS_ERROR_UNKNOWN_COMMAND);
 parse_flags:
   if (!ctx->result_command) fail_with_error(CA_COMMANDS_ERROR_NO_COMMAND);
   switch (ctx->result_command->kind) {

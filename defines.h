@@ -86,7 +86,17 @@
 #define IF_VA_OPT(yes, no, ...) SECOND_ARG(__VA_OPT__(, ) yes, no)
 
 /** Macro that compares two values and returns minimal. */
-#define MIN(a, b) ((a) < (b) ? (a) : (b))
+#define MIN(a, b) ({                 \
+  typeof(a) _min_a = (a);            \
+  typeof(b) _min_b = (b);            \
+  _min_a < _min_b ? _min_a : _min_b; \
+})
+/** Macro that compares two values and returns maximum. */
+#define MAX(a, b) ({                 \
+  typeof(a) _max_a = (a);            \
+  typeof(b) _max_b = (b);            \
+  _max_a > _max_b ? _max_a : _max_b; \
+})
 
 #if defined(__GNUC__) || defined(__clang__)
 #  ifdef __MINGW_PRINTF_FORMAT

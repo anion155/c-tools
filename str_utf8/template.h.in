@@ -9,15 +9,17 @@ typedef struct {
   uint32_t end;
   uint8_t value;
 } Ucd_Range_U8;
+typedef Da_Const(Ucd_Range_U8, Ucd_Range_U8_DC) Ucd_Range_U8_DC;
 
 typedef struct {
   uint32_t start;
   uint32_t end;
 } Ucd_Range_Bool;
+typedef Da_Const(Ucd_Range_Bool, Ucd_Range_Bool_DC) Ucd_Range_Bool_DC;
 
-extern const Da_Const(Ucd_Range_U8) STR_UTF8_GCB_RANGES;
-extern const Da_Const(Ucd_Range_Bool) EXT_PICT_RANGES;
-extern const Da_Const(Ucd_Range_U8) STR_UTF8_INCB_RANGES;
+extern const Ucd_Range_U8_DC STR_UTF8_GCB_RANGES;
+extern const Ucd_Range_Bool_DC EXT_PICT_RANGES;
+extern const Ucd_Range_U8_DC STR_UTF8_INCB_RANGES;
 
 enum Str_UTF8_Grapheme_Cluster_Break {
   STR_UTF8_GCB_OTHER = 0,
@@ -65,19 +67,19 @@ bool str_utf8_is_break_between(struct Str_UTF8_Grapheme_State *s);
 #if defined(STR_UTF8_GRAPHEMES_IMPL) && !defined(STR_UTF8_GRAPHEMES_IMPL_C)
 #define STR_UTF8_GRAPHEMES_IMPL_C
 
-const Da_Const(Ucd_Range_U8) STR_UTF8_GCB_RANGES = {
+const Ucd_Range_U8_DC STR_UTF8_GCB_RANGES = {
     .data = (Ucd_Range_U8[]){
         <GCB_RANGES_DATA>},
     .count = <GCB_RANGES_COUNT>,
 };
 
-const Da_Const(Ucd_Range_Bool) EXT_PICT_RANGES = {
+const Ucd_Range_Bool_DC EXT_PICT_RANGES = {
     .data = (Ucd_Range_Bool[]){
         <EXT_PICT_RANGES_DATA>},
     .count = <EXT_PICT_RANGES_COUNT>,
 };
 
-const Da_Const(Ucd_Range_U8) STR_UTF8_INCB_RANGES = {
+const Ucd_Range_U8_DC STR_UTF8_INCB_RANGES = {
     .data = (Ucd_Range_U8[]){
         <INCB_RANGES_DATA>},
     .count = <INCB_RANGES_COUNT>,

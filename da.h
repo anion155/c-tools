@@ -130,21 +130,38 @@
  *
  * Can be used with any da compatible structures.
  */
-#define da_find_expr(da, id, expr) ({                      \
-  typeof((da)) *_da_fe_ = &(da);                           \
-  const typeof(*_da_fe_->data) *id##_data = _da_fe_->data; \
-  UNUSED(id##_data);                                       \
-  size_t id##_count = _da_fe_->count;                      \
-  UNUSED(id##_count);                                      \
-  const typeof(*_da_fe_->data) *id;                        \
-  UNUSED(id);                                              \
-  size_t id##_index = 0;                                   \
-  while (id##_index < id##_count) {                        \
-    id = &id##_data[id##_index];                           \
-    if (expr) break;                                       \
-    id##_index += 1;                                       \
-  }                                                        \
-  id##_index;                                              \
+#define da_find_index_expr(da, id, expr) ({                  \
+  typeof((da)) *_da_fie_ = &(da);                            \
+  const typeof(*_da_fie_->data) *id##_data = _da_fie_->data; \
+  UNUSED(id##_data);                                         \
+  size_t id##_count = _da_fie_->count;                       \
+  UNUSED(id##_count);                                        \
+  const typeof(*_da_fie_->data) *id;                         \
+  UNUSED(id);                                                \
+  size_t id##_index = 0;                                     \
+  while (id##_index < id##_count) {                          \
+    id = &id##_data[id##_index];                             \
+    if (expr) break;                                         \
+    id##_index += 1;                                         \
+  }                                                          \
+  id##_index;                                                \
+})
+
+/**
+ * Returns reference to first element satisfying `expr`, or `NULL` if not found.
+ * `expr` - is supposed to be an expression returning implicitly convertable to `bool` value.
+ * Available variables while in expr:
+ * - `id` - pointer to item,
+ * - `id##_index` - current index,
+ * - `id##_data` - pointer to start of the array,
+ * - `id##_count` - count of the array.
+ *
+ * Can be used with any da compatible structures.
+ */
+#define da_find_expr(da, id, expr) ({                                   \
+  typeof((da)) *_da_fe_ = &(da);                                        \
+  size_t _found_index = da_find_index_expr(*_da_fe_, id, expr);         \
+  _found_index >= _da_fe_->count ? NULL : &_da_fe_->data[_found_index]; \
 })
 
 /**
@@ -152,14 +169,25 @@
  * `predicate` - is function or macro that accepts (Value_Type *item, size_t index).
  * Can be used with any da compatible structures.
  */
-#define da_find_pred(da, predicate) ({                      \
-  typeof((da)) *_da_fp_ = &(da);                            \
-  size_t _index_ = 0;                                       \
-  while (_index_ < _da_fp_->count) {                        \
-    if (predicate(&_da_fp_->data[_index_], _index_)) break; \
-    _index_ += 1;                                           \
-  }                                                         \
-  _index_;                                                  \
+#define da_find_index_pred(da, predicate) ({                 \
+  typeof((da)) *_da_fip_ = &(da);                            \
+  size_t _index_ = 0;                                        \
+  while (_index_ < _da_fip_->count) {                        \
+    if (predicate(&_da_fip_->data[_index_], _index_)) break; \
+    _index_ += 1;                                            \
+  }                                                          \
+  _index_;                                                   \
+})
+
+/**
+ * Returns reference to first element satisfying `predicate`, or `NULL` if not found.
+ * `predicate` - is function or macro that accepts (Value_Type *item, size_t index).
+ * Can be used with any da compatible structures.
+ */
+#define da_find_pred(da, predicate) ({                                  \
+  typeof((da)) *_da_fp_ = &(da);                                        \
+  size_t _found_index = da_find_index_pred(*_da_fp_, id, expr);         \
+  _found_index >= _da_fp_->count ? NULL : &_da_fp_->data[_found_index]; \
 })
 
 /**
@@ -174,21 +202,38 @@
  * Can be used with any da compatible structures.
  */
 // FIXME: make proper id##_index
-#define da_find_right_expr(da, id, expr) ({                  \
-  typeof((da)) *_da_fre_ = &(da);                            \
-  const typeof(*_da_fre_->data) *id##_data = _da_fre_->data; \
-  UNUSED(id##_data);                                         \
-  size_t id##_count = _da_fre_->count;                       \
-  UNUSED(id##_count);                                        \
-  const typeof(*_da_fre_->data) *id;                         \
-  UNUSED(id);                                                \
-  ssize_t id##_index = id##_count;                           \
-  while (id##_index > 0) {                                   \
-    id = &id##_data[id##_index - 1];                         \
-    if (expr) break;                                         \
-    id##_index -= 1;                                         \
-  }                                                          \
-  id##_index;                                                \
+#define da_find_index_right_expr(da, id, expr) ({              \
+  typeof((da)) *_da_fire_ = &(da);                             \
+  const typeof(*_da_fire_->data) *id##_data = _da_fire_->data; \
+  UNUSED(id##_data);                                           \
+  size_t id##_count = _da_fire_->count;                        \
+  UNUSED(id##_count);                                          \
+  const typeof(*_da_fire_->data) *id;                          \
+  UNUSED(id);                                                  \
+  ssize_t id##_index = id##_count;                             \
+  while (id##_index > 0) {                                     \
+    id = &id##_data[id##_index - 1];                           \
+    if (expr) break;                                           \
+    id##_index -= 1;                                           \
+  }                                                            \
+  id##_index;                                                  \
+})
+
+/**
+ * Returns reference to first element from the end satisfying `expr`, or `NULL` if not found.
+ * `expr` - is supposed to be an expression returning implicitly convertable to `bool` value.
+ * Available variables while in expr:
+ * - `id` - pointer to item,
+ * - `id##_index` - current index,
+ * - `id##_data` - pointer to start of the array,
+ * - `id##_count` - count of the array.
+ *
+ * Can be used with any da compatible structures.
+ */
+#define da_find_right_expr(da, id, expr) ({                            \
+  typeof((da)) *_da_fre_ = &(da);                                      \
+  size_t _found_index = da_find_index_right_expr(*_da_fre_, id, expr); \
+  _found_index == 0 ? NULL : &_da_fre_->data[_found_index];            \
 })
 
 /**
@@ -196,15 +241,26 @@
  * `predicate` - is function or macro that accepts (Value_Type *item, size_t index).
  * Can be used with any da compatible structures.
  */
+#define da_find_index_right_pred(da, predicate) ({                      \
+  typeof((da)) *_da_firp_ = &(da);                                      \
+  ssize_t _index_ = _da_firp_->count;                                   \
+  while (_index_ > 0) {                                                 \
+    size_t _real_index_ = _index_ - 1;                                  \
+    if (predicate(&_da_firp_->data[_real_index_], _real_index_)) break; \
+    _index_ -= 1;                                                       \
+  }                                                                     \
+  _index_;                                                              \
+})
+
+/**
+ * Returns reference to first element from the end satisfying `predicate`, or `NULL` if not found.
+ * `predicate` - is function or macro that accepts (Value_Type *item, size_t index).
+ * Can be used with any da compatible structures.
+ */
 #define da_find_right_pred(da, predicate) ({                           \
   typeof((da)) *_da_frp_ = &(da);                                      \
-  ssize_t _index_ = _da_frp_->count;                                   \
-  while (_index_ > 0) {                                                \
-    size_t _real_index_ = _index_ - 1;                                 \
-    if (predicate(&_da_frp_->data[_real_index_], _real_index_)) break; \
-    _index_ -= 1;                                                      \
-  }                                                                    \
-  _index_;                                                             \
+  size_t _found_index = da_find_index_right_pred(*_da_frp_, id, expr); \
+  _found_index == 0 ? NULL : &_da_frp_->data[_found_index];            \
 })
 
 /** Internal helper to get modifiable pointer to `data. */
@@ -409,10 +465,10 @@
  * - `id##_data` - pointer to start of the array,
  * - `id##_count` - count of the array.
  */
-#define da_slice_chop_while_expr(das, id, expr) ({        \
-  typeof(*(das)) *_das_cwe_ = (das);                      \
-  size_t _index_ = da_find_expr(*_das_cwe_, id, !(expr)); \
-  da_slice_chop_left(_das_cwe_, _index_);                 \
+#define da_slice_chop_while_expr(das, id, expr) ({              \
+  typeof(*(das)) *_das_cwe_ = (das);                            \
+  size_t _index_ = da_find_index_expr(*_das_cwe_, id, !(expr)); \
+  da_slice_chop_left(_das_cwe_, _index_);                       \
 })
 
 /**
@@ -432,10 +488,10 @@
  * - `id##_data` - pointer to start of the array,
  * - `id##_count` - count of the array.
  */
-#define da_slice_chop_right_while_expr(das, id, expr) ({         \
-  typeof(*(das)) *_das_crwe_ = (das);                            \
-  size_t _index_ = da_find_right_expr(*_das_crwe_, id, !(expr)); \
-  da_slice_chop_right(_das_crwe_, _das_crwe_->count - _index_);  \
+#define da_slice_chop_right_while_expr(das, id, expr) ({               \
+  typeof(*(das)) *_das_crwe_ = (das);                                  \
+  size_t _index_ = da_find_index_right_expr(*_das_crwe_, id, !(expr)); \
+  da_slice_chop_right(_das_crwe_, _das_crwe_->count - _index_);        \
 })
 
 /**
@@ -455,20 +511,20 @@
  * - `id##_data` - pointer to start of the array,
  * - `id##_count` - count of the array.
  */
-#define da_slice_chop_by_delim_expr(das, id, expr) ({    \
-  typeof(*(das)) *_das_cde_ = (das);                     \
-  size_t _index_ = da_find_expr(*_das_cde_, id, (expr)); \
-  typeof(*(das)) _head_;                                 \
-  if (_index_ >= _das_cde_->count) {                     \
-    _head_.data = NULL;                                  \
-    _head_.count = _das_cde_->count;                     \
-    _das_cde_->data += _das_cde_->count;                 \
-    _das_cde_->count = 0;                                \
-  } else {                                               \
-    _head_ = da_slice_chop_left(_das_cde_, _index_ + 1); \
-    _head_.count -= 1;                                   \
-  }                                                      \
-  _head_;                                                \
+#define da_slice_chop_by_delim_expr(das, id, expr) ({          \
+  typeof(*(das)) *_das_cde_ = (das);                           \
+  size_t _index_ = da_find_index_expr(*_das_cde_, id, (expr)); \
+  typeof(*(das)) _head_;                                       \
+  if (_index_ >= _das_cde_->count) {                           \
+    _head_.data = NULL;                                        \
+    _head_.count = _das_cde_->count;                           \
+    _das_cde_->data += _das_cde_->count;                       \
+    _das_cde_->count = 0;                                      \
+  } else {                                                     \
+    _head_ = da_slice_chop_left(_das_cde_, _index_ + 1);       \
+    _head_.count -= 1;                                         \
+  }                                                            \
+  _head_;                                                      \
 })
 
 /**
@@ -491,7 +547,7 @@
 // FIXME: Claude marked it as potential bug
 #define da_slice_chop_right_by_delim_expr(das, id, expr) ({                \
   typeof(*(das)) *_das_crde_ = (das);                                      \
-  size_t _index_ = da_find_right_expr(*_das_crde_, id, (expr));            \
+  size_t _index_ = da_find_index_right_expr(*_das_crde_, id, (expr));      \
   typeof(*(das)) _tail_;                                                   \
   if (_index_ == 0) {                                                      \
     _tail_.data = NULL;                                                    \
@@ -523,6 +579,14 @@
   ASSERT(_dc_a_ && !_dc_a_->data);             \
   typeof(src) _src_dca_ = (src);               \
   memcpy(_dc_a_, &_src_dca_, sizeof(*_dc_a_)); \
+})
+
+#define da_const_move(dc, src) ({      \
+  typeof(*(dc)) *_dcb_dc = (dc);       \
+  typeof((src)) *_dcb_src = &(src);    \
+  da_const_assign(_dcb_dc, *_dcb_src); \
+  *da__reassign(_dcb_src) = NULL;      \
+  *(size_t *)(&_dcb_src->count) = 0;   \
 })
 
 /** Frees `data` buffer, zeroes `count`, and resets pointer to `NULL`. */

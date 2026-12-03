@@ -22,21 +22,40 @@ Fs_File_Kind fs_file_kind(Fs_Path path);
 
 ssize_t fs___read_unknown_size(String_Builder *sb, FILE *f, size_t buffer_size);
 #define fs__read_unknown_size(sb, f, ...) fs___read_unknown_size((sb), (f), WITH_DEFAULT(64 * 1024, __VA_ARGS__))
-ssize_t fs__read_seek_size(String_Builder *sb, FILE *f);
-#define fs_read_from_file(sb, path) fs__read_seek_size((sb), fs_open(path, "rb"))
+ssize_t fs_file_size(FILE *f);
+ssize_t fs__read_seek_size(String_Builder *sb, FILE *f, size_t count);
+#define fs_read_from_file(sb, path, ...) fs__read_seek_size((sb), fs_open(path, "rb"), WITH_DEFAULT(0, __VA_ARGS__))
 #define fs_read_from_stdin(sb) fs__read_unknown_size((sb), stdin)
 
-ssize_t fs_write(FILE *f, String_View sv);
-#define fs__write_to_file(path, sv, mode) fs_write(fs_open(path, mode), sv_from(sv))
-#define fs_write_to_file(path, sv) fs__write_to_file((path), (sv), "wb")
-#define fs_append_to_file(path, sv) fs__write_to_file((path), (sv), "ab")
+ssize_t fs__write_sv(FILE *f, String_View sv);
+#define fs_write_sv(f, sv) fs__write_sv((f), sv_from(sv))
+#define fs_write_sb(f, some_sb_append, ...) ({                                  \
+  String_Builder _fw_sb = sb_copy(some_sb_append __VA_OPT__(, ) __VA_ARGS__);   \
+  ssize_t result = fs__write_sv((f), sv_from_parts(_fw_sb.data, _fw_sb.count)); \
+  sb_free(&_fw_sb);                                                             \
+  result;                                                                       \
+})
+#define _fs__write_to_file_p0(path, x, mode) fs__write_sv(fs_open(path, mode), sv_from(x)) /* not parenthesized */
+#define _fs__write_to_file_p1(path, x, mode) fs_write_sb(fs_open(path, mode), EXPAND x)    /* parenthesized     */
+#define fs__write_to_file(path, x, mode) CONCAT(_fs__write_to_file_p, IS_PAREN(x))(path, x, mode)
+#define fs_write_to_file(path, x) fs__write_to_file((path), x, "wb")
+#define fs_append_to_file(path, x) fs__write_to_file((path), x, "ab")
+
+/** Defined a `String_View` literal from a compile-time string literal. */
+#define svlit_from_strlit(str) {.data = (str), .count = sizeof(str) - 1}
+/** Defined a `String_View` literal from a parts. */
+#define svlit_from_parts(data_, count_) {.data = data_, .count = count_}
+#define _svlit_from_p0(x) svlit_from_strlit(x) /* not parenthesized */
+#define _svlit_from_p1(x) svlit_from_parts x   /* parenthesized     */
+/** Defined a `String_View` literal. */
+#define svlit_from(x) CONCAT(_svlit_from_p, IS_PAREN(x))(x)
 
 Fs_Path fs_read_link(Fs_Path path);
 Fs_Path fs_real_path(Fs_Path path);
 
 #define fs_rename_file(old_path, new_path) (rename(old_path.cstr.data, new_path.cstr.data) == 0)
 int fs_copy_file(Fs_Path src_path, Fs_Path dst_path);
-#define fs_delete_file(path) (remove(path.cstr.data))
+int fs_delete_file(Fs_Path path);
 
 Fs_Path fs_get_cwd();
 #define fs_set_cwd(path) (chdir(path.cstr.data))
@@ -112,6 +131,7 @@ int fs_delete_dir(Fs_Path path);
 
 #include <errno.h>
 #include <fcntl.h>
+#include <limits.h>
 #include <mach-o/dyld.h>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -141,28 +161,45 @@ ssize_t fs___read_unknown_size(String_Builder *sb, FILE *f, size_t buffer_size) 
   return sb->count - start;
 }
 
-ssize_t fs__read_seek_size(String_Builder *sb, FILE *f) {
-  ssize_t result = 0;
 #define defer_return(value) ({ result = value; goto defer; })
+ssize_t fs_file_size(FILE *f) {
+  ssize_t result = 0;
   if (f == NULL) defer_return(-1);
+  long start_pos = ftell(f);
   if (fseek(f, 0, SEEK_END) < 0) defer_return(-2);
   long count = ftell(f);
+  if (fseek(f, start_pos, SEEK_SET) < 0) defer_return(-2);
   if (count < 0) defer_return(-3);
-  if (fseek(f, 0, SEEK_SET) < 0) defer_return(-2);
+  return count;
+defer:
+  return result;
+}
+#undef defer_return
+
+#define defer_return(value) ({ result = value; goto defer; })
+ssize_t fs__read_seek_size(String_Builder *sb, FILE *f, size_t count) {
+  ssize_t result = 0;
+  if (f == NULL) defer_return(-1);
+  if (!count) {
+    result = fs_file_size(f);
+    if (result < 0) defer_return(result);
+    count = result;
+    result = 0;
+  }
   da_reserve(sb, sb->count + count);
   result = fread(sb->data + sb->count, sizeof(char), count, f);
-  if (result != count) defer_return(-4);
+  if (result != (ssize_t)count) defer_return(-4);
   sb->count += result;
   if (ferror(f)) defer_return(-5);
 defer:
-#undef defer_return
   if (f && fclose(f) && !result) return -10;
   return result;
 }
+#undef defer_return
 
-ssize_t fs_write(FILE *f, String_View sv) {
-  ssize_t result = 0;
 #define defer_return(value) ({ result = value; goto defer; })
+ssize_t fs__write_sv(FILE *f, String_View sv) {
+  ssize_t result = 0;
   if (f == NULL) defer_return(-1);
   String_View it = sv;
   while (it.count > 0) {
@@ -172,10 +209,10 @@ ssize_t fs_write(FILE *f, String_View sv) {
     it.count -= count;
   }
 defer:
-#undef defer_return
   if (f && fclose(f) && !result) return -10;
   return result;
 }
+#undef defer_return
 
 Fs_Path fs_read_link(Fs_Path path) {
   char buf[PATH_MAX + 1];
@@ -189,12 +226,12 @@ Fs_Path fs_real_path(Fs_Path path) {
   char buf[PATH_MAX + 1];
   char *result = realpath(path.cstr.data, buf);
   if (!result) return fs_path_relative_root;
-  return fs_path_parse(buf);
+  return fs_path_parse((buf, strlen(buf)));
 }
 
+#define defer_return(value) ({ result = value; goto defer; })
 int fs_copy_file(Fs_Path src_path, Fs_Path dst_path) {
   int result = 0;
-#define defer_return(value) ({ result = value; goto defer; })
   int src_fd = -1;
   int dst_fd = -1;
   char *read_buf = NULL;
@@ -220,11 +257,18 @@ int fs_copy_file(Fs_Path src_path, Fs_Path dst_path) {
     }
   }
 defer:
-#undef defer_return
   if (read_buf) free(read_buf);
   if (src_fd >= 0 && close(src_fd) && !result) result = -10;
   if (dst_fd >= 0 && close(dst_fd) && !result) result = -11;
   return result;
+}
+#undef defer_return
+
+int fs_delete_file(Fs_Path path) {
+  int res = remove(path.cstr.data);
+  if (res == 0) return 0;
+  if (errno == ENOENT) return 0;
+  return res;
 }
 
 Fs_Path fs_get_cwd() {
@@ -235,29 +279,33 @@ Fs_Path fs_get_cwd() {
 
 Fs_Path fs_executable_path() {
   char buf[PATH_MAX + 1];
+  String_View sv;
 #if defined(__linux__)
   ssize_t count = readlink("/proc/self/exe", buf, PATH_MAX);
   ASSERT(count > 0, "failed to get executable path");
   buf[count] = '\0';
+  sv = sv_from_parts(buf, count);
 #elif defined(_WIN32)
   DWORD count = GetModuleFileNameA(NULL, buf, PATH_MAX + 1);
   ASSERT(count > 0, "failed to get executable path");
+  sv = sv_from_parts(buf, count);
 #elif defined(__APPLE__)
   uint32_t size = PATH_MAX + 1;
   int ns_result = _NSGetExecutablePath(buf, &size);
   ASSERT(ns_result == 0, "failed to get executable path");
+  sv = sv_from_cstr(buf);
 #else
   TODO("fs_executable_path is not implemented for this platform\n");
 #endif
-  return fs_path_with_path(fs_path_block(buf, path), fs_real_path(path));
+  return fs_path_with_path(fs_path_block(sv, path), fs_real_path(path));
 }
 
 int fs_make_dir(Fs_Path path) {
-  if (mkdir(path.cstr.data, 0755) < 0) return -1;
-  if (errno != EEXIST) return -2;
+  if (mkdir(path.cstr.data, 0755) == 0) return 0;
+  if (errno != EEXIST) return -1;
   struct stat statbuf;
-  if (lstat(path.cstr.data, &statbuf) < 0) return -3;
-  if (S_ISDIR(statbuf.st_mode)) return -4;
+  if (lstat(path.cstr.data, &statbuf) < 0) return -2;
+  if (!S_ISDIR(statbuf.st_mode)) return -3;
   return 0;
 }
 
@@ -276,7 +324,7 @@ int fs_make_dir_recursive(Fs_Path path) {
 
 int fs_dir_iterator_open(Fs_Path path, Fs_Dir_Iterator *it) {
   memset(it, 0, sizeof(Fs_Dir_Iterator));
-  fs_path_assign(&it->dir_path, path);
+  fs_path_copy(&it->dir_path, path);
   it->dir = opendir(path.cstr.data);
   it->dirent = NULL;
   if (it->dir == NULL) return -1;
@@ -295,18 +343,18 @@ int fs_dir_iterator_next(Fs_Dir_Iterator *it) {
 #endif
   if (sv_eq(dir_name, fs__path_current_dir)) {
     it->dir_name = sv_from_like(fs__path_current_dir);
-    Fs_Path parent_path = fs_path_copy(it->dir_path);
+    Fs_Path parent_path = fs_path_clone(it->dir_path);
     fs_path_free(&it->absolute_path);
-    fs_path_assign(&it->absolute_path, parent_path);
+    fs_path_move(&it->absolute_path, &parent_path);
     it->kind = FS_FILE_KIND_CURRENT_DIRECTORY;
     return 0;
   }
   if (sv_eq(dir_name, fs__path_parent_dir)) {
     it->dir_name = sv_from_like(fs__path_parent_dir);
-    Fs_Path parent_path = fs_path_copy(it->dir_path);
+    Fs_Path parent_path = fs_path_clone(it->dir_path);
     fs_path_pop(&parent_path);
     fs_path_free(&it->absolute_path);
-    fs_path_assign(&it->absolute_path, parent_path);
+    fs_path_move(&it->absolute_path, &parent_path);
     it->kind = FS_FILE_KIND_PARENT_DIRECTORY;
     return 0;
   }
@@ -315,7 +363,7 @@ int fs_dir_iterator_next(Fs_Dir_Iterator *it) {
   fs_path_append_path(&absolute_path, it->dir_path);
   fs_path_append(&absolute_path, dir_name);
   fs_path_free(&it->absolute_path);
-  fs_path_assign(&it->absolute_path, absolute_path);
+  fs_path_move(&it->absolute_path, &absolute_path);
   switch (it->dirent->d_type) {
     case DT_REG: it->kind = FS_FILE_KIND_REGULAR; break;
     case DT_DIR: it->kind = FS_FILE_KIND_DIRECTORY; break;
@@ -338,24 +386,24 @@ int fs_dir_iterator_close(Fs_Dir_Iterator *it) {
   return result;
 }
 
+#define defer_return(value) ({ result = value; goto defer; })
 ssize_t fs_read_dir(Fs_Path path, Fs_Dir_Entries *children) {
   ssize_t result = 0;
-#define defer_return(value) ({ result = value; goto defer; })
   Fs_Dir_Iterator it = {0};
   if (fs_dir_iterator_open(path, &it) < 0) defer_return(-1);
   while (fs_dir_iterator_next(&it)) {
     Fs_Dir_Entry entry = {
         .dir_name = string_from(sb_append_sv, it.dir_name),
-        .path = fs_path_copy(it.absolute_path),
+        .path = fs_path_clone(it.absolute_path),
         .kind = it.kind};
     da_append(children, entry);
   }
   if (errno != 0) defer_return(-2);
 defer:
-#undef defer_return
   if (!fs_dir_iterator_close(&it) && !result) return -3;
   return result;
 }
+#undef defer_return
 
 Fs_Walk_Kind fs_walk_dir_opt(Fs_Path path, Fs_File_Kind kind, Fs_Walk_Dir_Opt opt) {
   if (kind == FS_FILE_KIND_ERROR) return FS_WALK_KIND_ERROR;
@@ -374,7 +422,7 @@ Fs_Walk_Kind fs_walk_dir_opt(Fs_Path path, Fs_File_Kind kind, Fs_Walk_Dir_Opt op
       fs_dir_entries_free(&children);
       return FS_WALK_KIND_ERROR;
     }
-    Fs_Path relative_path = fs_path_copy(opt.relative_path);
+    Fs_Path relative_path = fs_path_clone(opt.relative_path);
     da_foreach(children, child) {
       fs_path_append(&relative_path, sv_from_like(child->dir_name));
       Fs_Walk_Dir_Opt child_opt = {

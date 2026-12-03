@@ -3,5 +3,11 @@
   "editor.defaultFormatter": "ms-vscode.cpptools",
   "files.associations": {
     "*.h": "c"
+  },
+  "search.exclude": {
+    "**/node_modules": true,
+    "**/bower_components": true,
+    "**/*.code-search": true,
+    "c_tools.h": true
   }
 }
