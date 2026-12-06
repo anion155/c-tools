@@ -139,6 +139,7 @@ class Library extends Feature {
 }
 
 const DEFINES_H = new Library({ filename: "defines.h", implDefine: false });
+const RETURN_H = new Library({ filename: "return.h", implDefine: false });
 const ABORT_H = new Library({ filename: "abort.h", implDefine: false });
 const FLOATS_H = new Library({ filename: "floats.h" });
 const DA_H = new Library({ filename: "da.h", implDefine: false });
@@ -153,8 +154,10 @@ const FS_H = new Library({ filename: "fs.h" });
 const NANOID_H = new Library({ filename: "nanoid.h" });
 const CLI_H = new Library({ filename: "cli.h" });
 const CLI_ARGS_H = new Library({ filename: "cli_args.h" });
+const RUN_H = new Library({ filename: "run.h" });
 const FILES = [
   DEFINES_H,
+  RETURN_H,
   ABORT_H,
   FLOATS_H,
   DA_H,
@@ -169,6 +172,7 @@ const FILES = [
   NANOID_H,
   CLI_H,
   CLI_ARGS_H,
+  RUN_H,
 ];
 
 const STR_GROUP = new Feature({
@@ -177,7 +181,7 @@ const STR_GROUP = new Feature({
 });
 const BASIC_GROUP = new Feature({ define: "BASIC_GROUP", dependencies: [DEFINES_H, ABORT_H, DA_H, STR_GROUP] });
 const CLI_GROUP = new Feature({ define: "CLI_GROUP", dependencies: [BASIC_GROUP, CLI_H, CLI_ARGS_H] });
-const SCRIPT_GROUP = new Feature({ define: "SCRIPT_GROUP", dependencies: [BASIC_GROUP, FS_PATH_H, FS_H, CLI_GROUP] });
+const SCRIPT_GROUP = new Feature({ define: "SCRIPT_GROUP", dependencies: [BASIC_GROUP, FS_PATH_H, FS_H, CLI_GROUP, RUN_H] });
 const ALL_GROUP = new Feature({ define: "ALL", dependencies: FILES });
 
 const OUTPUT_FILE = path.join(import.meta.dirname, "c_tools.h");
