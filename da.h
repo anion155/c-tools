@@ -53,7 +53,7 @@
  * Own allocated memory, should be freed after use, which means `data` field is not supposed to be changed.
  */
 #define Da(Value_Type, ...) \
-  struct FIRST_ARG(__VA_ARGS__) Da_Fields(Value_Type)
+  struct ARG1(__VA_ARGS__) Da_Fields(Value_Type)
 
 #define Da_Slice_Fields(Value_Type) \
   {                                 \
@@ -65,7 +65,7 @@
  * Does not own anything, `data` can be easily maniputed, but safety guaranteed only when moving forward while `count != 0`.
  */
 #define Da_Slice(Value_Type, ...) \
-  struct FIRST_ARG(__VA_ARGS__) Da_Slice_Fields(Value_Type)
+  struct ARG1(__VA_ARGS__) Da_Slice_Fields(Value_Type)
 
 #define Da_Const_Fields(Value_Type) \
   {                                 \
@@ -77,7 +77,7 @@
  * Own allocated memory, should be freed after use.
  */
 #define Da_Const(Value_Type, ...) \
-  struct FIRST_ARG(__VA_ARGS__) Da_Const_Fields(Value_Type)
+  struct ARG1(__VA_ARGS__) Da_Const_Fields(Value_Type)
 
 /**
  * Returns the first element of the dynamic array.
@@ -406,18 +406,18 @@
 })
 
 /** Struct initializer expression for slices, with optional `start` (default `0`) and `count` (defaults to remaining elements). */
-#define da_slice_init(da, ...) {.data = (da).data + WITH_DEFAULT(0, __VA_ARGS__), .count = WITH_DEFAULT(((da).count - WITH_DEFAULT(0, __VA_ARGS__)), SECOND_ARG(__VA_ARGS__, ))}
+#define da_slice_init(da, ...) {.data = (da).data + DEFAULT_ARG1(0, __VA_ARGS__), .count = DEFAULT_ARG2(((da).count - DEFAULT_ARG1(0, __VA_ARGS__)), __VA_ARGS__)}
 
 /** Returns a slice of `Slice_Type` starting at `start` (default `0`) for `count` elements (default remaining elements). */
-#define da_slice(da, Slice_Type, ...) ({                                                                       \
-  typeof(da) _da_s_ = (da);                                                                                    \
-  size_t start = WITH_DEFAULT(0, __VA_ARGS__);                                                                 \
-  ASSERT(_da_s_.count >= start);                                                                               \
-  size_t slice_count = EXPAND_MACRO(WITH_DEFAULT, _da_s_.count - start __VA_OPT__(, ) REST_ARGS(__VA_ARGS__)); \
-  ASSERT(_da_s_.count >= start + slice_count);                                                                 \
-  typeof(*((Slice_Type){0}).data) *_data_ = _da_s_.data;                                                       \
-  UNUSED(_data_);                                                                                              \
-  (Slice_Type){.data = (typeof(((Slice_Type){0}).data))_da_s_.data + start, .count = slice_count};             \
+#define da_slice(da, Slice_Type, ...) ({                                                                     \
+  typeof(da) _da_s_ = (da);                                                                                  \
+  size_t start = DEFAULT_ARG1(0, __VA_ARGS__);                                                               \
+  ASSERT(_da_s_.count >= start);                                                                             \
+  size_t slice_count = EXPAND_MACRO(DEFAULT_ARG1, _da_s_.count - start __VA_OPT__(, ) BEHEAD1(__VA_ARGS__)); \
+  ASSERT(_da_s_.count >= start + slice_count);                                                               \
+  typeof(*((Slice_Type){0}).data) *_data_ = _da_s_.data;                                                     \
+  UNUSED(_data_);                                                                                            \
+  (Slice_Type){.data = (typeof(((Slice_Type){0}).data))_da_s_.data + start, .count = slice_count};           \
 })
 
 /** Creates a `Slice_Type` putting in it full range of `da`. */
@@ -438,7 +438,7 @@
 /** Advances slice head past `n` elements (default `1`) and returns a new slice containing the chopped prefix. */
 #define da_slice_chop_left(das, ...) ({                                  \
   typeof(*(das)) *_das_cl_ = (das);                                      \
-  size_t _count_ = WITH_DEFAULT(1, __VA_ARGS__);                         \
+  size_t _count_ = DEFAULT_ARG1(1, __VA_ARGS__);                         \
   if (_count_ > _das_cl_->count) _count_ = _das_cl_->count;              \
   typeof(*_das_cl_) result = {.data = _das_cl_->data, .count = _count_}; \
   _das_cl_->data += _count_;                                             \
@@ -449,7 +449,7 @@
 /** Shrinks slice tail by `n` elements (default `1`) and returns a new slice containing the chopped suffix. */
 #define da_slice_chop_right(das, ...) ({                                                               \
   typeof(*(das)) *_das_cl_ = (das);                                                                    \
-  size_t _count_ = WITH_DEFAULT(1, __VA_ARGS__);                                                       \
+  size_t _count_ = DEFAULT_ARG1(1, __VA_ARGS__);                                                       \
   if (_count_ > _das_cl_->count) _count_ = _das_cl_->count;                                            \
   typeof(*_das_cl_) result = {.data = _das_cl_->data + (_das_cl_->count - _count_), .count = _count_}; \
   _das_cl_->count -= _count_;                                                                          \
@@ -570,7 +570,7 @@
 })
 
 /** Constructs a read-only dynamic array compatible structure initialized from a compound literal array. */
-#define da_const_init_from_arraylit(Value_Type, ...) EXPAND_PARENS(IF_VA_OPT(                                   \
+#define da_const_init_from_arraylit(Value_Type, ...) EXPAND_PARENS(VA_OPT(                                      \
     ({.data = (Value_Type[]){__VA_ARGS__}, .count = sizeof((Value_Type[]){__VA_ARGS__}) / sizeof(Value_Type)}), \
     ({.data = NULL, .count = 0}), __VA_ARGS__))
 

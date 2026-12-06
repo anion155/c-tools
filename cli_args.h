@@ -106,12 +106,12 @@ void ca_parser_prepare(CA_Parser_Context *ctx, int argc, char **argv);
 bool ca_parse(CA_Parser_Context *ctx, int argc, char **argv);
 void ca_print_info(CA_Parser_Context *ctx, FILE *stream, size_t indent);
 void ca_print__report(CA_Parser_Context *ctx, FILE *stream, const char *breadcrumbs);
-#define ca_print_report(ctx, stream, ...) ca_print__report((ctx), (stream), WITH_DEFAULT(NULL, __VA_ARGS__))
+#define ca_print_report(ctx, stream, ...) ca_print__report((ctx), (stream), DEFAULT_ARG1(NULL, __VA_ARGS__))
 void ca_print_subusage(CA_Parser_Context *ctx, FILE *stream);
 void ca__print_usage(CA_Parser_Context *ctx, FILE *stream, const char *breadcrumbs, bool print_subusage);
-#define ca_print_usage(ctx, stream, ...) ca__print_usage((ctx), (stream), WITH_TWO_DEFAULTS(NULL, true, __VA_ARGS__))
+#define ca_print_usage(ctx, stream, ...) ca__print_usage((ctx), (stream), DEFAULT_ARG1(NULL, __VA_ARGS__), DEFAULT_ARG2(true, __VA_ARGS__))
 void ca__print_help(CA_Parser_Context *ctx, FILE *stream, const char *breadcrumbs);
-#define ca_print_help(ctx, stream, ...) ca__print_help((ctx), (stream), WITH_DEFAULT(NULL, __VA_ARGS__))
+#define ca_print_help(ctx, stream, ...) ca__print_help((ctx), (stream), DEFAULT_ARG1(NULL, __VA_ARGS__))
 void ca_print_affected_help(CA_Parser_Context *ctx, FILE *stream);
 
 typedef struct CA_Sequence_Item CA_Sequence_Item;
@@ -135,7 +135,7 @@ typedef struct CA_Find_Result {
 } CA_Find_Result;
 typedef Da(CA_Find_Result, CA_Find_Results) CA_Find_Results;
 void ca__find_nested(CA_Parser_Context *ctx, CA_Find_Results *results, String_View name, const char *breadcrumbs);
-#define ca_find_nested(ctx, results, name, ...) ca__find_nested((ctx), (results), (name), WITH_DEFAULT(NULL, __VA_ARGS__))
+#define ca_find_nested(ctx, results, name, ...) ca__find_nested((ctx), (results), (name), DEFAULT_ARG1(NULL, __VA_ARGS__))
 
 typedef enum CA_Flag_State {
   CA_FLAG_STATE_UNSET,
@@ -262,7 +262,7 @@ typedef struct CA_Options_Context {
 #define ca_options_free(ctx) da_free(&(ctx)->da)
 
 CA_Option *ca_options__append(CA_Options_Context *ctx, String_View name, String_View desc, CA_Option_Kind kind);
-#define ca_options_append(ctx, name, desc, ...) ca_options__append((ctx), sv_from(name), sv_from(desc), WITH_DEFAULT(CA_OPTION_KIND_UNSET, __VA_ARGS__))
+#define ca_options_append(ctx, name, desc, ...) ca_options__append((ctx), sv_from(name), sv_from(desc), DEFAULT_ARG1(CA_OPTION_KIND_UNSET, __VA_ARGS__))
 static inline void _ca_option_assert_kind(CA_Option *option, CA_Option_Kind kind) {
   if (option->kind == CA_OPTION_KIND_UNSET) option->kind = kind;
   ASSERT(option->kind == kind);
@@ -295,20 +295,20 @@ static inline void ca_option_set_flag_state_ref(CA_Option *option, CA_Flag_State
     *option->as_##name.ref = (default_value);                                                       \
   }
 _GETTERS(bool, BOOL, bool)
-#define ca_options_append_bool(ctx, name, desc, ...) ca_option_get_bool(ca_options_append(ctx, name, desc), WITH_DEFAULT(false, __VA_ARGS__))
-#define ca_options_append_bool_ref(ctx, name, desc, var, ...) ca_option_set_bool_ref(ca_options_append(ctx, name, desc), (var), WITH_DEFAULT(false, __VA_ARGS__))
+#define ca_options_append_bool(ctx, name, desc, ...) ca_option_get_bool(ca_options_append(ctx, name, desc), DEFAULT_ARG1(false, __VA_ARGS__))
+#define ca_options_append_bool_ref(ctx, name, desc, var, ...) ca_option_set_bool_ref(ca_options_append(ctx, name, desc), (var), DEFAULT_ARG1(false, __VA_ARGS__))
 _GETTERS(sint, SINT, intmax_t)
-#define ca_options_append_sint(ctx, name, desc, ...) ca_option_get_sint(ca_options_append(ctx, name, desc), WITH_DEFAULT(0, __VA_ARGS__))
-#define ca_options_append_sint_ref(ctx, name, desc, var, ...) ca_option_set_sint_ref(ca_options_append(ctx, name, desc), (var), WITH_DEFAULT(0, __VA_ARGS__))
+#define ca_options_append_sint(ctx, name, desc, ...) ca_option_get_sint(ca_options_append(ctx, name, desc), DEFAULT_ARG1(0, __VA_ARGS__))
+#define ca_options_append_sint_ref(ctx, name, desc, var, ...) ca_option_set_sint_ref(ca_options_append(ctx, name, desc), (var), DEFAULT_ARG1(0, __VA_ARGS__))
 _GETTERS(uint, UINT, uintmax_t)
-#define ca_options_append_uint(ctx, name, desc, ...) ca_option_get_uint(ca_options_append(ctx, name, desc), WITH_DEFAULT(0, __VA_ARGS__))
-#define ca_options_append_uint_ref(ctx, name, desc, var, ...) ca_option_set_uint_ref(ca_options_append(ctx, name, desc), (var), WITH_DEFAULT(0, __VA_ARGS__))
+#define ca_options_append_uint(ctx, name, desc, ...) ca_option_get_uint(ca_options_append(ctx, name, desc), DEFAULT_ARG1(0, __VA_ARGS__))
+#define ca_options_append_uint_ref(ctx, name, desc, var, ...) ca_option_set_uint_ref(ca_options_append(ctx, name, desc), (var), DEFAULT_ARG1(0, __VA_ARGS__))
 _GETTERS(double, DOUBLE, double)
-#define ca_options_append_double(ctx, name, desc, ...) ca_option_get_double(ca_options_append(ctx, name, desc), WITH_DEFAULT(0.0, __VA_ARGS__))
-#define ca_options_append_double_ref(ctx, name, desc, var, ...) ca_option_set_double_ref(ca_options_append(ctx, name, desc), (var), WITH_DEFAULT(0.0, __VA_ARGS__))
+#define ca_options_append_double(ctx, name, desc, ...) ca_option_get_double(ca_options_append(ctx, name, desc), DEFAULT_ARG1(0.0, __VA_ARGS__))
+#define ca_options_append_double_ref(ctx, name, desc, var, ...) ca_option_set_double_ref(ca_options_append(ctx, name, desc), (var), DEFAULT_ARG1(0.0, __VA_ARGS__))
 _GETTERS(string, STRING, String_View)
-#define ca_options_append_string(ctx, name, desc, ...) ca_option_get_string(ca_options_append(ctx, name, desc), WITH_DEFAULT((String_View){0}, __VA_ARGS__))
-#define ca_options_append_string_ref(ctx, name, desc, var, ...) ca_option_set_string_ref(ca_options_append(ctx, name, desc), (var), WITH_DEFAULT((String_View){0}, __VA_ARGS__))
+#define ca_options_append_string(ctx, name, desc, ...) ca_option_get_string(ca_options_append(ctx, name, desc), DEFAULT_ARG1((String_View){0}, __VA_ARGS__))
+#define ca_options_append_string_ref(ctx, name, desc, var, ...) ca_option_set_string_ref(ca_options_append(ctx, name, desc), (var), DEFAULT_ARG1((String_View){0}, __VA_ARGS__))
 #undef _GETTERS
 
 static inline CA_Option *ca_option__set_enum_values(CA_Option *option, CA_Enum_Values values) {
@@ -345,7 +345,7 @@ static inline void ca_option_set_enum_value_ref(CA_Option *option, intmax_t *var
 #define ca_options__append_enum(ctx, _name, desc, values) ca_option__set_enum_values( \
     ca_options_append(ctx, _name, desc),                                              \
     ca_enum_values_arg(values))
-#define ca_options__default_value_name(values, ...) IF_VA_OPT(sv_from(FIRST_ARG(__VA_ARGS__)), ((String_View){0}), __VA_ARGS__)
+#define ca_options__default_value_name(values, ...) VA_OPT(sv_from(ARG1(__VA_ARGS__)), ((String_View){0}), __VA_ARGS__)
 #define ca_options_append_enum(ctx, name, desc, values, ...) ca_option_get_enum_value(ca_options__append_enum(ctx, name, desc, values), ca_options__default_value_name(values, __VA_ARGS__))
 #define ca_options_append_enum_ref(ctx, name, desc, values, var, ...) ca_option_set_enum_value_ref(ca_options__append_enum(ctx, name, desc, values), (var), ca_options__default_value_name(values, __VA_ARGS__))
 
@@ -366,20 +366,20 @@ static inline void ca_option_closure__define(CA_Option *option, CA_Option_Kind k
   option->as_closure.fn = fn;
   option->as_closure.data = data;
 }
-#define ca_option_closure_with_arg_define(option, fn, ...) ca_option_closure__define((option), CA_OPTION_KIND_CLOSURE_WITH_ARG, (fn), WITH_DEFAULT(NULL, __VA_ARGS__))
+#define ca_option_closure_with_arg_define(option, fn, ...) ca_option_closure__define((option), CA_OPTION_KIND_CLOSURE_WITH_ARG, (fn), DEFAULT_ARG1(NULL, __VA_ARGS__))
 #define ca_option_append_closure_with_arg(ctx, name, desc, fn, ...) ca_option_closure_with_arg_define(ca_options_append(ctx, name, desc), (fn)__VA_OPT__(, ) __VA_ARGS__)
-#define ca_option_closure_define(option, fn, ...) ca_option_closure__define((option), CA_OPTION_KIND_CLOSURE, (fn), WITH_DEFAULT(NULL, __VA_ARGS__))
+#define ca_option_closure_define(option, fn, ...) ca_option_closure__define((option), CA_OPTION_KIND_CLOSURE, (fn), DEFAULT_ARG1(NULL, __VA_ARGS__))
 #define ca_option_append_closure(ctx, name, desc, fn, ...) ca_option_closure_define(ca_options_append(ctx, name, desc), (fn)__VA_OPT__(, ) __VA_ARGS__)
 
 void ca_options_help__define(CA_Option *option, CA_Parser_Context *target);
-#define ca_options_help_define(option, ...) ca_options_help__define((option), WITH_DEFAULT(NULL, __VA_ARGS__))
-#define ca_options_append_help(ctx, ...) ({                                                       \
-  CA_Options_Context *_ctx = (ctx);                                                               \
-  ca_options_help__define(                                                                        \
-      ca_options_append(_ctx,                                                                     \
-                        sv_from(WITH_DEFAULT("help", SECOND_ARG(__VA_ARGS__, ))),                 \
-                        sv_from(WITH_DEFAULT("Print help message", THIRD_ARG(__VA_ARGS__, , )))), \
-      WITH_DEFAULT(&_ctx->parser, __VA_ARGS__));                                                  \
+#define ca_options_help_define(option, ...) ca_options_help__define((option), DEFAULT_ARG1(NULL, __VA_ARGS__))
+#define ca_options_append_help(ctx, ...) ({                                        \
+  CA_Options_Context *_ctx = (ctx);                                                \
+  ca_options_help__define(                                                         \
+      ca_options_append(_ctx,                                                      \
+                        sv_from(DEFAULT_ARG2("help", __VA_ARGS__)),                \
+                        sv_from(DEFAULT_ARG3("Print help message", __VA_ARGS__))), \
+      DEFAULT_ARG1(&_ctx->parser, __VA_ARGS__));                                   \
 })
 
 bool ca_options_parse(CA_Options_Context *ctx, int argc, char **argv);
@@ -388,10 +388,10 @@ void ca_options_print_info(CA_Options_Context *ctx, FILE *stream, size_t indent)
 static inline void ca_options_print__report(CA_Options_Context *ctx, FILE *stream, const char *breadcrumbs) {
   ca_print__report(&ctx->parser, stream, breadcrumbs);
 }
-#define ca_options_print_report(ctx, stream, ...) ca_options_print__report((ctx), (stream), WITH_DEFAULT(NULL, __VA_ARGS__))
+#define ca_options_print_report(ctx, stream, ...) ca_options_print__report((ctx), (stream), DEFAULT_ARG1(NULL, __VA_ARGS__))
 void ca_options_print_subusage(CA_Options_Context *ctx, FILE *stream);
 void ca_options__find_nested(CA_Options_Context *ctx, CA_Find_Results *results, String_View name, const char *breadcrumbs);
-#define ca_options_find_nested(ctx, results, name, ...) ca_options__find_nested((ctx), (results), sv_from(name), WITH_DEFAULT(NULL, __VA_ARGS__))
+#define ca_options_find_nested(ctx, results, name, ...) ca_options__find_nested((ctx), (results), sv_from(name), DEFAULT_ARG1(NULL, __VA_ARGS__))
 
 typedef struct CA_Commands_Context CA_Commands_Context;
 typedef enum CA_Command_Kind {
@@ -425,7 +425,7 @@ typedef struct CA_Commands_Context {
 #define ca_commands_free(ctx) da_free(&(ctx)->da)
 
 CA_Command *ca_commands__append(CA_Commands_Context *ctx, String_View name, String_View desc, CA_Command_Kind kind);
-#define ca_commands_append(ctx, name, desc, ...) ca_commands__append((ctx), sv_from(name), sv_from(desc), WITH_DEFAULT(CA_COMMAND_KIND_REGULAR, __VA_ARGS__))
+#define ca_commands_append(ctx, name, desc, ...) ca_commands__append((ctx), sv_from(name), sv_from(desc), DEFAULT_ARG1(CA_COMMAND_KIND_REGULAR, __VA_ARGS__))
 #define ca_commands_append_regular(ctx, name, desc) ca_commands_append(ctx, name, desc)
 static inline CA_Command *ca_command_set_nested(CA_Command *command, CA_Parser_Context *nested) {
   if (command->kind == CA_COMMAND_KIND_REGULAR) command->kind = CA_COMMAND_KIND_NESTED;
@@ -443,14 +443,14 @@ static inline CA_Command *ca_command__define_closure(CA_Command *command, String
   command->as_closure.data = data;
   return command;
 }
-#define ca_command_define_closure(command, usage, fn, ...) ca_command__define_closure((command), sv_from(usage), (fn), WITH_DEFAULT(NULL, __VA_ARGS__))
+#define ca_command_define_closure(command, usage, fn, ...) ca_command__define_closure((command), sv_from(usage), (fn), DEFAULT_ARG1(NULL, __VA_ARGS__))
 #define ca_commands_append_closure(ctx, name, desc, fn, ...) ca_command_define_closure(ca_commands_append(ctx, name, desc, CA_COMMAND_KIND_CLOSURE), (fn)__VA_OPT__(, ) __VA_ARGS__)
 CA_Command *ca_command__define_help(CA_Command *command);
-#define ca_commands_append_help(ctx, ...) ca_command__define_help(              \
-    ca_commands_append(                                                         \
-        (ctx),                                                                  \
-        sv_from(WITH_DEFAULT("help", FIRST_ARG(__VA_ARGS__))),                  \
-        sv_from(WITH_DEFAULT("Print help message", SECOND_ARG(__VA_ARGS__, ))), \
+#define ca_commands_append_help(ctx, ...) ca_command__define_help( \
+    ca_commands_append(                                            \
+        (ctx),                                                     \
+        sv_from(DEFAULT_ARG1("help", __VA_ARGS__)),                \
+        sv_from(DEFAULT_ARG2("Print help message", __VA_ARGS__)),  \
         CA_COMMAND_KIND_CLOSURE))
 
 CA_Command *ca_commands_parse(CA_Commands_Context *ctx, int argc, char **argv);
@@ -459,10 +459,10 @@ void ca_commands_print_info(CA_Commands_Context *ctx, FILE *stream, size_t inden
 static inline void ca_commands_print__report(CA_Commands_Context *ctx, FILE *stream, const char *breadcrumbs) {
   ca_print__report(&ctx->parser, stream, breadcrumbs);
 }
-#define ca_commands_print_report(ctx, stream, ...) ca_commands_print__report((ctx), (stream), WITH_DEFAULT(NULL, __VA_ARGS__))
+#define ca_commands_print_report(ctx, stream, ...) ca_commands_print__report((ctx), (stream), DEFAULT_ARG1(NULL, __VA_ARGS__))
 void ca_commands_print_subusage(CA_Commands_Context *ctx, FILE *stream);
 void ca_commands__find_nested(CA_Commands_Context *ctx, CA_Find_Results *results, String_View name, const char *breadcrumbs);
-#define ca_commands_find_nested(ctx, results, name, ...) ca_commands__find_nested((ctx), (results), sv_from(name), WITH_DEFAULT(NULL, __VA_ARGS__))
+#define ca_commands_find_nested(ctx, results, name, ...) ca_commands__find_nested((ctx), (results), sv_from(name), DEFAULT_ARG1(NULL, __VA_ARGS__))
 
 typedef struct CA_Sequence_Item {
   String_View name;
@@ -483,10 +483,10 @@ void ca_sequence_print_info(CA_Sequence_Context *ctx, FILE *stream, size_t inden
 static inline void ca_sequence_print__report(CA_Sequence_Context *ctx, FILE *stream, const char *breadcrumbs) {
   ca_print__report(&ctx->parser, stream, breadcrumbs);
 }
-#define ca_sequence_print_report(ctx, stream, ...) ca_sequence_print__report((ctx), (stream), WITH_DEFAULT(NULL, __VA_ARGS__))
+#define ca_sequence_print_report(ctx, stream, ...) ca_sequence_print__report((ctx), (stream), DEFAULT_ARG1(NULL, __VA_ARGS__))
 void ca_sequence_print_subusage(CA_Sequence_Context *ctx, FILE *stream);
 void ca_sequence__find_nested(CA_Sequence_Context *ctx, CA_Find_Results *results, String_View name, const char *breadcrumbs);
-#define ca_sequence_find_nested(ctx, results, name, ...) ca_sequence__find_nested((ctx), (results), sv_from(name), WITH_DEFAULT(NULL, __VA_ARGS__))
+#define ca_sequence_find_nested(ctx, results, name, ...) ca_sequence__find_nested((ctx), (results), sv_from(name), DEFAULT_ARG1(NULL, __VA_ARGS__))
 
 #endif // CLI_ARGS_H
 
@@ -516,23 +516,23 @@ static FILE *ca__pad(FILE *stream, size_t indent) {
   return stream;
 }
 
-#define ca_with_breadcrumbs(ctx, id, ...)                                                                                 \
-  for (CA_Parser_Context *id##_ctx = (ctx); id##_ctx; id##_ctx = NULL)                                                    \
-    for (String_Builder id = {0}, *_cwb_##id = ({                                                                         \
-           const char *_bcp = WITH_DEFAULT(NULL, __VA_ARGS__);                                                            \
-           sb_append_cstr(&id, _bcp);                                                                                     \
-           while (EXPAND_PARENS(WITH_DEFAULT((id##_ctx->error == CA_GENERIC_ERROR_NESTED), SECOND_ARG(__VA_ARGS__, )))) { \
-             sb_append_separator(&id, " ");                                                                               \
-             sb_append_sv(&id, id##_ctx->error_desc);                                                                     \
-             ASSERT(id##_ctx->nested, "nested expected");                                                                 \
-             id##_ctx = id##_ctx->nested;                                                                                 \
-           }                                                                                                              \
-           sb_append_null(&id);                                                                                           \
-           &id;                                                                                                           \
-         });                                                                                                              \
-         _cwb_##id; ({                                                                                                    \
-           _cwb_##id = NULL;                                                                                              \
-           sb_free(&id);                                                                                                  \
+#define ca_with_breadcrumbs(ctx, id, ...)                                                                   \
+  for (CA_Parser_Context *id##_ctx = (ctx); id##_ctx; id##_ctx = NULL)                                      \
+    for (String_Builder id = {0}, *_cwb_##id = ({                                                           \
+           const char *_bcp = DEFAULT_ARG1(NULL, __VA_ARGS__);                                              \
+           sb_append_cstr(&id, _bcp);                                                                       \
+           while (EXPAND_PARENS(DEFAULT_ARG2((id##_ctx->error == CA_GENERIC_ERROR_NESTED), __VA_ARGS__))) { \
+             sb_append_separator(&id, " ");                                                                 \
+             sb_append_sv(&id, id##_ctx->error_desc);                                                       \
+             ASSERT(id##_ctx->nested, "nested expected");                                                   \
+             id##_ctx = id##_ctx->nested;                                                                   \
+           }                                                                                                \
+           sb_append_null(&id);                                                                             \
+           &id;                                                                                             \
+         });                                                                                                \
+         _cwb_##id; ({                                                                                      \
+           _cwb_##id = NULL;                                                                                \
+           sb_free(&id);                                                                                    \
          }))
 
 String_View ca_error_message(CA_Error_Number error) {

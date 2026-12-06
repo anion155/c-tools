@@ -21,10 +21,10 @@ Fs_File_Kind fs_file_kind(Fs_Path path);
 #define fs_open(path, mode) (fopen((path).cstr.data, mode))
 
 ssize_t fs___read_unknown_size(String_Builder *sb, FILE *f, size_t buffer_size);
-#define fs__read_unknown_size(sb, f, ...) fs___read_unknown_size((sb), (f), WITH_DEFAULT(64 * 1024, __VA_ARGS__))
+#define fs__read_unknown_size(sb, f, ...) fs___read_unknown_size((sb), (f), DEFAULT_ARG1(64 * 1024, __VA_ARGS__))
 ssize_t fs_file_size(FILE *f);
 ssize_t fs__read_seek_size(String_Builder *sb, FILE *f, size_t count);
-#define fs_read_from_file(sb, path, ...) fs__read_seek_size((sb), fs_open(path, "rb"), WITH_DEFAULT(0, __VA_ARGS__))
+#define fs_read_from_file(sb, path, ...) fs__read_seek_size((sb), fs_open(path, "rb"), DEFAULT_ARG1(0, __VA_ARGS__))
 #define fs_read_from_stdin(sb) fs__read_unknown_size((sb), stdin)
 
 ssize_t fs__write_sv(FILE *f, String_View sv);
@@ -129,15 +129,15 @@ int fs_delete_dir(Fs_Path path);
 #if defined(FS_IMPL) && !defined(FS_IMPL_C)
 #define FS_IMPL_C
 
+#define FS_PATH_IMPL
+
 #include <errno.h>
 #include <fcntl.h>
+#include <fs_path.h>
 #include <limits.h>
 #include <mach-o/dyld.h>
 #include <sys/stat.h>
 #include <unistd.h>
-
-#define FS_PATH_IMPL
-#include <fs_path.h>
 
 Fs_File_Kind fs_file_kind(Fs_Path path) {
   struct stat statbuf;

@@ -72,7 +72,7 @@ void fs__path_append(Fs_Path *path, String_View file);
 void fs_path_pop(Fs_Path *path);
 void fs_path_append_root(Fs_Path *path);
 void fs_path_append_many_n(Fs_Path *path, String_View *files, size_t n);
-#define fs_path_append_many(path, ...) IF_VA_OPT(                                                                            \
+#define fs_path_append_many(path, ...) VA_OPT(                                                                               \
     fs_path_append_many_n((path), (String_View[]){__VA_ARGS__}, sizeof((String_View[]){__VA_ARGS__}) / sizeof(String_View)), \
     NOOP(),                                                                                                                  \
     __VA_ARGS__)

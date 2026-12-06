@@ -30,21 +30,21 @@ static inline void panicf(const char *file, int line, const char *label, const c
 
 #define TODO_DEFAULT_MESSAGE "not implemented yet"
 /** Panics with "TODO" message */
-#define TODO(...) panicf(__FILE__, __LINE__, "TODO", WITH_DEFAULT(TODO_DEFAULT_MESSAGE, __VA_ARGS__) EXPAND_WITH_COMMA(REST_ARGS(__VA_ARGS__)))
+#define TODO(...) panicf(__FILE__, __LINE__, "TODO", DEFAULT_ARG1(TODO_DEFAULT_MESSAGE, __VA_ARGS__) EXPAND_WITH_COMMA(BEHEAD1(__VA_ARGS__)))
 
 #define UNREACHABLE_DEFAULT_MESSAGE "should never happen"
 /** Panics with "UNREACHABLE" message */
-#define UNREACHABLE(...) panicf(__FILE__, __LINE__, "UNREACHABLE", WITH_DEFAULT(UNREACHABLE_DEFAULT_MESSAGE, __VA_ARGS__) EXPAND_WITH_COMMA(REST_ARGS(__VA_ARGS__)))
+#define UNREACHABLE(...) panicf(__FILE__, __LINE__, "UNREACHABLE", DEFAULT_ARG1(UNREACHABLE_DEFAULT_MESSAGE, __VA_ARGS__) EXPAND_WITH_COMMA(BEHEAD1(__VA_ARGS__)))
 
 #define ASSERT_DEFAULT_MESSAGE "assertion failed"
 /** If not `condition` panics with "ASSERT" message */
-#define ASSERT(condition, ...) ({ if (!(condition)) panicf(__FILE__, __LINE__, "ASSERT", WITH_DEFAULT(ASSERT_DEFAULT_MESSAGE, __VA_ARGS__)": `%s`" EXPAND_WITH_COMMA(REST_ARGS(__VA_ARGS__)), STRINGIFY(condition)); })
+#define ASSERT(condition, ...) ({ if (!(condition)) panicf(__FILE__, __LINE__, "ASSERT", DEFAULT_ARG1(ASSERT_DEFAULT_MESSAGE, __VA_ARGS__)": `%s`" EXPAND_WITH_COMMA(BEHEAD1(__VA_ARGS__)), STRINGIFY(condition)); })
 /** Static assert as an expression. */
-#define STATIC_ASSERT(condition, ...) sizeof(struct { _Static_assert((condition), WITH_DEFAULT(ASSERT_DEFAULT_MESSAGE, __VA_ARGS__)); int dummy; })
+#define STATIC_ASSERT(condition, ...) sizeof(struct { _Static_assert((condition), DEFAULT_ARG1(ASSERT_DEFAULT_MESSAGE, __VA_ARGS__)); int dummy; })
 
 #define TYPE_ASSERT_DEFAULT_MESSAGE "type assertion failed"
 /** Static types are compatible assert. */
-#define TYPE_ASSERT(value, expected, ...) STATIC_ASSERT(_Generic((value), expected: true, default: false), WITH_DEFAULT(TYPE_ASSERT_DEFAULT_MESSAGE, __VA_ARGS__))
+#define TYPE_ASSERT(value, expected, ...) STATIC_ASSERT(_Generic((value), expected: true, default: false), DEFAULT_ARG1(TYPE_ASSERT_DEFAULT_MESSAGE, __VA_ARGS__))
 
 #endif // ABORT_H
 

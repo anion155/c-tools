@@ -148,7 +148,7 @@ size_t sb__append_pad_align(String_Builder *sb, size_t size, char filler);
  * Pads `sb` up to a multiple boundary of `size` using `filler` (defaults to `'\0'`).
  * Returns number of characters added.
  */
-#define sb_append_pad_align(sb, size, ...) sb__append_pad_align((sb), (size), WITH_DEFAULT('\0', __VA_ARGS__))
+#define sb_append_pad_align(sb, size, ...) sb__append_pad_align((sb), (size), DEFAULT_ARG1('\0', __VA_ARGS__))
 
 /** Extracts a `String_View` slice from `sb`. */
 #define sb_substr(sb, ...) da_slice((sb), String_View, __VA_ARGS__)
@@ -210,7 +210,7 @@ Stringify_State make_stringify_state(String_Builder *sb, size_t capacity);
 /** Computes pointer relative to the start position of this stringify session. */
 #define stringify_ptr(state, ...) ({                                                      \
   Stringify_State *_state_ = (state);                                                     \
-  _state_->sb ? _state_->sb->data + _state_->start + WITH_DEFAULT(0, __VA_ARGS__) : NULL; \
+  _state_->sb ? _state_->sb->data + _state_->start + DEFAULT_ARG1(0, __VA_ARGS__) : NULL; \
 })
 
 /**
@@ -378,7 +378,7 @@ static inline String_View sv__chop_left(String_View *sv, size_t count) {
  * Mutates `sv` by removing `n` elements (default `1`) from the left
  * and returns the chopped prefix.
  */
-#define sv_chop_left(sv, ...) sv__chop_left((sv), WITH_DEFAULT(1, __VA_ARGS__))
+#define sv_chop_left(sv, ...) sv__chop_left((sv), DEFAULT_ARG1(1, __VA_ARGS__))
 
 static inline String_View sv__chop_right(String_View *sv, size_t count) {
   if (count > sv->count) count = sv->count;
@@ -390,7 +390,7 @@ static inline String_View sv__chop_right(String_View *sv, size_t count) {
  * Mutates `sv` by removing `n` elements (default `1`) from the right
  * and returns the chopped suffix.
  */
-#define sv_chop_right(sv, ...) sv__chop_right((sv), WITH_DEFAULT(1, __VA_ARGS__))
+#define sv_chop_right(sv, ...) sv__chop_right((sv), DEFAULT_ARG1(1, __VA_ARGS__))
 
 /** Searches forward for element matching `expr`. Same as `da_find_index_expr`. */
 #define sv_find_expr(sv, id, expr) da_find_index_expr((sv), id, expr)
@@ -433,7 +433,7 @@ String_View sv__substr(String_View sv, ssize_t start, ssize_t end);
 /** Returns a view to `sv` from `[start, end)`. */
 #define sv_substr(sv, start, ...) ({                                         \
   String_View _svs = sv_from(sv);                                            \
-  sv__substr(_svs, (start), WITH_DEFAULT((ssize_t)_svs.count, __VA_ARGS__)); \
+  sv__substr(_svs, (start), DEFAULT_ARG1((ssize_t)_svs.count, __VA_ARGS__)); \
 })
 
 /** Chops prefix while `expr` evaluates to true. Same as `da_slice_chop_while_expr`. */

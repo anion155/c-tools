@@ -7,19 +7,6 @@
 #ifndef DEFINES_H
 #define DEFINES_H
 
-#define FE_1(WHAT, X, ...) WHAT(X)
-#define FE_2(WHAT, X, ...) WHAT(X), FE_1(WHAT, __VA_ARGS__)
-#define FE_3(WHAT, X, ...) WHAT(X), FE_2(WHAT, __VA_ARGS__)
-#define FE_4(WHAT, X, ...) WHAT(X), FE_3(WHAT, __VA_ARGS__)
-#define FE_5(WHAT, X, ...) WHAT(X), FE_4(WHAT, __VA_ARGS__)
-#define FE_6(WHAT, X, ...) WHAT(X), FE_5(WHAT, __VA_ARGS__)
-#define FE_7(WHAT, X, ...) WHAT(X), FE_6(WHAT, __VA_ARGS__)
-#define FE_8(WHAT, X, ...) WHAT(X), FE_7(WHAT, __VA_ARGS__)
-#define FE_9(WHAT, X, ...) WHAT(X), FE_8(WHAT, __VA_ARGS__)
-#define FE_GET_MACRO(_1, _2, _3, _4, _5, _6, _7, _8, _9, NAME, ...) NAME
-/** Macro to run macro for each argument separated by comma. */
-#define FOR_EACH(MACRO, ...) FE_GET_MACRO(__VA_ARGS__, FE_9, FE_8, FE_7, FE_6, FE_5, FE_4, FE_3, FE_2, FE_1)(MACRO, __VA_ARGS__)
-
 #define UNUSED_CAST(var) (void)(var)
 /** Variadic UNUSED macro, that marks all passed variables as used. */
 #define UNUSED(...) (FOR_EACH(UNUSED_CAST, __VA_ARGS__))
@@ -46,55 +33,83 @@
 /** Macro that expands to MACRO call with __VA_ARGS__. */
 #define EXPAND_MACRO(MACRO, ...) MACRO(__VA_ARGS__)
 
-/** Macro that removes first argument. */
-#define REST_ARGS(a, ...) __VA_ARGS__
+/** Macro that expands to `yes` if it was provided with __VA_ARGS__ and to `no` if not. */
+#define VA_OPT(yes, no, ...) ARG2(__VA_OPT__(, ) yes, no)
 
-/** Macro that expands to first argument. */
-#define FIRST_ARG(a, ...) a
-/** Macro that expands to second argument. */
-#define SECOND_ARG(a, b, ...) b
-/** Macro that expands to third argument. */
-#define THIRD_ARG(a, b, c, ...) c
-/** Macro that expands to forth argument. */
-#define FORTH_ARG(a, b, c, d, ...) d
-/** Macro that expands to fifth argument. */
-#define FIFTH_ARG(a, b, c, d, e, ...) e
-/** Macro that expands to sixth argument. */
-#define SIXTH_ARG(a, b, c, d, e, f, ...) f
-/** Macro that expands to seventh argument. */
-#define SEVENTH_ARG(a, b, c, d, e, f, g, ...) g
-/** Macro that expands to eight argument. */
-#define EIGHT_ARG(a, b, c, d, e, f, g, h, ...) h
-/** Macro that expands to ninth argument. */
-#define NINTH_ARG(a, b, c, d, e, f, g, h, i, ...) i
-/** Macro that expands to tenth argument. */
-#define TENTH_ARG(a, b, c, d, e, f, g, h, i, j, ...) j
+#define ARG1(a, ...) a
+#define ARG2(a, b, ...) b
+#define ARG3(a, b, c, ...) c
+#define ARG4(a, b, c, d, ...) d
+#define ARG5(a, b, c, d, e, ...) e
+#define ARG6(a, b, c, d, e, f, ...) f
+#define ARG7(a, b, c, d, e, f, g, ...) g
+#define ARG8(a, b, c, d, e, f, g, h, ...) h
+#define ARG9(a, b, c, d, e, f, g, h, i, ...) i
+#define ARG10(a, b, c, d, e, f, g, h, i, j, ...) j
+
+#define BEHEAD1(a, ...) __VA_ARGS__
+#define BEHEAD2(a, b, ...) __VA_ARGS__
+#define BEHEAD3(a, b, c, ...) __VA_ARGS__
+#define BEHEAD4(a, b, c, d, ...) __VA_ARGS__
+#define BEHEAD5(a, b, c, d, e, ...) __VA_ARGS__
+#define BEHEAD6(a, b, c, d, e, f, ...) __VA_ARGS__
+#define BEHEAD7(a, b, c, d, e, f, g, ...) __VA_ARGS__
+#define BEHEAD8(a, b, c, d, e, f, g, h, ...) __VA_ARGS__
+#define BEHEAD9(a, b, c, d, e, f, g, h, i, ...) __VA_ARGS__
 
 /** Get number of arguments passed. */
-#define NARGS(...) TENTH_ARG(__VA_ARGS__ __VA_OPT__(, ) 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+#define NARGS(...) ARG10(__VA_ARGS__ __VA_OPT__(, ) 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+
 #define _IS_PAREN_PROBE(...) ~, 1
-#define _IS_PAREN_(x) SECOND_ARG(_IS_PAREN_PROBE x, 0)
+#define _IS_PAREN_(x) ARG2(_IS_PAREN_PROBE x, 0)
 /** Check if argument `x` enclosed in parens (1) or not (0). */
 #define IS_PAREN(x) _IS_PAREN_(_IS_PAREN_PROBE x)
 
-/** Macro that expands to first argument in __VA_ARGS__, or to d. */
-#define WITH_DEFAULT(d, ...) SECOND_ARG(__VA_OPT__(, ) __VA_ARGS__, d)
-/** Macro that expands to first two arguments in __VA_ARGS__, or to d1, d2. */
-#define WITH_TWO_DEFAULTS(d1, d2, ...) SECOND_ARG(dummy __VA_OPT__(, __VA_ARGS__), d1), THIRD_ARG(dummy __VA_OPT__(, __VA_ARGS__), d2, d2)
+#define _HAS_TOKENS(...) ARG2(__VA_OPT__(, 1), 0, 0)
+#define HAS_TOKENS(x) _HAS_TOKENS(x)
 
-/** Macro that expands to `yes` if it was provided with __VA_ARGS__ and to `no` if not. */
-#define IF_VA_OPT(yes, no, ...) SECOND_ARG(__VA_OPT__(, ) yes, no)
+#define _MAYBE_EXPAND_P0(x) x
+#define _MAYBE_EXPAND_P1(x) EXPAND x
+#define MAYBE_EXPAND(x) CONCAT(_MAYBE_EXPAND_P, IS_PAREN(x))(x)
+
+#define FE_0(WHAT, S, X, ...)
+#define FE_1(WHAT, S, X, ...) WHAT(X)
+#define FE_2(WHAT, S, X, ...) WHAT(X) MAYBE_EXPAND(S) FE_1(WHAT, S, __VA_ARGS__)
+#define FE_3(WHAT, S, X, ...) WHAT(X) MAYBE_EXPAND(S) FE_2(WHAT, S, __VA_ARGS__)
+#define FE_4(WHAT, S, X, ...) WHAT(X) MAYBE_EXPAND(S) FE_3(WHAT, S, __VA_ARGS__)
+#define FE_5(WHAT, S, X, ...) WHAT(X) MAYBE_EXPAND(S) FE_4(WHAT, S, __VA_ARGS__)
+#define FE_6(WHAT, S, X, ...) WHAT(X) MAYBE_EXPAND(S) FE_5(WHAT, S, __VA_ARGS__)
+#define FE_7(WHAT, S, X, ...) WHAT(X) MAYBE_EXPAND(S) FE_6(WHAT, S, __VA_ARGS__)
+#define FE_8(WHAT, S, X, ...) WHAT(X) MAYBE_EXPAND(S) FE_7(WHAT, S, __VA_ARGS__)
+#define FE_9(WHAT, S, X, ...) WHAT(X) MAYBE_EXPAND(S) FE_8(WHAT, S, __VA_ARGS__)
+#define FOR_EACH_S(MACRO, S, ...) ARG10(__VA_ARGS__ __VA_OPT__(, ) FE_9, FE_8, FE_7, FE_6, FE_5, FE_4, FE_3, FE_2, FE_1, FE_0)(MACRO, S, __VA_ARGS__)
+/** Macro to run macro for each argument separated by comma. */
+#define FOR_EACH(MACRO, ...) FOR_EACH_S(MACRO, (, )__VA_OPT__(, ) __VA_ARGS__)
+
+#define _DEFAULT_0(d, t) d
+#define _DEFAULT_1(d, t) t
+/** Expand to `t` or if it's empty to `d`. */
+#define DEFAULT(d, t) CONCAT(_DEFAULT_, HAS_TOKENS(t))(d, t)
+#define DEFAULT_ARG1(d, ...) DEFAULT(d, ARG1(__VA_ARGS__))
+#define DEFAULT_ARG2(d, ...) DEFAULT(d, ARG2(__VA_ARGS__, ))
+#define DEFAULT_ARG3(d, ...) DEFAULT(d, ARG3(__VA_ARGS__, , ))
+#define DEFAULT_ARG4(d, ...) DEFAULT(d, ARG4(__VA_ARGS__, , , ))
+#define DEFAULT_ARG5(d, ...) DEFAULT(d, ARG5(__VA_ARGS__, , , , ))
+#define DEFAULT_ARG6(d, ...) DEFAULT(d, ARG6(__VA_ARGS__, , , , , ))
+#define DEFAULT_ARG7(d, ...) DEFAULT(d, ARG7(__VA_ARGS__, , , , , , ))
+#define DEFAULT_ARG8(d, ...) DEFAULT(d, ARG8(__VA_ARGS__, , , , , , , ))
+#define DEFAULT_ARG9(d, ...) DEFAULT(d, ARG9(__VA_ARGS__, , , , , , , , ))
 
 /** Macro that compares two values and returns minimal. */
 #define MIN(a, b) ({                 \
   typeof(a) _min_a = (a);            \
-  typeof(b) _min_b = (b);            \
+  typeof(a) _min_b = (typeof(a))(b); \
   _min_a < _min_b ? _min_a : _min_b; \
 })
 /** Macro that compares two values and returns maximum. */
 #define MAX(a, b) ({                 \
   typeof(a) _max_a = (a);            \
-  typeof(b) _max_b = (b);            \
+  typeof(a) _max_b = (typeof(a))(b); \
   _max_a > _max_b ? _max_a : _max_b; \
 })
 
