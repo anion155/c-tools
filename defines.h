@@ -102,8 +102,8 @@
 
 /** Macro that compares two values and returns minimal. */
 #define MIN(a, b) ({                 \
-  typeof(a) _min_a = (a);            \
-  typeof(a) _min_b = (typeof(a))(b); \
+  typeof((a) + (b)) _min_a = (a);    \
+  typeof((a) + (b)) _min_b = (b);    \
   _min_a < _min_b ? _min_a : _min_b; \
 })
 /** Macro that compares two values and returns maximum. */

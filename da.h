@@ -383,26 +383,34 @@
 })
 
 /** Removes element at `index` by swapping it with the last element. */
-#define da_remove_unordered(da, index) ({                                                        \
-  typeof(*(da)) *_da_ru_ = (da);                                                                 \
-  size_t _index_ = (index);                                                                      \
-  ASSERT(_index_ < _da_ru_->count);                                                              \
-  if (_index_ != _da_ru_->count - 1) {                                                           \
-    _da_ru_->data[_index_] = _da_ru_->data[_da_ru_->count - 1];                                  \
-    memcpy(_da_ru_->data + _index_, _da_ru_->data + _da_ru_->count - 1, sizeof(*_da_ru_->data)); \
-  }                                                                                              \
-  _da_ru_->count -= 1;                                                                           \
+#define da_remove_unordered(da, index, ...) ({                          \
+  typeof(*(da)) *_dru_da = (da);                                        \
+  size_t _dru_i = (index);                                              \
+  size_t _dru_c = DEFAULT_ARG1(1, __VA_ARGS__);                         \
+  ASSERT(_dru_i < _dru_da->count && _dru_c <= _dru_da->count - _dru_i); \
+  size_t _dru_move = MIN(_dru_c, _dru_da->count - _dru_i - _dru_c);     \
+  if (_dru_move) {                                                      \
+    memcpy(                                                             \
+        _dru_da->data + _dru_i,                                         \
+        _dru_da->data + (_dru_da->count - _dru_move),                   \
+        _dru_move * sizeof(*_dru_da->data));                            \
+  }                                                                     \
+  _dru_da->count -= _dru_c;                                             \
 })
 
 /** Removes element at `index` by moving all further elements left. */
-#define da_remove_ordered(da, index) ({                                                                               \
-  typeof(*(da)) *_da_ru_ = (da);                                                                                      \
-  size_t _da_i = (index);                                                                                             \
-  ASSERT(_da_i < _da_ru_->count);                                                                                     \
-  if (_da_i != _da_ru_->count - 1) {                                                                                  \
-    memmove(_da_ru_->data + _da_i, _da_ru_->data + _da_i + 1, sizeof(*_da_ru_->data) * (_da_ru_->count - _da_i - 1)); \
-  }                                                                                                                   \
-  _da_ru_->count -= 1;                                                                                                \
+#define da_remove_ordered(da, index, ...) ({                            \
+  typeof(*(da)) *_dro_da = (da);                                        \
+  size_t _dro_i = (index);                                              \
+  size_t _dro_c = DEFAULT_ARG1(1, __VA_ARGS__);                         \
+  ASSERT(_dro_i < _dro_da->count && _dro_c <= _dro_da->count - _dro_i); \
+  size_t _dro_move = _dro_da->count - _dro_i - _dro_c;                  \
+  if (_dro_move) {                                                      \
+    memmove(_dro_da->data + _dro_i,                                     \
+            _dro_da->data + _dro_i + _dro_c,                            \
+            sizeof(*_dro_da->data) * _dro_move);                        \
+  }                                                                     \
+  _dro_da->count -= _dro_c;                                             \
 })
 
 /** Struct initializer expression for slices, with optional `start` (default `0`) and `count` (defaults to remaining elements). */
