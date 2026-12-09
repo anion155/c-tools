@@ -1,5 +1,6 @@
 #ifdef C_TOOLS_ALL
 #define C_TOOLS_DEFINES
+#define C_TOOLS_RETURN
 #define C_TOOLS_ABORT
 #define C_TOOLS_FLOATS
 #define C_TOOLS_DA
@@ -14,6 +15,7 @@
 #define C_TOOLS_NANOID
 #define C_TOOLS_CLI
 #define C_TOOLS_CLI_ARGS
+#define C_TOOLS_RUN
 #endif // C_TOOLS_ALL
 
 #ifdef C_TOOLS_SCRIPT_GROUP
@@ -21,6 +23,7 @@
 #define C_TOOLS_FS_PATH
 #define C_TOOLS_FS
 #define C_TOOLS_CLI_GROUP
+#define C_TOOLS_RUN
 #endif // C_TOOLS_SCRIPT_GROUP
 
 #ifdef C_TOOLS_CLI_GROUP
@@ -44,6 +47,11 @@
 #define C_TOOLS_STR_UTF
 #define C_TOOLS_STR_UTF8_GRAPHEMES
 #endif // C_TOOLS_STR_GROUP
+
+#ifdef C_TOOLS_RUN
+#define C_TOOLS_DA
+#define C_TOOLS_RETURN
+#endif // C_TOOLS_RUN
 
 #ifdef C_TOOLS_CLI_ARGS
 #define C_TOOLS_DA
@@ -113,6 +121,10 @@
 #define C_TOOLS_DEFINES
 #endif // C_TOOLS_ABORT
 
+#ifdef C_TOOLS_RETURN
+#define C_TOOLS_DEFINES
+#endif // C_TOOLS_RETURN
+
 
 #ifdef C_TOOLS_IMPL
 
@@ -163,6 +175,10 @@
 #ifdef C_TOOLS_CLI_ARGS
 #define CLI_ARGS_IMPL
 #endif // C_TOOLS_CLI_ARGS
+
+#ifdef C_TOOLS_RUN
+#define RUN_IMPL
+#endif // C_TOOLS_RUN
 #endif // C_TOOLS_IMPL
 
 
@@ -170,19 +186,6 @@
 #define C_TOOLS_DEFINES_H
 #ifndef DEFINES_H
 #define DEFINES_H
-
-#define FE_1(WHAT, X, ...) WHAT(X)
-#define FE_2(WHAT, X, ...) WHAT(X), FE_1(WHAT, __VA_ARGS__)
-#define FE_3(WHAT, X, ...) WHAT(X), FE_2(WHAT, __VA_ARGS__)
-#define FE_4(WHAT, X, ...) WHAT(X), FE_3(WHAT, __VA_ARGS__)
-#define FE_5(WHAT, X, ...) WHAT(X), FE_4(WHAT, __VA_ARGS__)
-#define FE_6(WHAT, X, ...) WHAT(X), FE_5(WHAT, __VA_ARGS__)
-#define FE_7(WHAT, X, ...) WHAT(X), FE_6(WHAT, __VA_ARGS__)
-#define FE_8(WHAT, X, ...) WHAT(X), FE_7(WHAT, __VA_ARGS__)
-#define FE_9(WHAT, X, ...) WHAT(X), FE_8(WHAT, __VA_ARGS__)
-#define FE_GET_MACRO(_1, _2, _3, _4, _5, _6, _7, _8, _9, NAME, ...) NAME
-/** Macro to run macro for each argument separated by comma. */
-#define FOR_EACH(MACRO, ...) FE_GET_MACRO(__VA_ARGS__, FE_9, FE_8, FE_7, FE_6, FE_5, FE_4, FE_3, FE_2, FE_1)(MACRO, __VA_ARGS__)
 
 #define UNUSED_CAST(var) (void)(var)
 /** Variadic UNUSED macro, that marks all passed variables as used. */
@@ -210,55 +213,83 @@
 /** Macro that expands to MACRO call with __VA_ARGS__. */
 #define EXPAND_MACRO(MACRO, ...) MACRO(__VA_ARGS__)
 
-/** Macro that removes first argument. */
-#define REST_ARGS(a, ...) __VA_ARGS__
+/** Macro that expands to `yes` if it was provided with __VA_ARGS__ and to `no` if not. */
+#define VA_OPT(yes, no, ...) ARG2(__VA_OPT__(, ) yes, no)
 
-/** Macro that expands to first argument. */
-#define FIRST_ARG(a, ...) a
-/** Macro that expands to second argument. */
-#define SECOND_ARG(a, b, ...) b
-/** Macro that expands to third argument. */
-#define THIRD_ARG(a, b, c, ...) c
-/** Macro that expands to forth argument. */
-#define FORTH_ARG(a, b, c, d, ...) d
-/** Macro that expands to fifth argument. */
-#define FIFTH_ARG(a, b, c, d, e, ...) e
-/** Macro that expands to sixth argument. */
-#define SIXTH_ARG(a, b, c, d, e, f, ...) f
-/** Macro that expands to seventh argument. */
-#define SEVENTH_ARG(a, b, c, d, e, f, g, ...) g
-/** Macro that expands to eight argument. */
-#define EIGHT_ARG(a, b, c, d, e, f, g, h, ...) h
-/** Macro that expands to ninth argument. */
-#define NINTH_ARG(a, b, c, d, e, f, g, h, i, ...) i
-/** Macro that expands to tenth argument. */
-#define TENTH_ARG(a, b, c, d, e, f, g, h, i, j, ...) j
+#define ARG1(a, ...) a
+#define ARG2(a, b, ...) b
+#define ARG3(a, b, c, ...) c
+#define ARG4(a, b, c, d, ...) d
+#define ARG5(a, b, c, d, e, ...) e
+#define ARG6(a, b, c, d, e, f, ...) f
+#define ARG7(a, b, c, d, e, f, g, ...) g
+#define ARG8(a, b, c, d, e, f, g, h, ...) h
+#define ARG9(a, b, c, d, e, f, g, h, i, ...) i
+#define ARG10(a, b, c, d, e, f, g, h, i, j, ...) j
+
+#define BEHEAD1(a, ...) __VA_ARGS__
+#define BEHEAD2(a, b, ...) __VA_ARGS__
+#define BEHEAD3(a, b, c, ...) __VA_ARGS__
+#define BEHEAD4(a, b, c, d, ...) __VA_ARGS__
+#define BEHEAD5(a, b, c, d, e, ...) __VA_ARGS__
+#define BEHEAD6(a, b, c, d, e, f, ...) __VA_ARGS__
+#define BEHEAD7(a, b, c, d, e, f, g, ...) __VA_ARGS__
+#define BEHEAD8(a, b, c, d, e, f, g, h, ...) __VA_ARGS__
+#define BEHEAD9(a, b, c, d, e, f, g, h, i, ...) __VA_ARGS__
 
 /** Get number of arguments passed. */
-#define NARGS(...) TENTH_ARG(__VA_ARGS__ __VA_OPT__(, ) 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+#define NARGS(...) ARG10(__VA_ARGS__ __VA_OPT__(, ) 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+
 #define _IS_PAREN_PROBE(...) ~, 1
-#define _IS_PAREN_(x) SECOND_ARG(_IS_PAREN_PROBE x, 0)
+#define _IS_PAREN_(x) ARG2(_IS_PAREN_PROBE x, 0)
 /** Check if argument `x` enclosed in parens (1) or not (0). */
 #define IS_PAREN(x) _IS_PAREN_(_IS_PAREN_PROBE x)
 
-/** Macro that expands to first argument in __VA_ARGS__, or to d. */
-#define WITH_DEFAULT(d, ...) SECOND_ARG(__VA_OPT__(, ) __VA_ARGS__, d)
-/** Macro that expands to first two arguments in __VA_ARGS__, or to d1, d2. */
-#define WITH_TWO_DEFAULTS(d1, d2, ...) SECOND_ARG(dummy __VA_OPT__(, __VA_ARGS__), d1), THIRD_ARG(dummy __VA_OPT__(, __VA_ARGS__), d2, d2)
+#define _HAS_TOKENS(...) ARG2(__VA_OPT__(, 1), 0, 0)
+#define HAS_TOKENS(x) _HAS_TOKENS(x)
 
-/** Macro that expands to `yes` if it was provided with __VA_ARGS__ and to `no` if not. */
-#define IF_VA_OPT(yes, no, ...) SECOND_ARG(__VA_OPT__(, ) yes, no)
+#define _MAYBE_EXPAND_P0(x) x
+#define _MAYBE_EXPAND_P1(x) EXPAND x
+#define MAYBE_EXPAND(x) CONCAT(_MAYBE_EXPAND_P, IS_PAREN(x))(x)
+
+#define FE_0(WHAT, S, X, ...)
+#define FE_1(WHAT, S, X, ...) WHAT(X)
+#define FE_2(WHAT, S, X, ...) WHAT(X) MAYBE_EXPAND(S) FE_1(WHAT, S, __VA_ARGS__)
+#define FE_3(WHAT, S, X, ...) WHAT(X) MAYBE_EXPAND(S) FE_2(WHAT, S, __VA_ARGS__)
+#define FE_4(WHAT, S, X, ...) WHAT(X) MAYBE_EXPAND(S) FE_3(WHAT, S, __VA_ARGS__)
+#define FE_5(WHAT, S, X, ...) WHAT(X) MAYBE_EXPAND(S) FE_4(WHAT, S, __VA_ARGS__)
+#define FE_6(WHAT, S, X, ...) WHAT(X) MAYBE_EXPAND(S) FE_5(WHAT, S, __VA_ARGS__)
+#define FE_7(WHAT, S, X, ...) WHAT(X) MAYBE_EXPAND(S) FE_6(WHAT, S, __VA_ARGS__)
+#define FE_8(WHAT, S, X, ...) WHAT(X) MAYBE_EXPAND(S) FE_7(WHAT, S, __VA_ARGS__)
+#define FE_9(WHAT, S, X, ...) WHAT(X) MAYBE_EXPAND(S) FE_8(WHAT, S, __VA_ARGS__)
+#define FOR_EACH_S(MACRO, S, ...) ARG10(__VA_ARGS__ __VA_OPT__(, ) FE_9, FE_8, FE_7, FE_6, FE_5, FE_4, FE_3, FE_2, FE_1, FE_0)(MACRO, S, __VA_ARGS__)
+/** Macro to run macro for each argument separated by comma. */
+#define FOR_EACH(MACRO, ...) FOR_EACH_S(MACRO, (, )__VA_OPT__(, ) __VA_ARGS__)
+
+#define _DEFAULT_0(d, t) d
+#define _DEFAULT_1(d, t) t
+/** Expand to `t` or if it's empty to `d`. */
+#define DEFAULT(d, t) CONCAT(_DEFAULT_, HAS_TOKENS(t))(d, t)
+#define DEFAULT_ARG1(d, ...) DEFAULT(d, ARG1(__VA_ARGS__))
+#define DEFAULT_ARG2(d, ...) DEFAULT(d, ARG2(__VA_ARGS__, ))
+#define DEFAULT_ARG3(d, ...) DEFAULT(d, ARG3(__VA_ARGS__, , ))
+#define DEFAULT_ARG4(d, ...) DEFAULT(d, ARG4(__VA_ARGS__, , , ))
+#define DEFAULT_ARG5(d, ...) DEFAULT(d, ARG5(__VA_ARGS__, , , , ))
+#define DEFAULT_ARG6(d, ...) DEFAULT(d, ARG6(__VA_ARGS__, , , , , ))
+#define DEFAULT_ARG7(d, ...) DEFAULT(d, ARG7(__VA_ARGS__, , , , , , ))
+#define DEFAULT_ARG8(d, ...) DEFAULT(d, ARG8(__VA_ARGS__, , , , , , , ))
+#define DEFAULT_ARG9(d, ...) DEFAULT(d, ARG9(__VA_ARGS__, , , , , , , , ))
 
 /** Macro that compares two values and returns minimal. */
 #define MIN(a, b) ({                 \
-  typeof(a) _min_a = (a);            \
-  typeof(b) _min_b = (b);            \
+  typeof((a) + (b)) _min_a = (a);    \
+  typeof((a) + (b)) _min_b = (b);    \
   _min_a < _min_b ? _min_a : _min_b; \
 })
 /** Macro that compares two values and returns maximum. */
 #define MAX(a, b) ({                 \
   typeof(a) _max_a = (a);            \
-  typeof(b) _max_b = (b);            \
+  typeof(a) _max_b = (typeof(a))(b); \
   _max_a > _max_b ? _max_a : _max_b; \
 })
 
@@ -289,6 +320,85 @@
 #endif // C_TOOLS_DEFINES
 
 
+#if defined(C_TOOLS_RETURN) && !defined(C_TOOLS_RETURN_H)
+#define C_TOOLS_RETURN_H
+#ifndef RETURN_H
+#define RETURN_H
+
+#include <errno.h>
+#include <unistd.h>
+
+#define RT_DEFAULT_ERROR_BITS 3
+#ifndef RT_ERROR_BITS
+#  define RT_ERROR_BITS RT_DEFAULT_ERROR_BITS
+#endif
+
+#define rt_deferred_storage _result
+#define rt_defer_label _defer
+#define rt_defer_init(...) DEFAULT_ARG1(int, __VA_ARGS__) rt_deferred_storage = DEFAULT_ARG2({0}, __VA_ARGS__)
+#define rt_defer_return(code) ({ rt_deferred_storage = (code); goto rt_defer_label; })
+
+#define rt_wrap_error(err, code, ...) (((err) * (1 << (DEFAULT_ARG1(RT_ERROR_BITS, __VA_ARGS__)))) | (code))
+#define rt_unwrap_error(err, ...) ((err) >> (DEFAULT_ARG1(RT_ERROR_BITS, __VA_ARGS__)))
+#define rt_get_error(err, ...) ((err) & ((1 << (DEFAULT_ARG1(RT_ERROR_BITS, __VA_ARGS__))) - 1))
+
+#define rt_create_error__err(err, code, ...) err
+#define rt_create_error__code(err, code, ...) code
+#define rt_create_error__errno(err, code, ...) errno
+#define rt_create_error__wrap_err(err, code, ...) rt_wrap_error(err, code __VA_OPT__(, ) __VA_ARGS__)
+#define rt_create_error__wrap_errno(err, code, ...) rt_wrap_error(errno, code __VA_OPT__(, ) __VA_ARGS__)
+#define RT_DEFAULT_CREATE_ERROR_METHOD _code
+#ifndef RT_CREATE_ERROR_METHOD
+#  define RT_CREATE_ERROR_METHOD RT_DEFAULT_CREATE_ERROR_METHOD
+#endif
+#define rt_create_error(err, code, ...) CONCAT(rt_create_error_, DEFAULT_ARG2(RT_CREATE_ERROR_METHOD, __VA_ARGS__))(err, code __VA_OPT__(, ) __VA_ARGS__)
+
+#define DEFINE_RT_STORAGE(Type, name) [[maybe_unused]] static thread_local Type name = 0
+DEFINE_RT_STORAGE(int, rt_int);
+DEFINE_RT_STORAGE(ssize_t, rt_size);
+
+#define RT_STORAGE__INT rt_int
+#define RT_STORAGE__SIZE rt_size
+#define RT_DEFAULT_STORAGE RT_STORAGE__INT
+#ifndef RT_STORAGE
+#  define RT_STORAGE RT_DEFAULT_STORAGE
+#endif
+
+#define RT_CONDITION__NOT_0 RT_STORAGE != 0
+#define RT_CONDITION__LESS_THAN_0 RT_STORAGE < 0
+#define RT_DEFAULT_CONDITION RT_CONDITION__NOT_0
+#ifndef RT_CONDITION
+#  define RT_CONDITION RT_DEFAULT_CONDITION
+#endif
+
+#define RT_RTRN__RETURN return RT_STORAGE
+#define RT_RTRN__DEFER rt_defer_return(RT_STORAGE)
+#define RT_RTRN__EXIT _exit(RT_STORAGE)
+#define RT_DEFAULT_RTRN RT_RTRN__RETURN
+#ifndef RT_RTRN
+#  define RT_RTRN RT_DEFAULT_RTRN
+#endif
+
+#define rt_return_custom(value, rtrn, ...) (RT_STORAGE = (value), ({                                                              \
+                                              VA_OPT((RT_STORAGE) = (rt_create_error((RT_STORAGE), __VA_ARGS__)), , __VA_ARGS__); \
+                                              DEFAULT(RT_RTRN, rtrn);                                                             \
+                                            }))
+#define rt_return(value, ...) rt_return_custom(value, RT_RTRN __VA_OPT__(, ) __VA_ARGS__)
+
+#define rt_call_custom(call, condition, rtrn, ...) (RT_STORAGE = (call),                                                                    \
+                                                    ({                                                                                      \
+                                                      if (DEFAULT(RT_CONDITION, condition)) {                                               \
+                                                        VA_OPT((RT_STORAGE) = (rt_create_error((RT_STORAGE), __VA_ARGS__)), , __VA_ARGS__); \
+                                                        DEFAULT(RT_RTRN, rtrn);                                                             \
+                                                      }                                                                                     \
+                                                    }),                                                                                     \
+                                                    (RT_STORAGE))
+#define rt_call(call, ...) rt_call_custom(call, RT_CONDITION, RT_RTRN __VA_OPT__(, ) __VA_ARGS__)
+
+#endif // RETURN_H
+#endif // C_TOOLS_RETURN
+
+
 #if defined(C_TOOLS_ABORT) && !defined(C_TOOLS_ABORT_H)
 #define C_TOOLS_ABORT_H
 #ifndef ABORT_H
@@ -311,21 +421,21 @@ static inline void panicf(const char *file, int line, const char *label, const c
 
 #define TODO_DEFAULT_MESSAGE "not implemented yet"
 /** Panics with "TODO" message */
-#define TODO(...) panicf(__FILE__, __LINE__, "TODO", WITH_DEFAULT(TODO_DEFAULT_MESSAGE, __VA_ARGS__) EXPAND_WITH_COMMA(REST_ARGS(__VA_ARGS__)))
+#define TODO(...) panicf(__FILE__, __LINE__, "TODO", DEFAULT_ARG1(TODO_DEFAULT_MESSAGE, __VA_ARGS__) EXPAND_WITH_COMMA(BEHEAD1(__VA_ARGS__)))
 
 #define UNREACHABLE_DEFAULT_MESSAGE "should never happen"
 /** Panics with "UNREACHABLE" message */
-#define UNREACHABLE(...) panicf(__FILE__, __LINE__, "UNREACHABLE", WITH_DEFAULT(UNREACHABLE_DEFAULT_MESSAGE, __VA_ARGS__) EXPAND_WITH_COMMA(REST_ARGS(__VA_ARGS__)))
+#define UNREACHABLE(...) panicf(__FILE__, __LINE__, "UNREACHABLE", DEFAULT_ARG1(UNREACHABLE_DEFAULT_MESSAGE, __VA_ARGS__) EXPAND_WITH_COMMA(BEHEAD1(__VA_ARGS__)))
 
 #define ASSERT_DEFAULT_MESSAGE "assertion failed"
 /** If not `condition` panics with "ASSERT" message */
-#define ASSERT(condition, ...) ({ if (!(condition)) panicf(__FILE__, __LINE__, "ASSERT", WITH_DEFAULT(ASSERT_DEFAULT_MESSAGE, __VA_ARGS__)": `%s`" EXPAND_WITH_COMMA(REST_ARGS(__VA_ARGS__)), STRINGIFY(condition)); })
+#define ASSERT(condition, ...) ({ if (!(condition)) panicf(__FILE__, __LINE__, "ASSERT", DEFAULT_ARG1(ASSERT_DEFAULT_MESSAGE, __VA_ARGS__)": `%s`" EXPAND_WITH_COMMA(BEHEAD1(__VA_ARGS__)), STRINGIFY(condition)); })
 /** Static assert as an expression. */
-#define STATIC_ASSERT(condition, ...) sizeof(struct { _Static_assert((condition), WITH_DEFAULT(ASSERT_DEFAULT_MESSAGE, __VA_ARGS__)); int dummy; })
+#define STATIC_ASSERT(condition, ...) sizeof(struct { _Static_assert((condition), DEFAULT_ARG1(ASSERT_DEFAULT_MESSAGE, __VA_ARGS__)); int dummy; })
 
 #define TYPE_ASSERT_DEFAULT_MESSAGE "type assertion failed"
 /** Static types are compatible assert. */
-#define TYPE_ASSERT(value, expected, ...) STATIC_ASSERT(_Generic((value), expected: true, default: false), WITH_DEFAULT(TYPE_ASSERT_DEFAULT_MESSAGE, __VA_ARGS__))
+#define TYPE_ASSERT(value, expected, ...) STATIC_ASSERT(_Generic((value), expected: true, default: false), DEFAULT_ARG1(TYPE_ASSERT_DEFAULT_MESSAGE, __VA_ARGS__))
 
 #endif // ABORT_H
 #endif // C_TOOLS_ABORT
@@ -1066,7 +1176,7 @@ __attribute__((used, noinline, visibility("default"))) _Float16 ___floatuntihf(_
  * Own allocated memory, should be freed after use, which means `data` field is not supposed to be changed.
  */
 #define Da(Value_Type, ...) \
-  struct FIRST_ARG(__VA_ARGS__) Da_Fields(Value_Type)
+  struct ARG1(__VA_ARGS__) Da_Fields(Value_Type)
 
 #define Da_Slice_Fields(Value_Type) \
   {                                 \
@@ -1078,7 +1188,7 @@ __attribute__((used, noinline, visibility("default"))) _Float16 ___floatuntihf(_
  * Does not own anything, `data` can be easily maniputed, but safety guaranteed only when moving forward while `count != 0`.
  */
 #define Da_Slice(Value_Type, ...) \
-  struct FIRST_ARG(__VA_ARGS__) Da_Slice_Fields(Value_Type)
+  struct ARG1(__VA_ARGS__) Da_Slice_Fields(Value_Type)
 
 #define Da_Const_Fields(Value_Type) \
   {                                 \
@@ -1090,7 +1200,7 @@ __attribute__((used, noinline, visibility("default"))) _Float16 ___floatuntihf(_
  * Own allocated memory, should be freed after use.
  */
 #define Da_Const(Value_Type, ...) \
-  struct FIRST_ARG(__VA_ARGS__) Da_Const_Fields(Value_Type)
+  struct ARG1(__VA_ARGS__) Da_Const_Fields(Value_Type)
 
 /**
  * Returns the first element of the dynamic array.
@@ -1396,41 +1506,49 @@ __attribute__((used, noinline, visibility("default"))) _Float16 ___floatuntihf(_
 })
 
 /** Removes element at `index` by swapping it with the last element. */
-#define da_remove_unordered(da, index) ({                                                        \
-  typeof(*(da)) *_da_ru_ = (da);                                                                 \
-  size_t _index_ = (index);                                                                      \
-  ASSERT(_index_ < _da_ru_->count);                                                              \
-  if (_index_ != _da_ru_->count - 1) {                                                           \
-    _da_ru_->data[_index_] = _da_ru_->data[_da_ru_->count - 1];                                  \
-    memcpy(_da_ru_->data + _index_, _da_ru_->data + _da_ru_->count - 1, sizeof(*_da_ru_->data)); \
-  }                                                                                              \
-  _da_ru_->count -= 1;                                                                           \
+#define da_remove_unordered(da, index, ...) ({                          \
+  typeof(*(da)) *_dru_da = (da);                                        \
+  size_t _dru_i = (index);                                              \
+  size_t _dru_c = DEFAULT_ARG1(1, __VA_ARGS__);                         \
+  ASSERT(_dru_i < _dru_da->count && _dru_c <= _dru_da->count - _dru_i); \
+  size_t _dru_move = MIN(_dru_c, _dru_da->count - _dru_i - _dru_c);     \
+  if (_dru_move) {                                                      \
+    memcpy(                                                             \
+        _dru_da->data + _dru_i,                                         \
+        _dru_da->data + (_dru_da->count - _dru_move),                   \
+        _dru_move * sizeof(*_dru_da->data));                            \
+  }                                                                     \
+  _dru_da->count -= _dru_c;                                             \
 })
 
 /** Removes element at `index` by moving all further elements left. */
-#define da_remove_ordered(da, index) ({                                                                               \
-  typeof(*(da)) *_da_ru_ = (da);                                                                                      \
-  size_t _da_i = (index);                                                                                             \
-  ASSERT(_da_i < _da_ru_->count);                                                                                     \
-  if (_da_i != _da_ru_->count - 1) {                                                                                  \
-    memmove(_da_ru_->data + _da_i, _da_ru_->data + _da_i + 1, sizeof(*_da_ru_->data) * (_da_ru_->count - _da_i - 1)); \
-  }                                                                                                                   \
-  _da_ru_->count -= 1;                                                                                                \
+#define da_remove_ordered(da, index, ...) ({                            \
+  typeof(*(da)) *_dro_da = (da);                                        \
+  size_t _dro_i = (index);                                              \
+  size_t _dro_c = DEFAULT_ARG1(1, __VA_ARGS__);                         \
+  ASSERT(_dro_i < _dro_da->count && _dro_c <= _dro_da->count - _dro_i); \
+  size_t _dro_move = _dro_da->count - _dro_i - _dro_c;                  \
+  if (_dro_move) {                                                      \
+    memmove(_dro_da->data + _dro_i,                                     \
+            _dro_da->data + _dro_i + _dro_c,                            \
+            sizeof(*_dro_da->data) * _dro_move);                        \
+  }                                                                     \
+  _dro_da->count -= _dro_c;                                             \
 })
 
 /** Struct initializer expression for slices, with optional `start` (default `0`) and `count` (defaults to remaining elements). */
-#define da_slice_init(da, ...) {.data = (da).data + WITH_DEFAULT(0, __VA_ARGS__), .count = WITH_DEFAULT(((da).count - WITH_DEFAULT(0, __VA_ARGS__)), SECOND_ARG(__VA_ARGS__, ))}
+#define da_slice_init(da, ...) {.data = (da).data + DEFAULT_ARG1(0, __VA_ARGS__), .count = DEFAULT_ARG2(((da).count - DEFAULT_ARG1(0, __VA_ARGS__)), __VA_ARGS__)}
 
 /** Returns a slice of `Slice_Type` starting at `start` (default `0`) for `count` elements (default remaining elements). */
-#define da_slice(da, Slice_Type, ...) ({                                                                       \
-  typeof(da) _da_s_ = (da);                                                                                    \
-  size_t start = WITH_DEFAULT(0, __VA_ARGS__);                                                                 \
-  ASSERT(_da_s_.count >= start);                                                                               \
-  size_t slice_count = EXPAND_MACRO(WITH_DEFAULT, _da_s_.count - start __VA_OPT__(, ) REST_ARGS(__VA_ARGS__)); \
-  ASSERT(_da_s_.count >= start + slice_count);                                                                 \
-  typeof(*((Slice_Type){0}).data) *_data_ = _da_s_.data;                                                       \
-  UNUSED(_data_);                                                                                              \
-  (Slice_Type){.data = (typeof(((Slice_Type){0}).data))_da_s_.data + start, .count = slice_count};             \
+#define da_slice(da, Slice_Type, ...) ({                                                                     \
+  typeof(da) _da_s_ = (da);                                                                                  \
+  size_t start = DEFAULT_ARG1(0, __VA_ARGS__);                                                               \
+  ASSERT(_da_s_.count >= start);                                                                             \
+  size_t slice_count = EXPAND_MACRO(DEFAULT_ARG1, _da_s_.count - start __VA_OPT__(, ) BEHEAD1(__VA_ARGS__)); \
+  ASSERT(_da_s_.count >= start + slice_count);                                                               \
+  typeof(*((Slice_Type){0}).data) *_data_ = _da_s_.data;                                                     \
+  UNUSED(_data_);                                                                                            \
+  (Slice_Type){.data = (typeof(((Slice_Type){0}).data))_da_s_.data + start, .count = slice_count};           \
 })
 
 /** Creates a `Slice_Type` putting in it full range of `da`. */
@@ -1451,7 +1569,7 @@ __attribute__((used, noinline, visibility("default"))) _Float16 ___floatuntihf(_
 /** Advances slice head past `n` elements (default `1`) and returns a new slice containing the chopped prefix. */
 #define da_slice_chop_left(das, ...) ({                                  \
   typeof(*(das)) *_das_cl_ = (das);                                      \
-  size_t _count_ = WITH_DEFAULT(1, __VA_ARGS__);                         \
+  size_t _count_ = DEFAULT_ARG1(1, __VA_ARGS__);                         \
   if (_count_ > _das_cl_->count) _count_ = _das_cl_->count;              \
   typeof(*_das_cl_) result = {.data = _das_cl_->data, .count = _count_}; \
   _das_cl_->data += _count_;                                             \
@@ -1462,7 +1580,7 @@ __attribute__((used, noinline, visibility("default"))) _Float16 ___floatuntihf(_
 /** Shrinks slice tail by `n` elements (default `1`) and returns a new slice containing the chopped suffix. */
 #define da_slice_chop_right(das, ...) ({                                                               \
   typeof(*(das)) *_das_cl_ = (das);                                                                    \
-  size_t _count_ = WITH_DEFAULT(1, __VA_ARGS__);                                                       \
+  size_t _count_ = DEFAULT_ARG1(1, __VA_ARGS__);                                                       \
   if (_count_ > _das_cl_->count) _count_ = _das_cl_->count;                                            \
   typeof(*_das_cl_) result = {.data = _das_cl_->data + (_das_cl_->count - _count_), .count = _count_}; \
   _das_cl_->count -= _count_;                                                                          \
@@ -1583,7 +1701,7 @@ __attribute__((used, noinline, visibility("default"))) _Float16 ___floatuntihf(_
 })
 
 /** Constructs a read-only dynamic array compatible structure initialized from a compound literal array. */
-#define da_const_init_from_arraylit(Value_Type, ...) EXPAND_PARENS(IF_VA_OPT(                                   \
+#define da_const_init_from_arraylit(Value_Type, ...) EXPAND_PARENS(VA_OPT(                                      \
     ({.data = (Value_Type[]){__VA_ARGS__}, .count = sizeof((Value_Type[]){__VA_ARGS__}) / sizeof(Value_Type)}), \
     ({.data = NULL, .count = 0}), __VA_ARGS__))
 
@@ -1764,7 +1882,7 @@ size_t sb__append_pad_align(String_Builder *sb, size_t size, char filler);
  * Pads `sb` up to a multiple boundary of `size` using `filler` (defaults to `'\0'`).
  * Returns number of characters added.
  */
-#define sb_append_pad_align(sb, size, ...) sb__append_pad_align((sb), (size), WITH_DEFAULT('\0', __VA_ARGS__))
+#define sb_append_pad_align(sb, size, ...) sb__append_pad_align((sb), (size), DEFAULT_ARG1('\0', __VA_ARGS__))
 
 /** Extracts a `String_View` slice from `sb`. */
 #define sb_substr(sb, ...) da_slice((sb), String_View, __VA_ARGS__)
@@ -1826,7 +1944,7 @@ Stringify_State make_stringify_state(String_Builder *sb, size_t capacity);
 /** Computes pointer relative to the start position of this stringify session. */
 #define stringify_ptr(state, ...) ({                                                      \
   Stringify_State *_state_ = (state);                                                     \
-  _state_->sb ? _state_->sb->data + _state_->start + WITH_DEFAULT(0, __VA_ARGS__) : NULL; \
+  _state_->sb ? _state_->sb->data + _state_->start + DEFAULT_ARG1(0, __VA_ARGS__) : NULL; \
 })
 
 /**
@@ -1994,7 +2112,7 @@ static inline String_View sv__chop_left(String_View *sv, size_t count) {
  * Mutates `sv` by removing `n` elements (default `1`) from the left
  * and returns the chopped prefix.
  */
-#define sv_chop_left(sv, ...) sv__chop_left((sv), WITH_DEFAULT(1, __VA_ARGS__))
+#define sv_chop_left(sv, ...) sv__chop_left((sv), DEFAULT_ARG1(1, __VA_ARGS__))
 
 static inline String_View sv__chop_right(String_View *sv, size_t count) {
   if (count > sv->count) count = sv->count;
@@ -2006,7 +2124,7 @@ static inline String_View sv__chop_right(String_View *sv, size_t count) {
  * Mutates `sv` by removing `n` elements (default `1`) from the right
  * and returns the chopped suffix.
  */
-#define sv_chop_right(sv, ...) sv__chop_right((sv), WITH_DEFAULT(1, __VA_ARGS__))
+#define sv_chop_right(sv, ...) sv__chop_right((sv), DEFAULT_ARG1(1, __VA_ARGS__))
 
 /** Searches forward for element matching `expr`. Same as `da_find_index_expr`. */
 #define sv_find_expr(sv, id, expr) da_find_index_expr((sv), id, expr)
@@ -2049,7 +2167,7 @@ String_View sv__substr(String_View sv, ssize_t start, ssize_t end);
 /** Returns a view to `sv` from `[start, end)`. */
 #define sv_substr(sv, start, ...) ({                                         \
   String_View _svs = sv_from(sv);                                            \
-  sv__substr(_svs, (start), WITH_DEFAULT((ssize_t)_svs.count, __VA_ARGS__)); \
+  sv__substr(_svs, (start), DEFAULT_ARG1((ssize_t)_svs.count, __VA_ARGS__)); \
 })
 
 /** Chops prefix while `expr` evaluates to true. Same as `da_slice_chop_while_expr`. */
@@ -7847,7 +7965,7 @@ void fs__path_append(Fs_Path *path, String_View file);
 void fs_path_pop(Fs_Path *path);
 void fs_path_append_root(Fs_Path *path);
 void fs_path_append_many_n(Fs_Path *path, String_View *files, size_t n);
-#define fs_path_append_many(path, ...) IF_VA_OPT(                                                                            \
+#define fs_path_append_many(path, ...) VA_OPT(                                                                               \
     fs_path_append_many_n((path), (String_View[]){__VA_ARGS__}, sizeof((String_View[]){__VA_ARGS__}) / sizeof(String_View)), \
     NOOP(),                                                                                                                  \
     __VA_ARGS__)
@@ -8078,10 +8196,10 @@ Fs_File_Kind fs_file_kind(Fs_Path path);
 #define fs_open(path, mode) (fopen((path).cstr.data, mode))
 
 ssize_t fs___read_unknown_size(String_Builder *sb, FILE *f, size_t buffer_size);
-#define fs__read_unknown_size(sb, f, ...) fs___read_unknown_size((sb), (f), WITH_DEFAULT(64 * 1024, __VA_ARGS__))
+#define fs__read_unknown_size(sb, f, ...) fs___read_unknown_size((sb), (f), DEFAULT_ARG1(64 * 1024, __VA_ARGS__))
 ssize_t fs_file_size(FILE *f);
 ssize_t fs__read_seek_size(String_Builder *sb, FILE *f, size_t count);
-#define fs_read_from_file(sb, path, ...) fs__read_seek_size((sb), fs_open(path, "rb"), WITH_DEFAULT(0, __VA_ARGS__))
+#define fs_read_from_file(sb, path, ...) fs__read_seek_size((sb), fs_open(path, "rb"), DEFAULT_ARG1(0, __VA_ARGS__))
 #define fs_read_from_stdin(sb) fs__read_unknown_size((sb), stdin)
 
 ssize_t fs__write_sv(FILE *f, String_View sv);
@@ -8186,13 +8304,13 @@ int fs_delete_dir(Fs_Path path);
 #if defined(FS_IMPL) && !defined(FS_IMPL_C)
 #define FS_IMPL_C
 
+
 #include <errno.h>
 #include <fcntl.h>
 #include <limits.h>
 #include <mach-o/dyld.h>
 #include <sys/stat.h>
 #include <unistd.h>
-
 
 Fs_File_Kind fs_file_kind(Fs_Path path) {
   struct stat statbuf;
@@ -8705,12 +8823,12 @@ void ca_parser_prepare(CA_Parser_Context *ctx, int argc, char **argv);
 bool ca_parse(CA_Parser_Context *ctx, int argc, char **argv);
 void ca_print_info(CA_Parser_Context *ctx, FILE *stream, size_t indent);
 void ca_print__report(CA_Parser_Context *ctx, FILE *stream, const char *breadcrumbs);
-#define ca_print_report(ctx, stream, ...) ca_print__report((ctx), (stream), WITH_DEFAULT(NULL, __VA_ARGS__))
+#define ca_print_report(ctx, stream, ...) ca_print__report((ctx), (stream), DEFAULT_ARG1(NULL, __VA_ARGS__))
 void ca_print_subusage(CA_Parser_Context *ctx, FILE *stream);
 void ca__print_usage(CA_Parser_Context *ctx, FILE *stream, const char *breadcrumbs, bool print_subusage);
-#define ca_print_usage(ctx, stream, ...) ca__print_usage((ctx), (stream), WITH_TWO_DEFAULTS(NULL, true, __VA_ARGS__))
+#define ca_print_usage(ctx, stream, ...) ca__print_usage((ctx), (stream), DEFAULT_ARG1(NULL, __VA_ARGS__), DEFAULT_ARG2(true, __VA_ARGS__))
 void ca__print_help(CA_Parser_Context *ctx, FILE *stream, const char *breadcrumbs);
-#define ca_print_help(ctx, stream, ...) ca__print_help((ctx), (stream), WITH_DEFAULT(NULL, __VA_ARGS__))
+#define ca_print_help(ctx, stream, ...) ca__print_help((ctx), (stream), DEFAULT_ARG1(NULL, __VA_ARGS__))
 void ca_print_affected_help(CA_Parser_Context *ctx, FILE *stream);
 
 typedef struct CA_Sequence_Item CA_Sequence_Item;
@@ -8734,7 +8852,7 @@ typedef struct CA_Find_Result {
 } CA_Find_Result;
 typedef Da(CA_Find_Result, CA_Find_Results) CA_Find_Results;
 void ca__find_nested(CA_Parser_Context *ctx, CA_Find_Results *results, String_View name, const char *breadcrumbs);
-#define ca_find_nested(ctx, results, name, ...) ca__find_nested((ctx), (results), (name), WITH_DEFAULT(NULL, __VA_ARGS__))
+#define ca_find_nested(ctx, results, name, ...) ca__find_nested((ctx), (results), (name), DEFAULT_ARG1(NULL, __VA_ARGS__))
 
 typedef enum CA_Flag_State {
   CA_FLAG_STATE_UNSET,
@@ -8861,7 +8979,7 @@ typedef struct CA_Options_Context {
 #define ca_options_free(ctx) da_free(&(ctx)->da)
 
 CA_Option *ca_options__append(CA_Options_Context *ctx, String_View name, String_View desc, CA_Option_Kind kind);
-#define ca_options_append(ctx, name, desc, ...) ca_options__append((ctx), sv_from(name), sv_from(desc), WITH_DEFAULT(CA_OPTION_KIND_UNSET, __VA_ARGS__))
+#define ca_options_append(ctx, name, desc, ...) ca_options__append((ctx), sv_from(name), sv_from(desc), DEFAULT_ARG1(CA_OPTION_KIND_UNSET, __VA_ARGS__))
 static inline void _ca_option_assert_kind(CA_Option *option, CA_Option_Kind kind) {
   if (option->kind == CA_OPTION_KIND_UNSET) option->kind = kind;
   ASSERT(option->kind == kind);
@@ -8894,20 +9012,20 @@ static inline void ca_option_set_flag_state_ref(CA_Option *option, CA_Flag_State
     *option->as_##name.ref = (default_value);                                                       \
   }
 _GETTERS(bool, BOOL, bool)
-#define ca_options_append_bool(ctx, name, desc, ...) ca_option_get_bool(ca_options_append(ctx, name, desc), WITH_DEFAULT(false, __VA_ARGS__))
-#define ca_options_append_bool_ref(ctx, name, desc, var, ...) ca_option_set_bool_ref(ca_options_append(ctx, name, desc), (var), WITH_DEFAULT(false, __VA_ARGS__))
+#define ca_options_append_bool(ctx, name, desc, ...) ca_option_get_bool(ca_options_append(ctx, name, desc), DEFAULT_ARG1(false, __VA_ARGS__))
+#define ca_options_append_bool_ref(ctx, name, desc, var, ...) ca_option_set_bool_ref(ca_options_append(ctx, name, desc), (var), DEFAULT_ARG1(false, __VA_ARGS__))
 _GETTERS(sint, SINT, intmax_t)
-#define ca_options_append_sint(ctx, name, desc, ...) ca_option_get_sint(ca_options_append(ctx, name, desc), WITH_DEFAULT(0, __VA_ARGS__))
-#define ca_options_append_sint_ref(ctx, name, desc, var, ...) ca_option_set_sint_ref(ca_options_append(ctx, name, desc), (var), WITH_DEFAULT(0, __VA_ARGS__))
+#define ca_options_append_sint(ctx, name, desc, ...) ca_option_get_sint(ca_options_append(ctx, name, desc), DEFAULT_ARG1(0, __VA_ARGS__))
+#define ca_options_append_sint_ref(ctx, name, desc, var, ...) ca_option_set_sint_ref(ca_options_append(ctx, name, desc), (var), DEFAULT_ARG1(0, __VA_ARGS__))
 _GETTERS(uint, UINT, uintmax_t)
-#define ca_options_append_uint(ctx, name, desc, ...) ca_option_get_uint(ca_options_append(ctx, name, desc), WITH_DEFAULT(0, __VA_ARGS__))
-#define ca_options_append_uint_ref(ctx, name, desc, var, ...) ca_option_set_uint_ref(ca_options_append(ctx, name, desc), (var), WITH_DEFAULT(0, __VA_ARGS__))
+#define ca_options_append_uint(ctx, name, desc, ...) ca_option_get_uint(ca_options_append(ctx, name, desc), DEFAULT_ARG1(0, __VA_ARGS__))
+#define ca_options_append_uint_ref(ctx, name, desc, var, ...) ca_option_set_uint_ref(ca_options_append(ctx, name, desc), (var), DEFAULT_ARG1(0, __VA_ARGS__))
 _GETTERS(double, DOUBLE, double)
-#define ca_options_append_double(ctx, name, desc, ...) ca_option_get_double(ca_options_append(ctx, name, desc), WITH_DEFAULT(0.0, __VA_ARGS__))
-#define ca_options_append_double_ref(ctx, name, desc, var, ...) ca_option_set_double_ref(ca_options_append(ctx, name, desc), (var), WITH_DEFAULT(0.0, __VA_ARGS__))
+#define ca_options_append_double(ctx, name, desc, ...) ca_option_get_double(ca_options_append(ctx, name, desc), DEFAULT_ARG1(0.0, __VA_ARGS__))
+#define ca_options_append_double_ref(ctx, name, desc, var, ...) ca_option_set_double_ref(ca_options_append(ctx, name, desc), (var), DEFAULT_ARG1(0.0, __VA_ARGS__))
 _GETTERS(string, STRING, String_View)
-#define ca_options_append_string(ctx, name, desc, ...) ca_option_get_string(ca_options_append(ctx, name, desc), WITH_DEFAULT((String_View){0}, __VA_ARGS__))
-#define ca_options_append_string_ref(ctx, name, desc, var, ...) ca_option_set_string_ref(ca_options_append(ctx, name, desc), (var), WITH_DEFAULT((String_View){0}, __VA_ARGS__))
+#define ca_options_append_string(ctx, name, desc, ...) ca_option_get_string(ca_options_append(ctx, name, desc), DEFAULT_ARG1((String_View){0}, __VA_ARGS__))
+#define ca_options_append_string_ref(ctx, name, desc, var, ...) ca_option_set_string_ref(ca_options_append(ctx, name, desc), (var), DEFAULT_ARG1((String_View){0}, __VA_ARGS__))
 #undef _GETTERS
 
 static inline CA_Option *ca_option__set_enum_values(CA_Option *option, CA_Enum_Values values) {
@@ -8944,7 +9062,7 @@ static inline void ca_option_set_enum_value_ref(CA_Option *option, intmax_t *var
 #define ca_options__append_enum(ctx, _name, desc, values) ca_option__set_enum_values( \
     ca_options_append(ctx, _name, desc),                                              \
     ca_enum_values_arg(values))
-#define ca_options__default_value_name(values, ...) IF_VA_OPT(sv_from(FIRST_ARG(__VA_ARGS__)), ((String_View){0}), __VA_ARGS__)
+#define ca_options__default_value_name(values, ...) VA_OPT(sv_from(ARG1(__VA_ARGS__)), ((String_View){0}), __VA_ARGS__)
 #define ca_options_append_enum(ctx, name, desc, values, ...) ca_option_get_enum_value(ca_options__append_enum(ctx, name, desc, values), ca_options__default_value_name(values, __VA_ARGS__))
 #define ca_options_append_enum_ref(ctx, name, desc, values, var, ...) ca_option_set_enum_value_ref(ca_options__append_enum(ctx, name, desc, values), (var), ca_options__default_value_name(values, __VA_ARGS__))
 
@@ -8965,20 +9083,20 @@ static inline void ca_option_closure__define(CA_Option *option, CA_Option_Kind k
   option->as_closure.fn = fn;
   option->as_closure.data = data;
 }
-#define ca_option_closure_with_arg_define(option, fn, ...) ca_option_closure__define((option), CA_OPTION_KIND_CLOSURE_WITH_ARG, (fn), WITH_DEFAULT(NULL, __VA_ARGS__))
+#define ca_option_closure_with_arg_define(option, fn, ...) ca_option_closure__define((option), CA_OPTION_KIND_CLOSURE_WITH_ARG, (fn), DEFAULT_ARG1(NULL, __VA_ARGS__))
 #define ca_option_append_closure_with_arg(ctx, name, desc, fn, ...) ca_option_closure_with_arg_define(ca_options_append(ctx, name, desc), (fn)__VA_OPT__(, ) __VA_ARGS__)
-#define ca_option_closure_define(option, fn, ...) ca_option_closure__define((option), CA_OPTION_KIND_CLOSURE, (fn), WITH_DEFAULT(NULL, __VA_ARGS__))
+#define ca_option_closure_define(option, fn, ...) ca_option_closure__define((option), CA_OPTION_KIND_CLOSURE, (fn), DEFAULT_ARG1(NULL, __VA_ARGS__))
 #define ca_option_append_closure(ctx, name, desc, fn, ...) ca_option_closure_define(ca_options_append(ctx, name, desc), (fn)__VA_OPT__(, ) __VA_ARGS__)
 
 void ca_options_help__define(CA_Option *option, CA_Parser_Context *target);
-#define ca_options_help_define(option, ...) ca_options_help__define((option), WITH_DEFAULT(NULL, __VA_ARGS__))
-#define ca_options_append_help(ctx, ...) ({                                                       \
-  CA_Options_Context *_ctx = (ctx);                                                               \
-  ca_options_help__define(                                                                        \
-      ca_options_append(_ctx,                                                                     \
-                        sv_from(WITH_DEFAULT("help", SECOND_ARG(__VA_ARGS__, ))),                 \
-                        sv_from(WITH_DEFAULT("Print help message", THIRD_ARG(__VA_ARGS__, , )))), \
-      WITH_DEFAULT(&_ctx->parser, __VA_ARGS__));                                                  \
+#define ca_options_help_define(option, ...) ca_options_help__define((option), DEFAULT_ARG1(NULL, __VA_ARGS__))
+#define ca_options_append_help(ctx, ...) ({                                        \
+  CA_Options_Context *_ctx = (ctx);                                                \
+  ca_options_help__define(                                                         \
+      ca_options_append(_ctx,                                                      \
+                        sv_from(DEFAULT_ARG2("help", __VA_ARGS__)),                \
+                        sv_from(DEFAULT_ARG3("Print help message", __VA_ARGS__))), \
+      DEFAULT_ARG1(&_ctx->parser, __VA_ARGS__));                                   \
 })
 
 bool ca_options_parse(CA_Options_Context *ctx, int argc, char **argv);
@@ -8987,10 +9105,10 @@ void ca_options_print_info(CA_Options_Context *ctx, FILE *stream, size_t indent)
 static inline void ca_options_print__report(CA_Options_Context *ctx, FILE *stream, const char *breadcrumbs) {
   ca_print__report(&ctx->parser, stream, breadcrumbs);
 }
-#define ca_options_print_report(ctx, stream, ...) ca_options_print__report((ctx), (stream), WITH_DEFAULT(NULL, __VA_ARGS__))
+#define ca_options_print_report(ctx, stream, ...) ca_options_print__report((ctx), (stream), DEFAULT_ARG1(NULL, __VA_ARGS__))
 void ca_options_print_subusage(CA_Options_Context *ctx, FILE *stream);
 void ca_options__find_nested(CA_Options_Context *ctx, CA_Find_Results *results, String_View name, const char *breadcrumbs);
-#define ca_options_find_nested(ctx, results, name, ...) ca_options__find_nested((ctx), (results), sv_from(name), WITH_DEFAULT(NULL, __VA_ARGS__))
+#define ca_options_find_nested(ctx, results, name, ...) ca_options__find_nested((ctx), (results), sv_from(name), DEFAULT_ARG1(NULL, __VA_ARGS__))
 
 typedef struct CA_Commands_Context CA_Commands_Context;
 typedef enum CA_Command_Kind {
@@ -9024,7 +9142,7 @@ typedef struct CA_Commands_Context {
 #define ca_commands_free(ctx) da_free(&(ctx)->da)
 
 CA_Command *ca_commands__append(CA_Commands_Context *ctx, String_View name, String_View desc, CA_Command_Kind kind);
-#define ca_commands_append(ctx, name, desc, ...) ca_commands__append((ctx), sv_from(name), sv_from(desc), WITH_DEFAULT(CA_COMMAND_KIND_REGULAR, __VA_ARGS__))
+#define ca_commands_append(ctx, name, desc, ...) ca_commands__append((ctx), sv_from(name), sv_from(desc), DEFAULT_ARG1(CA_COMMAND_KIND_REGULAR, __VA_ARGS__))
 #define ca_commands_append_regular(ctx, name, desc) ca_commands_append(ctx, name, desc)
 static inline CA_Command *ca_command_set_nested(CA_Command *command, CA_Parser_Context *nested) {
   if (command->kind == CA_COMMAND_KIND_REGULAR) command->kind = CA_COMMAND_KIND_NESTED;
@@ -9042,14 +9160,14 @@ static inline CA_Command *ca_command__define_closure(CA_Command *command, String
   command->as_closure.data = data;
   return command;
 }
-#define ca_command_define_closure(command, usage, fn, ...) ca_command__define_closure((command), sv_from(usage), (fn), WITH_DEFAULT(NULL, __VA_ARGS__))
+#define ca_command_define_closure(command, usage, fn, ...) ca_command__define_closure((command), sv_from(usage), (fn), DEFAULT_ARG1(NULL, __VA_ARGS__))
 #define ca_commands_append_closure(ctx, name, desc, fn, ...) ca_command_define_closure(ca_commands_append(ctx, name, desc, CA_COMMAND_KIND_CLOSURE), (fn)__VA_OPT__(, ) __VA_ARGS__)
 CA_Command *ca_command__define_help(CA_Command *command);
-#define ca_commands_append_help(ctx, ...) ca_command__define_help(              \
-    ca_commands_append(                                                         \
-        (ctx),                                                                  \
-        sv_from(WITH_DEFAULT("help", FIRST_ARG(__VA_ARGS__))),                  \
-        sv_from(WITH_DEFAULT("Print help message", SECOND_ARG(__VA_ARGS__, ))), \
+#define ca_commands_append_help(ctx, ...) ca_command__define_help( \
+    ca_commands_append(                                            \
+        (ctx),                                                     \
+        sv_from(DEFAULT_ARG1("help", __VA_ARGS__)),                \
+        sv_from(DEFAULT_ARG2("Print help message", __VA_ARGS__)),  \
         CA_COMMAND_KIND_CLOSURE))
 
 CA_Command *ca_commands_parse(CA_Commands_Context *ctx, int argc, char **argv);
@@ -9058,10 +9176,10 @@ void ca_commands_print_info(CA_Commands_Context *ctx, FILE *stream, size_t inden
 static inline void ca_commands_print__report(CA_Commands_Context *ctx, FILE *stream, const char *breadcrumbs) {
   ca_print__report(&ctx->parser, stream, breadcrumbs);
 }
-#define ca_commands_print_report(ctx, stream, ...) ca_commands_print__report((ctx), (stream), WITH_DEFAULT(NULL, __VA_ARGS__))
+#define ca_commands_print_report(ctx, stream, ...) ca_commands_print__report((ctx), (stream), DEFAULT_ARG1(NULL, __VA_ARGS__))
 void ca_commands_print_subusage(CA_Commands_Context *ctx, FILE *stream);
 void ca_commands__find_nested(CA_Commands_Context *ctx, CA_Find_Results *results, String_View name, const char *breadcrumbs);
-#define ca_commands_find_nested(ctx, results, name, ...) ca_commands__find_nested((ctx), (results), sv_from(name), WITH_DEFAULT(NULL, __VA_ARGS__))
+#define ca_commands_find_nested(ctx, results, name, ...) ca_commands__find_nested((ctx), (results), sv_from(name), DEFAULT_ARG1(NULL, __VA_ARGS__))
 
 typedef struct CA_Sequence_Item {
   String_View name;
@@ -9082,10 +9200,10 @@ void ca_sequence_print_info(CA_Sequence_Context *ctx, FILE *stream, size_t inden
 static inline void ca_sequence_print__report(CA_Sequence_Context *ctx, FILE *stream, const char *breadcrumbs) {
   ca_print__report(&ctx->parser, stream, breadcrumbs);
 }
-#define ca_sequence_print_report(ctx, stream, ...) ca_sequence_print__report((ctx), (stream), WITH_DEFAULT(NULL, __VA_ARGS__))
+#define ca_sequence_print_report(ctx, stream, ...) ca_sequence_print__report((ctx), (stream), DEFAULT_ARG1(NULL, __VA_ARGS__))
 void ca_sequence_print_subusage(CA_Sequence_Context *ctx, FILE *stream);
 void ca_sequence__find_nested(CA_Sequence_Context *ctx, CA_Find_Results *results, String_View name, const char *breadcrumbs);
-#define ca_sequence_find_nested(ctx, results, name, ...) ca_sequence__find_nested((ctx), (results), sv_from(name), WITH_DEFAULT(NULL, __VA_ARGS__))
+#define ca_sequence_find_nested(ctx, results, name, ...) ca_sequence__find_nested((ctx), (results), sv_from(name), DEFAULT_ARG1(NULL, __VA_ARGS__))
 
 #endif // CLI_ARGS_H
 
@@ -9109,23 +9227,23 @@ static FILE *ca__pad(FILE *stream, size_t indent) {
   return stream;
 }
 
-#define ca_with_breadcrumbs(ctx, id, ...)                                                                                 \
-  for (CA_Parser_Context *id##_ctx = (ctx); id##_ctx; id##_ctx = NULL)                                                    \
-    for (String_Builder id = {0}, *_cwb_##id = ({                                                                         \
-           const char *_bcp = WITH_DEFAULT(NULL, __VA_ARGS__);                                                            \
-           sb_append_cstr(&id, _bcp);                                                                                     \
-           while (EXPAND_PARENS(WITH_DEFAULT((id##_ctx->error == CA_GENERIC_ERROR_NESTED), SECOND_ARG(__VA_ARGS__, )))) { \
-             sb_append_separator(&id, " ");                                                                               \
-             sb_append_sv(&id, id##_ctx->error_desc);                                                                     \
-             ASSERT(id##_ctx->nested, "nested expected");                                                                 \
-             id##_ctx = id##_ctx->nested;                                                                                 \
-           }                                                                                                              \
-           sb_append_null(&id);                                                                                           \
-           &id;                                                                                                           \
-         });                                                                                                              \
-         _cwb_##id; ({                                                                                                    \
-           _cwb_##id = NULL;                                                                                              \
-           sb_free(&id);                                                                                                  \
+#define ca_with_breadcrumbs(ctx, id, ...)                                                                   \
+  for (CA_Parser_Context *id##_ctx = (ctx); id##_ctx; id##_ctx = NULL)                                      \
+    for (String_Builder id = {0}, *_cwb_##id = ({                                                           \
+           const char *_bcp = DEFAULT_ARG1(NULL, __VA_ARGS__);                                              \
+           sb_append_cstr(&id, _bcp);                                                                       \
+           while (EXPAND_PARENS(DEFAULT_ARG2((id##_ctx->error == CA_GENERIC_ERROR_NESTED), __VA_ARGS__))) { \
+             sb_append_separator(&id, " ");                                                                 \
+             sb_append_sv(&id, id##_ctx->error_desc);                                                       \
+             ASSERT(id##_ctx->nested, "nested expected");                                                   \
+             id##_ctx = id##_ctx->nested;                                                                   \
+           }                                                                                                \
+           sb_append_null(&id);                                                                             \
+           &id;                                                                                             \
+         });                                                                                                \
+         _cwb_##id; ({                                                                                      \
+           _cwb_##id = NULL;                                                                                \
+           sb_free(&id);                                                                                    \
          }))
 
 String_View ca_error_message(CA_Error_Number error) {
@@ -9869,6 +9987,599 @@ void ca_sequence__find_nested(CA_Sequence_Context *ctx, CA_Find_Results *results
 
 #endif // CLI_ARGS_IMPL_C
 #endif // C_TOOLS_CLI_ARGS
+
+
+#if defined(C_TOOLS_RUN) && !defined(C_TOOLS_RUN_H)
+#define C_TOOLS_RUN_H
+#ifndef RUN_H
+#define RUN_H
+
+
+typedef int Fd;
+#define FD_INVALID (-1)
+
+Fd fd_open_to_read(Fs_Path path);
+Fd fd_open_to_write(Fs_Path path);
+int fd_close(Fd *fd);
+int fd_create_pipe(Fd *rd, Fd *wr);
+int fd_dup_to(Fd from, Fd to);
+
+typedef enum Run_Result : int {
+  RUN_RESULT_UNSET = 0,
+  RUN_RESULT_RUNNING,
+  RUN_RESULT_FINISHED,
+  RUN_RESULT_CMD_FAILED,
+  RUN_RESULT_SIGNALED,
+  RUN_RESULT_CMD_MALFORMED,
+  RUN_RESULT_STDIN_FAILED,
+  RUN_RESULT_STDOUT_FAILED,
+  RUN_RESULT_STDERR_FAILED,
+  RUN_RESULT_FORK_FAILED,
+  RUN_RESULT_WAIT_FAILED,
+} Run_Result;
+typedef enum Run_Exit_Status : int {
+  RUN_EXIT_STATUS_NOT_FOUND = 110, /* ENOENT, ENOTDIR, ENAMETOOLONG, ELOOP */
+  RUN_EXIT_STATUS_DENIED,          /* EACCES, EPERM, EISDIR, ENOEXEC, EINVAL */
+  RUN_EXIT_STATUS_RESOURCE,        /* E2BIG, ENOMEM, EMFILE, ENFILE, EAGAIN, EIO */
+  RUN_EXIT_STATUS_INVALID,         /* EFAULT */
+  RUN_EXIT_STATUS_UNKNOWN,
+  RUN_EXIT_STATUS_STDIN,
+  RUN_EXIT_STATUS_STDOUT,
+  RUN_EXIT_STATUS_STDERR,
+} Run_Exit_Status;
+#define run_exit_status_is_exec_failure(exit_status) ({                           \
+  int _resief_es = (exit_status);                                                 \
+  _resief_es >= RUN_EXIT_STATUS_NOT_FOUND &&_resief_es <= RUN_EXIT_STATUS_STDERR; \
+})
+
+typedef struct Run_IO {
+  Fd in_wr, out_rd, err_rd;
+  String_View sv_stdin;
+  String_Builder *sb_stdout, *sb_stderr
+} Run_IO;
+typedef struct Run_Cmd {
+  struct Da_Fields(char *);
+  pid_t cpid;
+  Run_Result result;
+  union {
+    int exit_status;
+    int signal;
+  };
+  Run_IO io;
+} Run_Cmd;
+#define run_cmd_is_exec_failure(cmd) ({                                           \
+  Run_Cmd *_rcief_c = (cmd);                                                      \
+  _rcief_c->result == RUN_RESULT_CMD_FAILED &&                                    \
+                          run_exit_status_is_exec_failure(_rcief_c->exit_status); \
+})
+static inline void run_cmd_reset(Run_Cmd *cmd) {
+  ASSERT(cmd->result != RUN_RESULT_RUNNING);
+  cmd->cpid = 0;
+  cmd->exit_status = 0;
+  cmd->result = RUN_RESULT_UNSET;
+}
+static inline size_t run_cmd_append_many_n(Run_Cmd *cmd, char **argv, size_t argc) {
+  run_cmd_reset(cmd);
+  if (!argc) return 0;
+  da_reserve(cmd, cmd->count + argc + 1);
+  memcpy(cmd->data + cmd->count, argv, argc * sizeof(char *));
+  cmd->count += argc;
+  return argc;
+}
+#define run_cmd_append(cmd, ...) ({                    \
+  size_t _rca_argc = 0;                                \
+  __VA_OPT__(                                          \
+      char *items[] = {__VA_ARGS__};                   \
+      _rca_argc = sizeof(items) / sizeof(char *);      \
+      run_cmd_append_many_n((cmd), items, _rca_argc);) \
+  _rca_argc;                                           \
+})
+#define run_cmd_extend(target, source) ({                     \
+  auto _rca_s = (source);                                     \
+  run_cmd_append_many_n((target), _rca_s.data, _rca_s.count); \
+})
+#define run_cmd_free(cmd) da_free(cmd)
+
+typedef struct Run_Async {
+  struct Da_Fields(Run_Cmd);
+  size_t running_count;
+} Run_Async;
+#define run_async_free(async) da_free(async)
+#define run_async_reset(async) ({ \
+  Run_Async *_rar_a = (async);    \
+  _rar_a->count = 0;              \
+  _rar_a->running_count = 0;      \
+})
+
+typedef struct Run_Cmd_Opt {
+  bool do_not_reset;
+  Run_Async *async;
+  size_t max_async;
+  Fd *fdin;
+  Fs_Path *file_stdin;
+  String_View sv_stdin;
+  Fd *fdout;
+  Fs_Path *file_stdout;
+  String_Builder *sb_stdout;
+  Fd *fderr;
+  Fs_Path *file_stderr;
+  String_Builder *sb_stderr;
+} Run_Cmd_Opt;
+Run_Result run__cmd(Run_Cmd *cmd, Run_Cmd_Opt opt);
+#define run_cmd(cmd, ...) run__cmd((cmd), ((Run_Cmd_Opt){__VA_ARGS__}))
+Run_Result run_cmd__wait(Run_Cmd *cmd, int flags);
+#define run_cmd_wait(cmd, ...) run_cmd__wait((cmd), DEFAULT_ARG1(0, __VA_ARGS__))
+
+Run_Cmd *run_async_move(Run_Async *async, Run_Cmd *cmd, bool copy_source);
+void run_async_poll(Run_Async *async);
+int run_async_wait(Run_Async *async);
+int run_async_wait_if_max_reached(Run_Async *async, size_t max_count);
+
+#endif // RUN_H
+
+#if defined(RUN_IMPL) && !defined(RUN_IMPL_C)
+#define RUN_IMPL_C
+
+#include <errno.h>
+#include <fcntl.h>
+#include <limits.h>
+#include <poll.h>
+#include <signal.h>
+#include <sys/stat.h>
+#include <sys/types.h>
+#include <sys/wait.h>
+#include <time.h>
+#include <unistd.h>
+
+Fd fd_open_to_read(Fs_Path path) {
+  return open(path.cstr.data, O_RDONLY | O_CLOEXEC);
+}
+
+Fd fd_open_to_write(Fs_Path path) {
+  return open(path.cstr.data, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH);
+}
+
+int fd_close(Fd *fd) {
+  if (!fd || *fd == FD_INVALID) return 0;
+  Fd _fd = *fd;
+  *fd = FD_INVALID;
+  return close(_fd);
+}
+
+int fd_create_pipe(Fd *rd, Fd *wr) {
+  int pipefd[2];
+#if defined(__linux__) && defined(_GNU_SOURCE)
+  if (pipe2(pipefd, O_CLOEXEC) < 0) return 1;
+#else
+  if (pipe(pipefd) < 0) return 1;
+  if (fcntl(pipefd[0], F_SETFD, FD_CLOEXEC) < 0 || fcntl(pipefd[1], F_SETFD, FD_CLOEXEC) < 0) {
+    int saved_errno = errno;
+    fd_close(pipefd + 0);
+    fd_close(pipefd + 1);
+    errno = saved_errno;
+    return 2;
+  }
+#endif
+  *rd = pipefd[0];
+  *wr = pipefd[1];
+  return 0;
+}
+
+int fd_dup_to(Fd from, Fd to) {
+  if (from == FD_INVALID || to == FD_INVALID) return -1;
+  if (from == to) {
+    int flags = fcntl(from, F_GETFD);
+    if (flags < 0) return -1;
+    return fcntl(from, F_SETFD, flags & ~FD_CLOEXEC);
+  }
+  if (dup2(from, to) < 0) return -1;
+  return 0;
+}
+
+static bool run__poll_input(Fd fd, String_View *sv, short revents) {
+  if (fd == FD_INVALID) return true;
+  if (revents & (POLLERR | POLLHUP | POLLNVAL)) {
+    return false;
+  } else if (revents & POLLOUT) {
+    ssize_t n = write(fd, sv->data, MIN(sv->count, PIPE_BUF));
+    if (n < 0) {
+      if (errno != EINTR) return false;
+    } else {
+      sv_chop_left(sv, n);
+      if (!sv->count) return false;
+    }
+  }
+  return true;
+}
+
+static bool run__poll_output(Fd fd, char buf[PIPE_BUF], String_Builder *sb, short revents) {
+  if (fd == FD_INVALID) return true;
+  if (revents & POLLNVAL) {
+    return false;
+  } else if (revents & (POLLIN | POLLHUP | POLLERR)) {
+    ssize_t n = read(fd, buf, sizeof(char[PIPE_BUF]));
+    if (n < 0) {
+      if (errno != EINTR) return false;
+    } else if (n == 0) {
+      return false;
+    } else {
+      sb_append_buf(sb, buf, (size_t)n);
+    }
+  }
+  return true;
+}
+
+static void run__poll(
+    size_t poll_fds_count,
+    struct pollfd poll_fds[poll_fds_count],
+    void *data[poll_fds_count]) {
+  bool sigpipe_ignore = true;
+  for (size_t index = 0; index < poll_fds_count; index += 1) {
+    if (poll_fds[index].events != POLLOUT) continue;
+    sigpipe_ignore = false;
+    break;
+  }
+
+  struct sigaction ign = {0}, old = {0};
+  if (sigpipe_ignore) {
+    ign.sa_handler = SIG_IGN;
+    sigemptyset(&ign.sa_mask);
+    if (sigaction(SIGPIPE, &ign, &old) < 0) {
+      sigaction(SIGPIPE, &old, NULL);
+      sigpipe_ignore = false;
+    }
+  }
+
+  char buf[PIPE_BUF];
+  for (;;) {
+    bool done = true;
+    for (size_t index = 0; index < poll_fds_count; index += 1) {
+      if (poll_fds[index].fd == FD_INVALID) continue;
+      done = false;
+      break;
+    }
+    if (done) break;
+    if (poll(poll_fds, poll_fds_count, -1) < 0) {
+      if (errno == EINTR) continue;
+      break;
+    }
+    for (size_t index = 0; index < poll_fds_count; index += 1) {
+      struct pollfd *poll_fd = poll_fds + index;
+      if (poll_fd->fd == FD_INVALID) continue;
+      if (poll_fd->events == POLLOUT) {
+        String_View *input = data[index];
+        if (!run__poll_input(poll_fd->fd, input, poll_fd->revents)) fd_close(&poll_fd->fd);
+      } else if (poll_fd->events == POLLIN) {
+        String_Builder *output = data[index];
+        if (!run__poll_output(poll_fd->fd, buf, output, poll_fd->revents)) fd_close(&poll_fd->fd);
+      }
+    }
+  }
+  for (size_t index = 0; index < poll_fds_count; index += 1) {
+    fd_close(&poll_fds[index].fd);
+  }
+
+  if (sigpipe_ignore) sigaction(SIGPIPE, &old, NULL);
+}
+
+static void run__io_poll(Run_IO *io) {
+  if (io->in_wr == FD_INVALID && io->out_rd == FD_INVALID && io->err_rd == FD_INVALID) return;
+  run__poll(
+      3,
+      (struct pollfd[3]){
+          {.fd = io->in_wr, .events = POLLOUT},
+          {.fd = io->out_rd, .events = POLLIN},
+          {.fd = io->err_rd, .events = POLLIN}},
+      (void *[3]){&io->sv_stdin, io->sb_stdout, io->sb_stderr});
+  io->in_wr = FD_INVALID;
+  io->out_rd = FD_INVALID;
+  io->err_rd = FD_INVALID;
+}
+
+static int run__exec_failure_code(int e) {
+  switch (e) {
+    case ENOENT:
+    case ENOTDIR:
+    case ENAMETOOLONG:
+    case ELOOP:
+      return RUN_EXIT_STATUS_NOT_FOUND;
+    case EACCES:
+    case EPERM:
+    case EISDIR:
+    case ENOEXEC:
+#ifdef ELIBBAD
+    case ELIBBAD:
+#endif
+    case ETXTBSY:
+    case EINVAL:
+      return RUN_EXIT_STATUS_DENIED;
+    case E2BIG:
+    case ENOMEM:
+    case EMFILE:
+    case ENFILE:
+    case EAGAIN:
+    case EIO:
+      return RUN_EXIT_STATUS_RESOURCE;
+    case EFAULT:
+      return RUN_EXIT_STATUS_INVALID;
+    default:
+      return RUN_EXIT_STATUS_UNKNOWN;
+  }
+}
+
+#pragma push_macro("RT_RTRN")
+#undef RT_RTRN
+#define RT_RTRN RT_RTRN__DEFER
+Run_Result run__cmd(Run_Cmd *cmd, Run_Cmd_Opt opt) {
+  cmd->io = (Run_IO){.in_wr = FD_INVALID, .out_rd = FD_INVALID, .err_rd = FD_INVALID, .sv_stdin = opt.sv_stdin, .sb_stdout = opt.sb_stdout, .sb_stderr = opt.sb_stderr};
+  Fd in_rd = FD_INVALID;
+  Fd out_wr = FD_INVALID;
+  Fd err_wr = FD_INVALID;
+  rt_defer_init(Run_Result, RUN_RESULT_RUNNING);
+  if (!cmd->count) rt_defer_return(RUN_RESULT_CMD_MALFORMED);
+  if (!(cmd->capacity > cmd->count)) rt_defer_return(RUN_RESULT_CMD_MALFORMED);
+  cmd->data[cmd->count] = NULL;
+  cmd->result = RUN_RESULT_RUNNING;
+
+  if (opt.async) run_async_wait_if_max_reached(opt.async, opt.max_async);
+
+  Fd *_fdin = NULL;
+  Fd *_fdout = NULL;
+  Fd *_fderr = NULL;
+  if (opt.fdin) {
+    _fdin = opt.fdin;
+  } else if (opt.file_stdin) {
+    in_rd = rt_call_custom(fd_open_to_read(*opt.file_stdin), RT_CONDITION__LESS_THAN_0, , RUN_RESULT_STDIN_FAILED);
+    _fdin = &in_rd;
+  } else if (opt.sv_stdin.count) {
+    rt_call(fd_create_pipe(&in_rd, &cmd->io.in_wr), RUN_RESULT_STDIN_FAILED);
+    _fdin = &in_rd;
+  }
+  if (opt.fdout) {
+    _fdout = opt.fdout;
+  } else if (opt.file_stdout) {
+    out_wr = rt_call_custom(fd_open_to_write(*opt.file_stdout), RT_CONDITION__LESS_THAN_0, , RUN_RESULT_STDOUT_FAILED);
+    _fdout = &out_wr;
+  } else if (opt.sb_stdout) {
+    rt_call(fd_create_pipe(&cmd->io.out_rd, &out_wr), RUN_RESULT_STDOUT_FAILED);
+    _fdout = &out_wr;
+  }
+  if (opt.fderr) {
+    _fderr = opt.fderr;
+  } else if (opt.file_stderr) {
+    err_wr = rt_call_custom(fd_open_to_write(*opt.file_stderr), RT_CONDITION__LESS_THAN_0, , RUN_RESULT_STDERR_FAILED);
+    _fderr = &err_wr;
+  } else if (opt.sb_stderr) {
+    rt_call(fd_create_pipe(&cmd->io.err_rd, &err_wr), RUN_RESULT_STDERR_FAILED);
+    _fderr = &err_wr;
+  }
+
+  cmd->cpid = fork();
+  if (cmd->cpid < 0) rt_return(RUN_RESULT_FORK_FAILED);
+  if (cmd->cpid == 0) {
+    if (_fdin && fd_dup_to(*_fdin, STDIN_FILENO) != 0) _exit(RUN_EXIT_STATUS_STDIN);
+    if (_fdout && fd_dup_to(*_fdout, STDOUT_FILENO) != 0) _exit(RUN_EXIT_STATUS_STDOUT);
+    if (_fderr && fd_dup_to(*_fderr, STDERR_FILENO) != 0) _exit(RUN_EXIT_STATUS_STDERR);
+    execvp(cmd->data[0], (char *const *)cmd->data);
+    _exit(run__exec_failure_code(errno));
+  }
+  fd_close(&in_rd);
+  fd_close(&out_wr);
+  fd_close(&err_wr);
+
+  if (opt.async) {
+    cmd = run_async_move(opt.async, cmd, opt.do_not_reset);
+  } else {
+    run__io_poll(&cmd->io);
+    rt_deferred_storage = run_cmd_wait(cmd);
+  }
+
+rt_defer_label:
+  int saved_errno = errno;
+  cmd->result = rt_deferred_storage;
+  if (!opt.do_not_reset) cmd->count = 0;
+  fd_close(&in_rd);
+  fd_close(&out_wr);
+  fd_close(&err_wr);
+  errno = saved_errno;
+  return cmd->result;
+}
+#pragma pop_macro("RT_RTRN")
+
+Run_Result run_cmd__wait(Run_Cmd *cmd, int flags) {
+  if (cmd->result != RUN_RESULT_RUNNING) return cmd->result;
+  for (;;) {
+    int wstatus = 0;
+    for (;;) {
+      int ret = waitpid(cmd->cpid, &wstatus, flags);
+      if (ret == 0) return RUN_RESULT_RUNNING;
+      if (ret > 0) break;
+      if (errno == EINTR) continue;
+      cmd->result = RUN_RESULT_WAIT_FAILED;
+      return cmd->result;
+    }
+    if (WIFSIGNALED(wstatus)) {
+      cmd->result = RUN_RESULT_SIGNALED;
+      cmd->signal = WTERMSIG(wstatus);
+      break;
+    }
+    if (WIFEXITED(wstatus)) {
+      cmd->exit_status = WEXITSTATUS(wstatus);
+      cmd->result = cmd->exit_status == 0 ? RUN_RESULT_FINISHED : RUN_RESULT_CMD_FAILED;
+      break;
+    }
+  }
+  fd_close(&cmd->io.in_wr);
+  fd_close(&cmd->io.out_rd);
+  fd_close(&cmd->io.err_rd);
+  return cmd->result;
+}
+
+Run_Cmd *run_async_move(Run_Async *async, Run_Cmd *cmd, bool copy_source) {
+  da_append(async, *cmd);
+  async->running_count += 1;
+  run_cmd_reset(cmd);
+  *da__reassign(cmd) = NULL;
+  cmd->capacity = 0;
+  cmd->count = 0;
+  Run_Cmd *async_cmd = async->data + (async->count - 1);
+  if (copy_source) run_cmd_append_many_n(cmd, async_cmd->data, async_cmd->count);
+  return async_cmd;
+}
+
+void run_async_poll(Run_Async *async) {
+  bool skip = true;
+  da_foreach(*async, cmd) {
+    if (cmd->io.in_wr != FD_INVALID || cmd->io.out_rd != FD_INVALID || cmd->io.err_rd != FD_INVALID) {
+      skip = false;
+      break;
+    }
+  }
+  if (skip) return;
+  size_t count = async->count * 3;
+  struct pollfd poll_fds[count];
+  void *data[count];
+  da_foreach(*async, cmd) {
+    size_t offset = cmd_index * 3;
+    poll_fds[offset + 0] = (struct pollfd){.fd = cmd->io.in_wr, .events = POLLOUT};
+    data[offset + 0] = &cmd->io.sv_stdin;
+    poll_fds[offset + 1] = (struct pollfd){.fd = cmd->io.out_rd, .events = POLLIN};
+    data[offset + 1] = cmd->io.sb_stdout;
+    poll_fds[offset + 2] = (struct pollfd){.fd = cmd->io.err_rd, .events = POLLIN};
+    data[offset + 2] = cmd->io.sb_stderr;
+  }
+  run__poll(count, poll_fds, data);
+  da_foreach(*async, cmd) {
+    cmd->io.in_wr = FD_INVALID;
+    cmd->io.out_rd = FD_INVALID;
+    cmd->io.err_rd = FD_INVALID;
+  }
+}
+
+static Run_Cmd *run_async__wait_next(Run_Async *async) {
+  if (!async->running_count) return NULL;
+
+  bool polling = false, sigpipe_ignore = false;
+  size_t poll_fds_count = async->count * 3;
+  struct pollfd poll_fds[poll_fds_count];
+  Fd *poll_fds_ptrs[poll_fds_count];
+  void *poll_fds_data[poll_fds_count];
+  da_foreach(*async, cmd) {
+    size_t offset = cmd_index * 3;
+    if (!polling) polling = cmd->io.in_wr != FD_INVALID || cmd->io.out_rd != FD_INVALID || cmd->io.err_rd != FD_INVALID;
+    if (!sigpipe_ignore) sigpipe_ignore = cmd->io.in_wr != FD_INVALID;
+    poll_fds_ptrs[offset + 0] = &cmd->io.in_wr;
+    poll_fds[offset + 0] = (struct pollfd){.fd = cmd->io.in_wr, .events = POLLOUT};
+    poll_fds_data[offset + 0] = &cmd->io.sv_stdin;
+
+    poll_fds_ptrs[offset + 1] = &cmd->io.out_rd;
+    poll_fds[offset + 1] = (struct pollfd){.fd = cmd->io.out_rd, .events = POLLIN};
+    poll_fds_data[offset + 1] = cmd->io.sb_stdout;
+
+    poll_fds_ptrs[offset + 2] = &cmd->io.err_rd;
+    poll_fds[offset + 2] = (struct pollfd){.fd = cmd->io.err_rd, .events = POLLIN};
+    poll_fds_data[offset + 2] = cmd->io.sb_stderr;
+  }
+  char poll_buf[PIPE_BUF];
+  struct sigaction ign = {0}, old = {0};
+  if (sigpipe_ignore) {
+    ign.sa_handler = SIG_IGN;
+    sigemptyset(&ign.sa_mask);
+    if (sigaction(SIGPIPE, &ign, &old) < 0) {
+      sigpipe_ignore = false;
+    }
+  }
+
+  Run_Cmd *result = NULL;
+
+  for (;;) {
+    if (polling) {
+      if (poll(poll_fds, poll_fds_count, 0) < 0) {
+        if (errno != EINTR) polling = false;
+        goto poll_break;
+      }
+      for (size_t index = 0; index < poll_fds_count; index += 1) {
+        struct pollfd *poll_fd = poll_fds + index;
+        if (poll_fd->fd == FD_INVALID) continue;
+        if (poll_fd->events == POLLOUT) {
+          String_View *input = poll_fds_data[index];
+          if (!run__poll_input(poll_fd->fd, input, poll_fd->revents)) {
+            fd_close(poll_fds_ptrs[index]);
+            poll_fd->fd = FD_INVALID;
+          }
+        } else if (poll_fd->events == POLLIN) {
+          String_Builder *output = poll_fds_data[index];
+          if (!run__poll_output(poll_fd->fd, poll_buf, output, poll_fd->revents)) {
+            fd_close(poll_fds_ptrs[index]);
+            poll_fd->fd = FD_INVALID;
+          }
+        }
+      }
+      polling = false;
+      for (size_t index = 0; index < poll_fds_count; index += 1) {
+        if (poll_fds[index].fd == FD_INVALID) continue;
+        polling = true;
+        break;
+      }
+    poll_break:
+    }
+
+    size_t running = 0;
+    for (size_t index = 0; index < async->count; index += 1) {
+      Run_Cmd *cmd = async->data + index;
+      if (cmd->result != RUN_RESULT_RUNNING) continue;
+      if (cmd->io.in_wr != FD_INVALID || cmd->io.out_rd != FD_INVALID || cmd->io.err_rd != FD_INVALID) continue;
+      run_cmd_wait(cmd, WNOHANG);
+      if (cmd->result == RUN_RESULT_RUNNING) {
+        running += 1;
+        continue;
+      }
+      async->running_count -= 1;
+      result = cmd;
+      break;
+    }
+    if (result != NULL || !running) break;
+
+    nanosleep(&(struct timespec){.tv_nsec = 1000000}, NULL);
+  }
+
+  if (sigpipe_ignore) sigaction(SIGPIPE, &old, NULL);
+
+  return result;
+}
+
+int run_async_wait(Run_Async *async) {
+  int result = 0;
+  while (async->running_count) {
+    Run_Cmd *cmd = run_async__wait_next(async);
+    if (result != 0) continue;
+    if (!cmd) continue;
+    if (cmd->result != RUN_RESULT_FINISHED) result = -1;
+  }
+  run_async_reset(async);
+  return result;
+}
+
+static size_t run__nprocs(void) {
+  long cpus = sysconf(_SC_NPROCESSORS_ONLN);
+  return cpus > 0 ? cpus : 0;
+}
+
+int run_async_wait_if_max_reached(Run_Async *async, size_t max_count) {
+  if (max_count == 0) max_count = run__nprocs();
+  if (max_count == 0) max_count = 4;
+  int result = 0;
+  while (async->running_count >= max_count) {
+    Run_Cmd *cmd = run_async__wait_next(async);
+    if (result != 0) continue;
+    if (!cmd) continue;
+    if (cmd->result != RUN_RESULT_FINISHED) result = -1;
+  }
+  return result;
+}
+
+#endif // RUN_IMPL_C
+#endif // C_TOOLS_RUN
 
 
 /**

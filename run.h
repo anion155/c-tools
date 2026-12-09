@@ -8,18 +8,103 @@
 typedef int Fd;
 #define FD_INVALID (-1)
 
+Fd fd_open_to_read(Fs_Path path);
+Fd fd_open_to_write(Fs_Path path);
+int fd_close(Fd *fd);
+int fd_create_pipe(Fd *rd, Fd *wr);
+int fd_dup_to(Fd from, Fd to);
+
+typedef enum Run_Result : int {
+  RUN_RESULT_UNSET = 0,
+  RUN_RESULT_RUNNING,
+  RUN_RESULT_FINISHED,
+  RUN_RESULT_CMD_FAILED,
+  RUN_RESULT_SIGNALED,
+  RUN_RESULT_CMD_MALFORMED,
+  RUN_RESULT_STDIN_FAILED,
+  RUN_RESULT_STDOUT_FAILED,
+  RUN_RESULT_STDERR_FAILED,
+  RUN_RESULT_FORK_FAILED,
+  RUN_RESULT_WAIT_FAILED,
+} Run_Result;
+typedef enum Run_Exit_Status : int {
+  RUN_EXIT_STATUS_NOT_FOUND = 110, /* ENOENT, ENOTDIR, ENAMETOOLONG, ELOOP */
+  RUN_EXIT_STATUS_DENIED,          /* EACCES, EPERM, EISDIR, ENOEXEC, EINVAL */
+  RUN_EXIT_STATUS_RESOURCE,        /* E2BIG, ENOMEM, EMFILE, ENFILE, EAGAIN, EIO */
+  RUN_EXIT_STATUS_INVALID,         /* EFAULT */
+  RUN_EXIT_STATUS_UNKNOWN,
+  RUN_EXIT_STATUS_STDIN,
+  RUN_EXIT_STATUS_STDOUT,
+  RUN_EXIT_STATUS_STDERR,
+} Run_Exit_Status;
+#define run_exit_status_is_exec_failure(exit_status) ({                           \
+  int _resief_es = (exit_status);                                                 \
+  _resief_es >= RUN_EXIT_STATUS_NOT_FOUND &&_resief_es <= RUN_EXIT_STATUS_STDERR; \
+})
+
+typedef struct Run_IO {
+  Fd in_wr, out_rd, err_rd;
+  String_View sv_stdin;
+  String_Builder *sb_stdout, *sb_stderr
+} Run_IO;
 typedef struct Run_Cmd {
   struct Da_Fields(char *);
+  pid_t cpid;
+  Run_Result result;
+  union {
+    int exit_status;
+    int signal;
+  };
+  Run_IO io;
 } Run_Cmd;
-#define run_cmd_append(cmd, ...) da_append_many((cmd), __VA_ARGS__)
-#define run_cmd_extend(target, source) ({                \
-  auto _rca_s = (source);                                \
-  da_append_many_n((target), _rca_s.data, _rca_s.count); \
+#define run_cmd_is_exec_failure(cmd) ({                                           \
+  Run_Cmd *_rcief_c = (cmd);                                                      \
+  _rcief_c->result == RUN_RESULT_CMD_FAILED &&                                    \
+                          run_exit_status_is_exec_failure(_rcief_c->exit_status); \
+})
+static inline void run_cmd_reset(Run_Cmd *cmd) {
+  ASSERT(cmd->result != RUN_RESULT_RUNNING);
+  cmd->cpid = 0;
+  cmd->exit_status = 0;
+  cmd->result = RUN_RESULT_UNSET;
+}
+static inline size_t run_cmd_append_many_n(Run_Cmd *cmd, char **argv, size_t argc) {
+  run_cmd_reset(cmd);
+  if (!argc) return 0;
+  da_reserve(cmd, cmd->count + argc + 1);
+  memcpy(cmd->data + cmd->count, argv, argc * sizeof(char *));
+  cmd->count += argc;
+  return argc;
+}
+#define run_cmd_append(cmd, ...) ({                    \
+  size_t _rca_argc = 0;                                \
+  __VA_OPT__(                                          \
+      char *items[] = {__VA_ARGS__};                   \
+      _rca_argc = sizeof(items) / sizeof(char *);      \
+      run_cmd_append_many_n((cmd), items, _rca_argc);) \
+  _rca_argc;                                           \
+})
+#define run_cmd_extend(target, source) ({                     \
+  auto _rca_s = (source);                                     \
+  run_cmd_append_many_n((target), _rca_s.data, _rca_s.count); \
 })
 #define run_cmd_free(cmd) da_free(cmd)
 
+typedef struct Run_Async {
+  struct Da_Fields(Run_Cmd);
+  size_t running_count;
+} Run_Async;
+#define run_async_free(async) da_free(async)
+#define run_async_reset(async) ({ \
+  Run_Async *_rar_a = (async);    \
+  _rar_a->count = 0;              \
+  _rar_a->running_count = 0;      \
+})
+
 typedef struct Run_Cmd_Opt {
   bool do_not_reset;
+  Run_Async *async;
+  size_t max_async;
   Fd *fdin;
   Fs_Path *file_stdin;
   String_View sv_stdin;
@@ -30,38 +115,15 @@ typedef struct Run_Cmd_Opt {
   Fs_Path *file_stderr;
   String_Builder *sb_stderr;
 } Run_Cmd_Opt;
-
-typedef long Run_Result;
-#define RUN_RES_EXITED 0
-#define RUN_RES_SIGNALED 1
-#define RUN_RES_CMD_EMPTY 2
-#define RUN_RES_STDIN_FAILED 3
-#define RUN_RES_STDOUT_FAILED 4
-#define RUN_RES_STDERR_FAILED 5
-#define RUN_RES_FORK_FAILED 6
-#define RUN_RES_WAIT_FAILED 7
-#define run_res_get_type(result) ((result) & 0xFFFF)
-#define run_res_is_type(type, result) (run_res_get_type(result) == (type))
-#define run_res__unwrap(result) ((result) >> 16)
-#define run_res_unwrap(result, ...) VA_OPT((run_res_is_type(ARG1(__VA_ARGS__), result) ? run_res__unwrap(result) : DEFAULT_ARG2(0, __VA_ARGS__)), run_res__unwrap(result), __VA_ARGS__)
-#define run_res_unwrap_signal(result) run_res_unwrap(result, RUN_RES_SIGNALED)
-#define run_res_unwrap_exit_status(result) run_res_unwrap(result, RUN_RES_EXITED, -1)
-
-#define RUN_EXEC_NOT_FOUND 110 /* ENOENT, ENOTDIR, ENAMETOOLONG, ELOOP */
-#define RUN_EXEC_DENIED 111    /* EACCES, EPERM, EISDIR, ENOEXEC, EINVAL */
-#define RUN_EXEC_RESOURCE 112  /* E2BIG, ENOMEM, EMFILE, ENFILE, EAGAIN, EIO */
-#define RUN_EXEC_INVALID 113   /* EFAULT */
-#define RUN_EXEC_UNKNOWN 114
-#define RUN_EXEC_STDIN 115
-#define RUN_EXEC_STDOUT 116
-#define RUN_EXEC_STDERR 117
-#define run_res_is_exec_failed(result) ({                     \
-  int _rref_s = run_res_unwrap_exit_status(result);           \
-  _rref_s >= RUN_EXEC_NOT_FOUND &&_rref_s <= RUN_EXEC_STDERR; \
-})
-
 Run_Result run__cmd(Run_Cmd *cmd, Run_Cmd_Opt opt);
 #define run_cmd(cmd, ...) run__cmd((cmd), ((Run_Cmd_Opt){__VA_ARGS__}))
+Run_Result run_cmd__wait(Run_Cmd *cmd, int flags);
+#define run_cmd_wait(cmd, ...) run_cmd__wait((cmd), DEFAULT_ARG1(0, __VA_ARGS__))
+
+Run_Cmd *run_async_move(Run_Async *async, Run_Cmd *cmd, bool copy_source);
+void run_async_poll(Run_Async *async);
+int run_async_wait(Run_Async *async);
+int run_async_wait_if_max_reached(Run_Async *async, size_t max_count);
 
 #endif // RUN_H
 
@@ -77,64 +139,25 @@ Run_Result run__cmd(Run_Cmd *cmd, Run_Cmd_Opt opt);
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <sys/wait.h>
+#include <time.h>
 #include <unistd.h>
 
-#pragma push_macro("RT_ERROR_BITS")
-#undef RT_ERROR_BITS
-#define RT_ERROR_BITS 16
-
-#pragma push_macro("RT_STORAGE")
-DEFINE_RT_STORAGE(Run_Result, rt_run_res);
-#undef RT_STORAGE
-#define RT_STORAGE rt_run_res
-
-static int run__exec_failure_code(int e) {
-  switch (e) {
-    case ENOENT:
-    case ENOTDIR:
-    case ENAMETOOLONG:
-    case ELOOP:
-      return RUN_EXEC_NOT_FOUND;
-    case EACCES:
-    case EPERM:
-    case EISDIR:
-    case ENOEXEC:
-#ifdef ELIBBAD
-    case ELIBBAD:
-#endif
-    case ETXTBSY:
-    case EINVAL:
-      return RUN_EXEC_DENIED;
-    case E2BIG:
-    case ENOMEM:
-    case EMFILE:
-    case ENFILE:
-    case EAGAIN:
-    case EIO:
-      return RUN_EXEC_RESOURCE;
-    case EFAULT:
-      return RUN_EXEC_INVALID;
-    default:
-      return RUN_EXEC_UNKNOWN;
-  }
-}
-
-static inline Fd fd__open_to_read(Fs_Path path) {
+Fd fd_open_to_read(Fs_Path path) {
   return open(path.cstr.data, O_RDONLY | O_CLOEXEC);
 }
 
-static inline Fd fd__open_to_write(Fs_Path path) {
+Fd fd_open_to_write(Fs_Path path) {
   return open(path.cstr.data, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH);
 }
 
-static inline int fd__close(Fd *fd) {
+int fd_close(Fd *fd) {
   if (!fd || *fd == FD_INVALID) return 0;
   Fd _fd = *fd;
   *fd = FD_INVALID;
   return close(_fd);
 }
 
-static int run__create_pipe(Fd *rd, Fd *wr) {
+int fd_create_pipe(Fd *rd, Fd *wr) {
   int pipefd[2];
 #if defined(__linux__) && defined(_GNU_SOURCE)
   if (pipe2(pipefd, O_CLOEXEC) < 0) return 1;
@@ -142,8 +165,8 @@ static int run__create_pipe(Fd *rd, Fd *wr) {
   if (pipe(pipefd) < 0) return 1;
   if (fcntl(pipefd[0], F_SETFD, FD_CLOEXEC) < 0 || fcntl(pipefd[1], F_SETFD, FD_CLOEXEC) < 0) {
     int saved_errno = errno;
-    fd__close(pipefd + 0);
-    fd__close(pipefd + 1);
+    fd_close(pipefd + 0);
+    fd_close(pipefd + 1);
     errno = saved_errno;
     return 2;
   }
@@ -153,7 +176,8 @@ static int run__create_pipe(Fd *rd, Fd *wr) {
   return 0;
 }
 
-static int run__dup_to(Fd from, Fd to) {
+int fd_dup_to(Fd from, Fd to) {
+  if (from == FD_INVALID || to == FD_INVALID) return -1;
   if (from == to) {
     int flags = fcntl(from, F_GETFD);
     if (flags < 0) return -1;
@@ -163,178 +187,407 @@ static int run__dup_to(Fd from, Fd to) {
   return 0;
 }
 
-typedef struct Run__Fds {
-  Fd in_rd;
-  Fd in_wr;
-  Fd out_rd;
-  Fd out_wr;
-  Fd err_rd;
-  Fd err_wr;
-} Run__Fds;
+static bool run__poll_input(Fd fd, String_View *sv, short revents) {
+  if (fd == FD_INVALID) return true;
+  if (revents & (POLLERR | POLLHUP | POLLNVAL)) {
+    return false;
+  } else if (revents & POLLOUT) {
+    ssize_t n = write(fd, sv->data, MIN(sv->count, PIPE_BUF));
+    if (n < 0) {
+      if (errno != EINTR) return false;
+    } else {
+      sv_chop_left(sv, n);
+      if (!sv->count) return false;
+    }
+  }
+  return true;
+}
 
-#define close_poll(fd_storage, index) (fd__close(&fd_storage), poll_fds[index].fd = FD_INVALID)
-static void run__poll_input_output(Run__Fds *fds, Run_Cmd_Opt opt) {
-  if (fds->in_wr == FD_INVALID && fds->out_rd == FD_INVALID && fds->err_rd == FD_INVALID) return;
+static bool run__poll_output(Fd fd, char buf[PIPE_BUF], String_Builder *sb, short revents) {
+  if (fd == FD_INVALID) return true;
+  if (revents & POLLNVAL) {
+    return false;
+  } else if (revents & (POLLIN | POLLHUP | POLLERR)) {
+    ssize_t n = read(fd, buf, sizeof(char[PIPE_BUF]));
+    if (n < 0) {
+      if (errno != EINTR) return false;
+    } else if (n == 0) {
+      return false;
+    } else {
+      sb_append_buf(sb, buf, (size_t)n);
+    }
+  }
+  return true;
+}
+
+static void run__poll(
+    size_t poll_fds_count,
+    struct pollfd poll_fds[poll_fds_count],
+    void *data[poll_fds_count]) {
+  bool sigpipe_ignore = true;
+  for (size_t index = 0; index < poll_fds_count; index += 1) {
+    if (poll_fds[index].events != POLLOUT) continue;
+    sigpipe_ignore = false;
+    break;
+  }
 
   struct sigaction ign = {0}, old = {0};
-  bool sigpipe_ignored = false;
-  if (fds->in_wr != FD_INVALID) {
+  if (sigpipe_ignore) {
     ign.sa_handler = SIG_IGN;
     sigemptyset(&ign.sa_mask);
-    if (sigaction(SIGPIPE, &ign, &old) == 0) {
-      sigpipe_ignored = true;
+    if (sigaction(SIGPIPE, &ign, &old) < 0) {
+      sigaction(SIGPIPE, &old, NULL);
+      sigpipe_ignore = false;
     }
   }
 
-  struct pollfd poll_fds[3] = {
-      {.fd = fds->in_wr, .events = POLLOUT},
-      {.fd = fds->out_rd, .events = POLLIN},
-      {.fd = fds->err_rd, .events = POLLIN}};
   char buf[PIPE_BUF];
-  while (fds->in_wr != FD_INVALID || fds->out_rd != FD_INVALID || fds->err_rd != FD_INVALID) {
-    if (poll(poll_fds, 3, -1) < 0) {
-      if (errno == EINTR) continue;
-      close_poll(fds->in_wr, 0);
-      close_poll(fds->out_rd, 1);
-      close_poll(fds->err_rd, 2);
-      break;
-    }
-    if (fds->in_wr != FD_INVALID) {
-      if (poll_fds[0].revents & POLLOUT) {
-        ssize_t n = write(fds->in_wr, opt.sv_stdin.data, MIN(opt.sv_stdin.count, PIPE_BUF));
-        if (n < 0) {
-          if (errno != EINTR) close_poll(fds->in_wr, 0);
-        } else {
-          sv_chop_left(&opt.sv_stdin, n);
-        }
-        if (!opt.sv_stdin.count) close_poll(fds->in_wr, 0);
-      } else if (poll_fds[0].revents & (POLLERR | POLLHUP | POLLNVAL)) {
-        close_poll(fds->in_wr, 0);
-      }
-    }
-    if (fds->out_rd != FD_INVALID) {
-      if (poll_fds[1].revents & POLLNVAL) {
-        close_poll(fds->out_rd, 1);
-      } else if (poll_fds[1].revents & (POLLIN | POLLHUP | POLLERR)) {
-        ssize_t n = read(fds->out_rd, buf, sizeof(buf));
-        if (n < 0 && errno == EINTR) continue;
-        if (n <= 0) close_poll(fds->out_rd, 1);
-        else sb_append_buf(opt.sb_stdout, buf, (size_t)n);
-      }
-    }
-    if (fds->err_rd != FD_INVALID) {
-      if (poll_fds[2].revents & POLLNVAL) {
-        close_poll(fds->err_rd, 2);
-      } else if (poll_fds[2].revents & (POLLIN | POLLHUP | POLLERR)) {
-        ssize_t n = read(fds->err_rd, buf, sizeof(buf));
-        if (n < 0 && errno == EINTR) continue;
-        if (n <= 0) close_poll(fds->err_rd, 2);
-        else sb_append_buf(opt.sb_stderr, buf, (size_t)n);
-      }
-    }
-  }
-
-  if (sigpipe_ignored) sigaction(SIGPIPE, &old, NULL);
-}
-#undef close_poll
-
-#pragma push_macro("RT_RTRN")
-#undef RT_RTRN
-#define RT_RTRN RT_RTRN__DEFER
-static Run_Result run__wait_child(pid_t cpid) {
-  rt_defer_init(Run_Result);
   for (;;) {
-    int wstatus = 0;
-    for (;;) {
-      int ret = waitpid(cpid, &wstatus, 0);
-      if (ret >= 0) break;
-      if (errno == EINTR) continue;
-      rt_return(RUN_RES_WAIT_FAILED);
-    }
-    if (WIFSIGNALED(wstatus)) {
-      rt_return(WTERMSIG(wstatus), RUN_RES_SIGNALED);
-    }
-    if (WIFEXITED(wstatus)) {
-      rt_call(WEXITSTATUS(wstatus), RUN_RES_EXITED);
+    bool done = true;
+    for (size_t index = 0; index < poll_fds_count; index += 1) {
+      if (poll_fds[index].fd == FD_INVALID) continue;
+      done = false;
       break;
     }
+    if (done) break;
+    if (poll(poll_fds, poll_fds_count, -1) < 0) {
+      if (errno == EINTR) continue;
+      break;
+    }
+    for (size_t index = 0; index < poll_fds_count; index += 1) {
+      struct pollfd *poll_fd = poll_fds + index;
+      if (poll_fd->fd == FD_INVALID) continue;
+      if (poll_fd->events == POLLOUT) {
+        String_View *input = data[index];
+        if (!run__poll_input(poll_fd->fd, input, poll_fd->revents)) fd_close(&poll_fd->fd);
+      } else if (poll_fd->events == POLLIN) {
+        String_Builder *output = data[index];
+        if (!run__poll_output(poll_fd->fd, buf, output, poll_fd->revents)) fd_close(&poll_fd->fd);
+      }
+    }
   }
-rt_defer_label:
-  return rt_deferred_storage;
+  for (size_t index = 0; index < poll_fds_count; index += 1) {
+    fd_close(&poll_fds[index].fd);
+  }
+
+  if (sigpipe_ignore) sigaction(SIGPIPE, &old, NULL);
 }
-#pragma pop_macro("RT_RTRN")
+
+static void run__io_poll(Run_IO *io) {
+  if (io->in_wr == FD_INVALID && io->out_rd == FD_INVALID && io->err_rd == FD_INVALID) return;
+  run__poll(
+      3,
+      (struct pollfd[3]){
+          {.fd = io->in_wr, .events = POLLOUT},
+          {.fd = io->out_rd, .events = POLLIN},
+          {.fd = io->err_rd, .events = POLLIN}},
+      (void *[3]){&io->sv_stdin, io->sb_stdout, io->sb_stderr});
+  io->in_wr = FD_INVALID;
+  io->out_rd = FD_INVALID;
+  io->err_rd = FD_INVALID;
+}
+
+static int run__exec_failure_code(int e) {
+  switch (e) {
+    case ENOENT:
+    case ENOTDIR:
+    case ENAMETOOLONG:
+    case ELOOP:
+      return RUN_EXIT_STATUS_NOT_FOUND;
+    case EACCES:
+    case EPERM:
+    case EISDIR:
+    case ENOEXEC:
+#ifdef ELIBBAD
+    case ELIBBAD:
+#endif
+    case ETXTBSY:
+    case EINVAL:
+      return RUN_EXIT_STATUS_DENIED;
+    case E2BIG:
+    case ENOMEM:
+    case EMFILE:
+    case ENFILE:
+    case EAGAIN:
+    case EIO:
+      return RUN_EXIT_STATUS_RESOURCE;
+    case EFAULT:
+      return RUN_EXIT_STATUS_INVALID;
+    default:
+      return RUN_EXIT_STATUS_UNKNOWN;
+  }
+}
 
 #pragma push_macro("RT_RTRN")
 #undef RT_RTRN
 #define RT_RTRN RT_RTRN__DEFER
 Run_Result run__cmd(Run_Cmd *cmd, Run_Cmd_Opt opt) {
-  if (!cmd->count) return RUN_RES_CMD_EMPTY;
-  rt_defer_init(Run_Result);
-  Run__Fds fds = {.in_rd = FD_INVALID, .in_wr = FD_INVALID, .out_rd = FD_INVALID, .out_wr = FD_INVALID, .err_rd = FD_INVALID, .err_wr = FD_INVALID};
+  cmd->io = (Run_IO){.in_wr = FD_INVALID, .out_rd = FD_INVALID, .err_rd = FD_INVALID, .sv_stdin = opt.sv_stdin, .sb_stdout = opt.sb_stdout, .sb_stderr = opt.sb_stderr};
+  Fd in_rd = FD_INVALID;
+  Fd out_wr = FD_INVALID;
+  Fd err_wr = FD_INVALID;
+  rt_defer_init(Run_Result, RUN_RESULT_RUNNING);
+  if (!cmd->count) rt_defer_return(RUN_RESULT_CMD_MALFORMED);
+  if (!(cmd->capacity > cmd->count)) rt_defer_return(RUN_RESULT_CMD_MALFORMED);
+  cmd->data[cmd->count] = NULL;
+  cmd->result = RUN_RESULT_RUNNING;
+
+  if (opt.async) run_async_wait_if_max_reached(opt.async, opt.max_async);
+
   Fd *_fdin = NULL;
   Fd *_fdout = NULL;
   Fd *_fderr = NULL;
   if (opt.fdin) {
     _fdin = opt.fdin;
   } else if (opt.file_stdin) {
-    fds.in_rd = rt_call_custom(fd__open_to_read(*opt.file_stdin), RT_CONDITION__LESS_THAN_0, , RUN_RES_STDIN_FAILED);
-    _fdin = &fds.in_rd;
+    in_rd = rt_call_custom(fd_open_to_read(*opt.file_stdin), RT_CONDITION__LESS_THAN_0, , RUN_RESULT_STDIN_FAILED);
+    _fdin = &in_rd;
   } else if (opt.sv_stdin.count) {
-    rt_call(run__create_pipe(&fds.in_rd, &fds.in_wr), RUN_RES_STDIN_FAILED);
-    _fdin = &fds.in_rd;
+    rt_call(fd_create_pipe(&in_rd, &cmd->io.in_wr), RUN_RESULT_STDIN_FAILED);
+    _fdin = &in_rd;
   }
   if (opt.fdout) {
     _fdout = opt.fdout;
   } else if (opt.file_stdout) {
-    fds.out_wr = rt_call_custom(fd__open_to_write(*opt.file_stdout), RT_CONDITION__LESS_THAN_0, , RUN_RES_STDOUT_FAILED);
-    _fdout = &fds.out_wr;
+    out_wr = rt_call_custom(fd_open_to_write(*opt.file_stdout), RT_CONDITION__LESS_THAN_0, , RUN_RESULT_STDOUT_FAILED);
+    _fdout = &out_wr;
   } else if (opt.sb_stdout) {
-    rt_call(run__create_pipe(&fds.out_rd, &fds.out_wr), RUN_RES_STDOUT_FAILED);
-    _fdout = &fds.out_wr;
+    rt_call(fd_create_pipe(&cmd->io.out_rd, &out_wr), RUN_RESULT_STDOUT_FAILED);
+    _fdout = &out_wr;
   }
   if (opt.fderr) {
     _fderr = opt.fderr;
   } else if (opt.file_stderr) {
-    fds.err_wr = rt_call_custom(fd__open_to_write(*opt.file_stderr), RT_CONDITION__LESS_THAN_0, , RUN_RES_STDERR_FAILED);
-    _fderr = &fds.err_wr;
+    err_wr = rt_call_custom(fd_open_to_write(*opt.file_stderr), RT_CONDITION__LESS_THAN_0, , RUN_RESULT_STDERR_FAILED);
+    _fderr = &err_wr;
   } else if (opt.sb_stderr) {
-    rt_call(run__create_pipe(&fds.err_rd, &fds.err_wr), RUN_RES_STDERR_FAILED);
-    _fderr = &fds.err_wr;
+    rt_call(fd_create_pipe(&cmd->io.err_rd, &err_wr), RUN_RESULT_STDERR_FAILED);
+    _fderr = &err_wr;
   }
 
-  run_cmd_append(cmd, (char *)NULL);
-  pid_t cpid = fork();
-  cmd->count -= 1;
-  if (cpid < 0) rt_return(RUN_RES_FORK_FAILED);
-  if (cpid == 0) {
-    if (_fdin && run__dup_to(*_fdin, STDIN_FILENO) != 0) _exit(RUN_EXEC_STDIN);
-    if (_fdout && run__dup_to(*_fdout, STDOUT_FILENO) != 0) _exit(RUN_EXEC_STDOUT);
-    if (_fderr && run__dup_to(*_fderr, STDERR_FILENO) != 0) _exit(RUN_EXEC_STDERR);
+  cmd->cpid = fork();
+  if (cmd->cpid < 0) rt_return(RUN_RESULT_FORK_FAILED);
+  if (cmd->cpid == 0) {
+    if (_fdin && fd_dup_to(*_fdin, STDIN_FILENO) != 0) _exit(RUN_EXIT_STATUS_STDIN);
+    if (_fdout && fd_dup_to(*_fdout, STDOUT_FILENO) != 0) _exit(RUN_EXIT_STATUS_STDOUT);
+    if (_fderr && fd_dup_to(*_fderr, STDERR_FILENO) != 0) _exit(RUN_EXIT_STATUS_STDERR);
     execvp(cmd->data[0], (char *const *)cmd->data);
     _exit(run__exec_failure_code(errno));
   }
-  fd__close(&fds.in_rd);
-  fd__close(&fds.out_wr);
-  fd__close(&fds.err_wr);
-  run__poll_input_output(&fds, opt);
-  rt_deferred_storage = run__wait_child(cpid);
+  fd_close(&in_rd);
+  fd_close(&out_wr);
+  fd_close(&err_wr);
+
+  if (opt.async) {
+    cmd = run_async_move(opt.async, cmd, opt.do_not_reset);
+  } else {
+    run__io_poll(&cmd->io);
+    rt_deferred_storage = run_cmd_wait(cmd);
+  }
 
 rt_defer_label:
   int saved_errno = errno;
+  cmd->result = rt_deferred_storage;
   if (!opt.do_not_reset) cmd->count = 0;
-  fd__close(&fds.in_rd);
-  fd__close(&fds.in_wr);
-  fd__close(&fds.out_rd);
-  fd__close(&fds.out_wr);
-  fd__close(&fds.err_rd);
-  fd__close(&fds.err_wr);
+  fd_close(&in_rd);
+  fd_close(&out_wr);
+  fd_close(&err_wr);
   errno = saved_errno;
-  return rt_deferred_storage;
+  return cmd->result;
 }
 #pragma pop_macro("RT_RTRN")
 
-#pragma pop_macro("RT_STORAGE")
-#pragma pop_macro("RT_ERROR_BITS")
+Run_Result run_cmd__wait(Run_Cmd *cmd, int flags) {
+  if (cmd->result != RUN_RESULT_RUNNING) return cmd->result;
+  for (;;) {
+    int wstatus = 0;
+    for (;;) {
+      int ret = waitpid(cmd->cpid, &wstatus, flags);
+      if (ret == 0) return RUN_RESULT_RUNNING;
+      if (ret > 0) break;
+      if (errno == EINTR) continue;
+      cmd->result = RUN_RESULT_WAIT_FAILED;
+      return cmd->result;
+    }
+    if (WIFSIGNALED(wstatus)) {
+      cmd->result = RUN_RESULT_SIGNALED;
+      cmd->signal = WTERMSIG(wstatus);
+      break;
+    }
+    if (WIFEXITED(wstatus)) {
+      cmd->exit_status = WEXITSTATUS(wstatus);
+      cmd->result = cmd->exit_status == 0 ? RUN_RESULT_FINISHED : RUN_RESULT_CMD_FAILED;
+      break;
+    }
+  }
+  fd_close(&cmd->io.in_wr);
+  fd_close(&cmd->io.out_rd);
+  fd_close(&cmd->io.err_rd);
+  return cmd->result;
+}
+
+Run_Cmd *run_async_move(Run_Async *async, Run_Cmd *cmd, bool copy_source) {
+  da_append(async, *cmd);
+  async->running_count += 1;
+  run_cmd_reset(cmd);
+  *da__reassign(cmd) = NULL;
+  cmd->capacity = 0;
+  cmd->count = 0;
+  Run_Cmd *async_cmd = async->data + (async->count - 1);
+  if (copy_source) run_cmd_append_many_n(cmd, async_cmd->data, async_cmd->count);
+  return async_cmd;
+}
+
+void run_async_poll(Run_Async *async) {
+  bool skip = true;
+  da_foreach(*async, cmd) {
+    if (cmd->io.in_wr != FD_INVALID || cmd->io.out_rd != FD_INVALID || cmd->io.err_rd != FD_INVALID) {
+      skip = false;
+      break;
+    }
+  }
+  if (skip) return;
+  size_t count = async->count * 3;
+  struct pollfd poll_fds[count];
+  void *data[count];
+  da_foreach(*async, cmd) {
+    size_t offset = cmd_index * 3;
+    poll_fds[offset + 0] = (struct pollfd){.fd = cmd->io.in_wr, .events = POLLOUT};
+    data[offset + 0] = &cmd->io.sv_stdin;
+    poll_fds[offset + 1] = (struct pollfd){.fd = cmd->io.out_rd, .events = POLLIN};
+    data[offset + 1] = cmd->io.sb_stdout;
+    poll_fds[offset + 2] = (struct pollfd){.fd = cmd->io.err_rd, .events = POLLIN};
+    data[offset + 2] = cmd->io.sb_stderr;
+  }
+  run__poll(count, poll_fds, data);
+  da_foreach(*async, cmd) {
+    cmd->io.in_wr = FD_INVALID;
+    cmd->io.out_rd = FD_INVALID;
+    cmd->io.err_rd = FD_INVALID;
+  }
+}
+
+static Run_Cmd *run_async__wait_next(Run_Async *async) {
+  if (!async->running_count) return NULL;
+
+  bool polling = false, sigpipe_ignore = false;
+  size_t poll_fds_count = async->count * 3;
+  struct pollfd poll_fds[poll_fds_count];
+  Fd *poll_fds_ptrs[poll_fds_count];
+  void *poll_fds_data[poll_fds_count];
+  da_foreach(*async, cmd) {
+    size_t offset = cmd_index * 3;
+    if (!polling) polling = cmd->io.in_wr != FD_INVALID || cmd->io.out_rd != FD_INVALID || cmd->io.err_rd != FD_INVALID;
+    if (!sigpipe_ignore) sigpipe_ignore = cmd->io.in_wr != FD_INVALID;
+    poll_fds_ptrs[offset + 0] = &cmd->io.in_wr;
+    poll_fds[offset + 0] = (struct pollfd){.fd = cmd->io.in_wr, .events = POLLOUT};
+    poll_fds_data[offset + 0] = &cmd->io.sv_stdin;
+
+    poll_fds_ptrs[offset + 1] = &cmd->io.out_rd;
+    poll_fds[offset + 1] = (struct pollfd){.fd = cmd->io.out_rd, .events = POLLIN};
+    poll_fds_data[offset + 1] = cmd->io.sb_stdout;
+
+    poll_fds_ptrs[offset + 2] = &cmd->io.err_rd;
+    poll_fds[offset + 2] = (struct pollfd){.fd = cmd->io.err_rd, .events = POLLIN};
+    poll_fds_data[offset + 2] = cmd->io.sb_stderr;
+  }
+  char poll_buf[PIPE_BUF];
+  struct sigaction ign = {0}, old = {0};
+  if (sigpipe_ignore) {
+    ign.sa_handler = SIG_IGN;
+    sigemptyset(&ign.sa_mask);
+    if (sigaction(SIGPIPE, &ign, &old) < 0) {
+      sigpipe_ignore = false;
+    }
+  }
+
+  Run_Cmd *result = NULL;
+
+  for (;;) {
+    if (polling) {
+      if (poll(poll_fds, poll_fds_count, 0) < 0) {
+        if (errno != EINTR) polling = false;
+        goto poll_break;
+      }
+      for (size_t index = 0; index < poll_fds_count; index += 1) {
+        struct pollfd *poll_fd = poll_fds + index;
+        if (poll_fd->fd == FD_INVALID) continue;
+        if (poll_fd->events == POLLOUT) {
+          String_View *input = poll_fds_data[index];
+          if (!run__poll_input(poll_fd->fd, input, poll_fd->revents)) {
+            fd_close(poll_fds_ptrs[index]);
+            poll_fd->fd = FD_INVALID;
+          }
+        } else if (poll_fd->events == POLLIN) {
+          String_Builder *output = poll_fds_data[index];
+          if (!run__poll_output(poll_fd->fd, poll_buf, output, poll_fd->revents)) {
+            fd_close(poll_fds_ptrs[index]);
+            poll_fd->fd = FD_INVALID;
+          }
+        }
+      }
+      polling = false;
+      for (size_t index = 0; index < poll_fds_count; index += 1) {
+        if (poll_fds[index].fd == FD_INVALID) continue;
+        polling = true;
+        break;
+      }
+    poll_break:
+    }
+
+    size_t running = 0;
+    for (size_t index = 0; index < async->count; index += 1) {
+      Run_Cmd *cmd = async->data + index;
+      if (cmd->result != RUN_RESULT_RUNNING) continue;
+      if (cmd->io.in_wr != FD_INVALID || cmd->io.out_rd != FD_INVALID || cmd->io.err_rd != FD_INVALID) continue;
+      run_cmd_wait(cmd, WNOHANG);
+      if (cmd->result == RUN_RESULT_RUNNING) {
+        running += 1;
+        continue;
+      }
+      async->running_count -= 1;
+      result = cmd;
+      break;
+    }
+    if (result != NULL || !running) break;
+
+    nanosleep(&(struct timespec){.tv_nsec = 1000000}, NULL);
+  }
+
+  if (sigpipe_ignore) sigaction(SIGPIPE, &old, NULL);
+
+  return result;
+}
+
+int run_async_wait(Run_Async *async) {
+  int result = 0;
+  while (async->running_count) {
+    Run_Cmd *cmd = run_async__wait_next(async);
+    if (result != 0) continue;
+    if (!cmd) continue;
+    if (cmd->result != RUN_RESULT_FINISHED) result = -1;
+  }
+  run_async_reset(async);
+  return result;
+}
+
+static size_t run__nprocs(void) {
+  long cpus = sysconf(_SC_NPROCESSORS_ONLN);
+  return cpus > 0 ? cpus : 0;
+}
+
+int run_async_wait_if_max_reached(Run_Async *async, size_t max_count) {
+  if (max_count == 0) max_count = run__nprocs();
+  if (max_count == 0) max_count = 4;
+  int result = 0;
+  while (async->running_count >= max_count) {
+    Run_Cmd *cmd = run_async__wait_next(async);
+    if (result != 0) continue;
+    if (!cmd) continue;
+    if (cmd->result != RUN_RESULT_FINISHED) result = -1;
+  }
+  return result;
+}
 
 #endif // RUN_IMPL_C
 

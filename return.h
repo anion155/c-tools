@@ -19,9 +19,16 @@
 #define rt_unwrap_error(err, ...) ((err) >> (DEFAULT_ARG1(RT_ERROR_BITS, __VA_ARGS__)))
 #define rt_get_error(err, ...) ((err) & ((1 << (DEFAULT_ARG1(RT_ERROR_BITS, __VA_ARGS__))) - 1))
 
-#define rt_create_error__wrap(err, code, ...) rt_wrap_error(err, code __VA_OPT__(, ) __VA_ARGS__)
+#define rt_create_error__err(err, code, ...) err
+#define rt_create_error__code(err, code, ...) code
+#define rt_create_error__errno(err, code, ...) errno
+#define rt_create_error__wrap_err(err, code, ...) rt_wrap_error(err, code __VA_OPT__(, ) __VA_ARGS__)
 #define rt_create_error__wrap_errno(err, code, ...) rt_wrap_error(errno, code __VA_OPT__(, ) __VA_ARGS__)
-#define rt_create_error(err, code, ...) CONCAT(rt_create_error_, DEFAULT_ARG2(_wrap, __VA_ARGS__))(err, code __VA_OPT__(, ) __VA_ARGS__)
+#define RT_DEFAULT_CREATE_ERROR_METHOD _code
+#ifndef RT_CREATE_ERROR_METHOD
+#  define RT_CREATE_ERROR_METHOD RT_DEFAULT_CREATE_ERROR_METHOD
+#endif
+#define rt_create_error(err, code, ...) CONCAT(rt_create_error_, DEFAULT_ARG2(RT_CREATE_ERROR_METHOD, __VA_ARGS__))(err, code __VA_OPT__(, ) __VA_ARGS__)
 
 #define DEFINE_RT_STORAGE(Type, name) [[maybe_unused]] static thread_local Type name = 0
 DEFINE_RT_STORAGE(int, rt_int);
