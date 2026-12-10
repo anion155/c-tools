@@ -183,11 +183,13 @@ size_t sb_append_f64pair_canonical_number_fmt(String_Builder *sb, f64pair_canoni
 #define RYU_GENERIC_INTRINSICS_IMPL
 #define RYU_GENERIC_IMPL
 
-#include <abort.h>
 #define STR_IMPL
-#include <str.h>
 #define FLOATS_IMPL
+
+#include <abort.h>
 #include <floats.h>
+#include <str.h>
+#include <str_integers.h>
 
 #define sb___mantissa_type(binary_width) typeof((struct floating_decimal_f##binary_width){0}.mantissa)
 

@@ -1,186 +1,204 @@
 #ifdef C_TOOLS_ALL
-#define C_TOOLS_DEFINES
-#define C_TOOLS_RETURN
-#define C_TOOLS_ABORT
-#define C_TOOLS_FLOATS
-#define C_TOOLS_DA
-#define C_TOOLS_STR
-#define C_TOOLS_STR_INTEGERS
-#define C_TOOLS_STR_FLOATS
-#define C_TOOLS_STR_NUMBERS
-#define C_TOOLS_STR_UTF8_GRAPHEMES
-#define C_TOOLS_STR_UTF
-#define C_TOOLS_FS_PATH
-#define C_TOOLS_FS
-#define C_TOOLS_NANOID
-#define C_TOOLS_CLI
-#define C_TOOLS_CLI_ARGS
-#define C_TOOLS_RUN
+#  define C_TOOLS_DEFINES
+#  define C_TOOLS_ABORT
+#  define C_TOOLS_CLI
+#  define C_TOOLS_DA
+#  define C_TOOLS_STR
+#  define C_TOOLS_CLI_ARGS
+#  define C_TOOLS_FLOATS
+#  define C_TOOLS_FS_PATH
+#  define C_TOOLS_FS
+#  define C_TOOLS_NANOID
+#  define C_TOOLS_RC
+#  define C_TOOLS_RETURN
+#  define C_TOOLS_RUN
+#  define C_TOOLS_STR_INTEGERS
+#  define C_TOOLS_STR_FLOATS
+#  define C_TOOLS_STR_NUMBERS
+#  define C_TOOLS_STR_UTF8_GRAPHEMES
+#  define C_TOOLS_STR_UTF
 #endif // C_TOOLS_ALL
-
 #ifdef C_TOOLS_SCRIPT_GROUP
-#define C_TOOLS_BASIC_GROUP
-#define C_TOOLS_FS_PATH
-#define C_TOOLS_FS
-#define C_TOOLS_CLI_GROUP
-#define C_TOOLS_RUN
+#  define C_TOOLS_DEFINES
+#  define C_TOOLS_ABORT
+#  define C_TOOLS_DA
+#  define C_TOOLS_STR
+#  define C_TOOLS_FLOATS
+#  define C_TOOLS_STR_INTEGERS
+#  define C_TOOLS_STR_FLOATS
+#  define C_TOOLS_STR_NUMBERS
+#  define C_TOOLS_BASIC_GROUP
+#  define C_TOOLS_CLI
+#  define C_TOOLS_CLI_ARGS
+#  define C_TOOLS_CLI_GROUP
+#  define C_TOOLS_FS_PATH
+#  define C_TOOLS_FS
+#  define C_TOOLS_RETURN
+#  define C_TOOLS_RUN
 #endif // C_TOOLS_SCRIPT_GROUP
-
 #ifdef C_TOOLS_CLI_GROUP
-#define C_TOOLS_BASIC_GROUP
-#define C_TOOLS_CLI
-#define C_TOOLS_CLI_ARGS
+#  define C_TOOLS_DEFINES
+#  define C_TOOLS_ABORT
+#  define C_TOOLS_DA
+#  define C_TOOLS_STR
+#  define C_TOOLS_FLOATS
+#  define C_TOOLS_STR_INTEGERS
+#  define C_TOOLS_STR_FLOATS
+#  define C_TOOLS_STR_NUMBERS
+#  define C_TOOLS_BASIC_GROUP
+#  define C_TOOLS_CLI
+#  define C_TOOLS_CLI_ARGS
 #endif // C_TOOLS_CLI_GROUP
-
-#ifdef C_TOOLS_BASIC_GROUP
-#define C_TOOLS_DEFINES
-#define C_TOOLS_ABORT
-#define C_TOOLS_DA
-#define C_TOOLS_STR_GROUP
-#endif // C_TOOLS_BASIC_GROUP
-
 #ifdef C_TOOLS_STR_GROUP
-#define C_TOOLS_STR
-#define C_TOOLS_STR_INTEGERS
-#define C_TOOLS_STR_FLOATS
-#define C_TOOLS_STR_NUMBERS
-#define C_TOOLS_STR_UTF
-#define C_TOOLS_STR_UTF8_GRAPHEMES
+#  define C_TOOLS_DEFINES
+#  define C_TOOLS_ABORT
+#  define C_TOOLS_DA
+#  define C_TOOLS_STR
+#  define C_TOOLS_FLOATS
+#  define C_TOOLS_STR_INTEGERS
+#  define C_TOOLS_STR_FLOATS
+#  define C_TOOLS_STR_NUMBERS
+#  define C_TOOLS_STR_UTF8_GRAPHEMES
+#  define C_TOOLS_STR_UTF
 #endif // C_TOOLS_STR_GROUP
-
-#ifdef C_TOOLS_RUN
-#define C_TOOLS_DA
-#define C_TOOLS_RETURN
-#endif // C_TOOLS_RUN
-
-#ifdef C_TOOLS_CLI_ARGS
-#define C_TOOLS_DA
-#define C_TOOLS_STR
-#define C_TOOLS_ABORT
-#endif // C_TOOLS_CLI_ARGS
-
-#ifdef C_TOOLS_CLI
-#define C_TOOLS_DEFINES
-#endif // C_TOOLS_CLI
-
-#ifdef C_TOOLS_NANOID
-#define C_TOOLS_STR
-#endif // C_TOOLS_NANOID
-
-#ifdef C_TOOLS_FS
-#define C_TOOLS_FS_PATH
-#endif // C_TOOLS_FS
-
-#ifdef C_TOOLS_FS_PATH
-#define C_TOOLS_DA
-#define C_TOOLS_DEFINES
-#define C_TOOLS_STR
-#endif // C_TOOLS_FS_PATH
-
+#ifdef C_TOOLS_BASIC_GROUP
+#  define C_TOOLS_DEFINES
+#  define C_TOOLS_ABORT
+#  define C_TOOLS_DA
+#  define C_TOOLS_STR
+#  define C_TOOLS_FLOATS
+#  define C_TOOLS_STR_INTEGERS
+#  define C_TOOLS_STR_FLOATS
+#  define C_TOOLS_STR_NUMBERS
+#endif // C_TOOLS_BASIC_GROUP
 #ifdef C_TOOLS_STR_UTF
-#define C_TOOLS_STR
+#  define C_TOOLS_STR
+#  define C_TOOLS_STR_UTF8_GRAPHEMES
 #endif // C_TOOLS_STR_UTF
-
 #ifdef C_TOOLS_STR_UTF8_GRAPHEMES
-#define C_TOOLS_DA
+#  define C_TOOLS_DA
 #endif // C_TOOLS_STR_UTF8_GRAPHEMES
-
 #ifdef C_TOOLS_STR_NUMBERS
-#define C_TOOLS_STR_FLOATS
-#define C_TOOLS_STR_INTEGERS
+#  define C_TOOLS_STR
+#  define C_TOOLS_STR_FLOATS
+#  define C_TOOLS_STR_INTEGERS
 #endif // C_TOOLS_STR_NUMBERS
-
 #ifdef C_TOOLS_STR_FLOATS
-#define C_TOOLS_DEFINES
-#define C_TOOLS_FLOATS
-#define C_TOOLS_STR
-#define C_TOOLS_ABORT
+#  define C_TOOLS_DEFINES
+#  define C_TOOLS_FLOATS
+#  define C_TOOLS_STR
+#  define C_TOOLS_ABORT
+#  define C_TOOLS_STR_INTEGERS
 #endif // C_TOOLS_STR_FLOATS
-
 #ifdef C_TOOLS_STR_INTEGERS
-#define C_TOOLS_DEFINES
-#define C_TOOLS_STR
-#define C_TOOLS_ABORT
+#  define C_TOOLS_DEFINES
+#  define C_TOOLS_STR
+#  define C_TOOLS_ABORT
 #endif // C_TOOLS_STR_INTEGERS
-
-#ifdef C_TOOLS_STR
-#define C_TOOLS_DA
-#endif // C_TOOLS_STR
-
-#ifdef C_TOOLS_DA
-#define C_TOOLS_ABORT
-#define C_TOOLS_DEFINES
-#endif // C_TOOLS_DA
-
+#ifdef C_TOOLS_RUN
+#  define C_TOOLS_DA
+#  define C_TOOLS_FS_PATH
+#  define C_TOOLS_STR
+#  define C_TOOLS_RETURN
+#endif // C_TOOLS_RUN
+#ifdef C_TOOLS_RETURN
+#  define C_TOOLS_DEFINES
+#endif // C_TOOLS_RETURN
+#ifdef C_TOOLS_RC
+#  define C_TOOLS_ABORT
+#  define C_TOOLS_DA
+#  define C_TOOLS_DEFINES
+#endif // C_TOOLS_RC
+#ifdef C_TOOLS_NANOID
+#  define C_TOOLS_STR
+#endif // C_TOOLS_NANOID
+#ifdef C_TOOLS_FS
+#  define C_TOOLS_FS_PATH
+#endif // C_TOOLS_FS
+#ifdef C_TOOLS_FS_PATH
+#  define C_TOOLS_DA
+#  define C_TOOLS_DEFINES
+#  define C_TOOLS_STR
+#endif // C_TOOLS_FS_PATH
 #ifdef C_TOOLS_FLOATS
-#define C_TOOLS_DEFINES
-#define C_TOOLS_ABORT
+#  define C_TOOLS_DEFINES
+#  define C_TOOLS_ABORT
 #endif // C_TOOLS_FLOATS
-
+#ifdef C_TOOLS_CLI_ARGS
+#  define C_TOOLS_DA
+#  define C_TOOLS_STR
+#  define C_TOOLS_ABORT
+#endif // C_TOOLS_CLI_ARGS
+#ifdef C_TOOLS_STR
+#  define C_TOOLS_DA
+#endif // C_TOOLS_STR
+#ifdef C_TOOLS_DA
+#  define C_TOOLS_ABORT
+#  define C_TOOLS_DEFINES
+#endif // C_TOOLS_DA
+#ifdef C_TOOLS_CLI
+#  define C_TOOLS_DEFINES
+#endif // C_TOOLS_CLI
 #ifdef C_TOOLS_ABORT
-#define C_TOOLS_DEFINES
+#  define C_TOOLS_DEFINES
 #endif // C_TOOLS_ABORT
 
-#ifdef C_TOOLS_RETURN
-#define C_TOOLS_DEFINES
-#endif // C_TOOLS_RETURN
-
-
 #ifdef C_TOOLS_IMPL
-
-#ifdef C_TOOLS_FLOATS
-#define FLOATS_IMPL
-#endif // C_TOOLS_FLOATS
-
-#ifdef C_TOOLS_STR
-#define STR_IMPL
-#endif // C_TOOLS_STR
-
-#ifdef C_TOOLS_STR_INTEGERS
-#define STR_INTEGERS_IMPL
-#endif // C_TOOLS_STR_INTEGERS
-
-#ifdef C_TOOLS_STR_FLOATS
-#define STR_FLOATS_IMPL
-#endif // C_TOOLS_STR_FLOATS
-
-#ifdef C_TOOLS_STR_NUMBERS
-#define STR_NUMBERS_IMPL
-#endif // C_TOOLS_STR_NUMBERS
-
-#ifdef C_TOOLS_STR_UTF8_GRAPHEMES
-#define STR_UTF8_GRAPHEMES_IMPL
-#endif // C_TOOLS_STR_UTF8_GRAPHEMES
-
-#ifdef C_TOOLS_STR_UTF
-#define STR_UTF_IMPL
-#endif // C_TOOLS_STR_UTF
-
-#ifdef C_TOOLS_FS_PATH
-#define FS_PATH_IMPL
-#endif // C_TOOLS_FS_PATH
-
-#ifdef C_TOOLS_FS
-#define FS_IMPL
-#endif // C_TOOLS_FS
-
-#ifdef C_TOOLS_NANOID
-#define NANOID_IMPL
-#endif // C_TOOLS_NANOID
-
-#ifdef C_TOOLS_CLI
-#define CLI_IMPL
-#endif // C_TOOLS_CLI
-
-#ifdef C_TOOLS_CLI_ARGS
-#define CLI_ARGS_IMPL
-#endif // C_TOOLS_CLI_ARGS
-
-#ifdef C_TOOLS_RUN
-#define RUN_IMPL
-#endif // C_TOOLS_RUN
+#  ifdef C_TOOLS_DEFINES
+#    define DEFINES_IMPL
+#  endif // C_TOOLS_DEFINES
+#  ifdef C_TOOLS_ABORT
+#    define ABORT_IMPL
+#  endif // C_TOOLS_ABORT
+#  ifdef C_TOOLS_CLI
+#    define CLI_IMPL
+#  endif // C_TOOLS_CLI
+#  ifdef C_TOOLS_DA
+#    define DA_IMPL
+#  endif // C_TOOLS_DA
+#  ifdef C_TOOLS_STR
+#    define STR_IMPL
+#  endif // C_TOOLS_STR
+#  ifdef C_TOOLS_CLI_ARGS
+#    define CLI_ARGS_IMPL
+#  endif // C_TOOLS_CLI_ARGS
+#  ifdef C_TOOLS_FLOATS
+#    define FLOATS_IMPL
+#  endif // C_TOOLS_FLOATS
+#  ifdef C_TOOLS_FS_PATH
+#    define FS_PATH_IMPL
+#  endif // C_TOOLS_FS_PATH
+#  ifdef C_TOOLS_FS
+#    define FS_IMPL
+#  endif // C_TOOLS_FS
+#  ifdef C_TOOLS_NANOID
+#    define NANOID_IMPL
+#  endif // C_TOOLS_NANOID
+#  ifdef C_TOOLS_RC
+#    define RC_IMPL
+#  endif // C_TOOLS_RC
+#  ifdef C_TOOLS_RETURN
+#    define RETURN_IMPL
+#  endif // C_TOOLS_RETURN
+#  ifdef C_TOOLS_RUN
+#    define RUN_IMPL
+#  endif // C_TOOLS_RUN
+#  ifdef C_TOOLS_STR_INTEGERS
+#    define STR_INTEGERS_IMPL
+#  endif // C_TOOLS_STR_INTEGERS
+#  ifdef C_TOOLS_STR_FLOATS
+#    define STR_FLOATS_IMPL
+#  endif // C_TOOLS_STR_FLOATS
+#  ifdef C_TOOLS_STR_NUMBERS
+#    define STR_NUMBERS_IMPL
+#  endif // C_TOOLS_STR_NUMBERS
+#  ifdef C_TOOLS_STR_UTF8_GRAPHEMES
+#    define STR_UTF8_GRAPHEMES_IMPL
+#  endif // C_TOOLS_STR_UTF8_GRAPHEMES
+#  ifdef C_TOOLS_STR_UTF
+#    define STR_UTF_IMPL
+#  endif // C_TOOLS_STR_UTF
 #endif // C_TOOLS_IMPL
-
 
 #if defined(C_TOOLS_DEFINES) && !defined(C_TOOLS_DEFINES_H)
 #define C_TOOLS_DEFINES_H
@@ -319,86 +337,6 @@
 #endif // DEFINES_H
 #endif // C_TOOLS_DEFINES
 
-
-#if defined(C_TOOLS_RETURN) && !defined(C_TOOLS_RETURN_H)
-#define C_TOOLS_RETURN_H
-#ifndef RETURN_H
-#define RETURN_H
-
-#include <errno.h>
-#include <unistd.h>
-
-#define RT_DEFAULT_ERROR_BITS 3
-#ifndef RT_ERROR_BITS
-#  define RT_ERROR_BITS RT_DEFAULT_ERROR_BITS
-#endif
-
-#define rt_deferred_storage _result
-#define rt_defer_label _defer
-#define rt_defer_init(...) DEFAULT_ARG1(int, __VA_ARGS__) rt_deferred_storage = DEFAULT_ARG2({0}, __VA_ARGS__)
-#define rt_defer_return(code) ({ rt_deferred_storage = (code); goto rt_defer_label; })
-
-#define rt_wrap_error(err, code, ...) (((err) * (1 << (DEFAULT_ARG1(RT_ERROR_BITS, __VA_ARGS__)))) | (code))
-#define rt_unwrap_error(err, ...) ((err) >> (DEFAULT_ARG1(RT_ERROR_BITS, __VA_ARGS__)))
-#define rt_get_error(err, ...) ((err) & ((1 << (DEFAULT_ARG1(RT_ERROR_BITS, __VA_ARGS__))) - 1))
-
-#define rt_create_error__err(err, code, ...) err
-#define rt_create_error__code(err, code, ...) code
-#define rt_create_error__errno(err, code, ...) errno
-#define rt_create_error__wrap_err(err, code, ...) rt_wrap_error(err, code __VA_OPT__(, ) __VA_ARGS__)
-#define rt_create_error__wrap_errno(err, code, ...) rt_wrap_error(errno, code __VA_OPT__(, ) __VA_ARGS__)
-#define RT_DEFAULT_CREATE_ERROR_METHOD _code
-#ifndef RT_CREATE_ERROR_METHOD
-#  define RT_CREATE_ERROR_METHOD RT_DEFAULT_CREATE_ERROR_METHOD
-#endif
-#define rt_create_error(err, code, ...) CONCAT(rt_create_error_, DEFAULT_ARG2(RT_CREATE_ERROR_METHOD, __VA_ARGS__))(err, code __VA_OPT__(, ) __VA_ARGS__)
-
-#define DEFINE_RT_STORAGE(Type, name) [[maybe_unused]] static thread_local Type name = 0
-DEFINE_RT_STORAGE(int, rt_int);
-DEFINE_RT_STORAGE(ssize_t, rt_size);
-
-#define RT_STORAGE__INT rt_int
-#define RT_STORAGE__SIZE rt_size
-#define RT_DEFAULT_STORAGE RT_STORAGE__INT
-#ifndef RT_STORAGE
-#  define RT_STORAGE RT_DEFAULT_STORAGE
-#endif
-
-#define RT_CONDITION__NOT_0 RT_STORAGE != 0
-#define RT_CONDITION__LESS_THAN_0 RT_STORAGE < 0
-#define RT_DEFAULT_CONDITION RT_CONDITION__NOT_0
-#ifndef RT_CONDITION
-#  define RT_CONDITION RT_DEFAULT_CONDITION
-#endif
-
-#define RT_RTRN__RETURN return RT_STORAGE
-#define RT_RTRN__DEFER rt_defer_return(RT_STORAGE)
-#define RT_RTRN__EXIT _exit(RT_STORAGE)
-#define RT_DEFAULT_RTRN RT_RTRN__RETURN
-#ifndef RT_RTRN
-#  define RT_RTRN RT_DEFAULT_RTRN
-#endif
-
-#define rt_return_custom(value, rtrn, ...) (RT_STORAGE = (value), ({                                                              \
-                                              VA_OPT((RT_STORAGE) = (rt_create_error((RT_STORAGE), __VA_ARGS__)), , __VA_ARGS__); \
-                                              DEFAULT(RT_RTRN, rtrn);                                                             \
-                                            }))
-#define rt_return(value, ...) rt_return_custom(value, RT_RTRN __VA_OPT__(, ) __VA_ARGS__)
-
-#define rt_call_custom(call, condition, rtrn, ...) (RT_STORAGE = (call),                                                                    \
-                                                    ({                                                                                      \
-                                                      if (DEFAULT(RT_CONDITION, condition)) {                                               \
-                                                        VA_OPT((RT_STORAGE) = (rt_create_error((RT_STORAGE), __VA_ARGS__)), , __VA_ARGS__); \
-                                                        DEFAULT(RT_RTRN, rtrn);                                                             \
-                                                      }                                                                                     \
-                                                    }),                                                                                     \
-                                                    (RT_STORAGE))
-#define rt_call(call, ...) rt_call_custom(call, RT_CONDITION, RT_RTRN __VA_OPT__(, ) __VA_ARGS__)
-
-#endif // RETURN_H
-#endif // C_TOOLS_RETURN
-
-
 #if defined(C_TOOLS_ABORT) && !defined(C_TOOLS_ABORT_H)
 #define C_TOOLS_ABORT_H
 #ifndef ABORT_H
@@ -440,715 +378,68 @@ static inline void panicf(const char *file, int line, const char *label, const c
 #endif // ABORT_H
 #endif // C_TOOLS_ABORT
 
+#if defined(C_TOOLS_CLI) && !defined(C_TOOLS_CLI_H)
+#define C_TOOLS_CLI_H
+#ifndef CLI_H
+#define CLI_H
 
-#if defined(C_TOOLS_FLOATS) && !defined(C_TOOLS_FLOATS_H)
-#define C_TOOLS_FLOATS_H
-#ifndef FLOATS_H
-#define FLOATS_H
+#include <stdlib.h>
 
-#include <float.h>
-#include <stdint.h>
-#include <string.h>
+#define CLI_ESC "\x1b["
 
-#define FLOATS_LD_KIND_F64 0
-#define FLOATS_LD_KIND_F80 1
-#define FLOATS_LD_KIND_F128 2
-#define FLOATS_LD_KIND_F64PAIR 3
+#define CLI_RESET CLI_ESC "0m"
+#define CLI_BOLD CLI_ESC "1m"
+#define CLI_DIM CLI_ESC "2m"
 
-#if defined(_MSC_VER) || defined(_WIN32)
-#  define FLOATS_LD_KIND FLOATS_LD_KIND_F64
-#elif defined(__APPLE__) && (defined(__arm64__) || defined(__aarch64__))
-#  define FLOATS_LD_KIND FLOATS_LD_KIND_F64
-#elif defined(__ppc64__) || defined(__PPC64__) || defined(_ARCH_PPC)
-#  if defined(__LONG_DOUBLE_128__) && !defined(__IEEE_FLOAT__)
-#    define FLOATS_LD_KIND FLOATS_LD_KIND_F64PAIR
-#  elif defined(__IEEE_FLOAT__)
-#    define FLOATS_LD_KIND FLOATS_LD_KIND_F128
-#  else
-#    error "Unsupported or unknown long double architecture."
-#  endif
-#elif defined(__i386__) || defined(__x86_64__)
-#  define FLOATS_LD_KIND FLOATS_LD_KIND_F80
-#elif defined(__aarch64__) || defined(__riscv) || defined(__sparc__)
-#  define FLOATS_LD_KIND FLOATS_LD_KIND_F128
-#elif LDBL_MANT_DIG == 53
-#  define FLOATS_LD_KIND FLOATS_LD_KIND_F64
-#elif LDBL_MANT_DIG == 64
-#  define FLOATS_LD_KIND FLOATS_LD_KIND_F80
-#elif LDBL_MANT_DIG == 113
-#  define FLOATS_LD_KIND FLOATS_LD_KIND_F128
-#elif LDBL_MANT_DIG == 106
-#  define FLOATS_LD_KIND FLOATS_LD_KIND_F64PAIR
+#define CLI_FG_RED CLI_ESC "31m"
+#define CLI_FG_GREEN CLI_ESC "32m"
+#define CLI_FG_YELLOW CLI_ESC "33m"
+#define CLI_FG_BLACK CLI_ESC "38;2;0;0;0m"
+#define CLI_FG_WHITE CLI_ESC "37m"
+
+#define CLI_BG_RED CLI_ESC "41m"
+#define CLI_BG_GREEN CLI_ESC "42m"
+#define CLI_BG_YELLOW CLI_ESC "43m"
+#define CLI_BG_BLUE CLI_ESC "44m"
+#define CLI_BG_MAGENTA CLI_ESC "45m"
+#define CLI_BG_CYAN CLI_ESC "46m"
+
+#define CLI_MOVE_CURSOR_UP(lines) CLI_ESC STRINGIFY(lines) "A"
+
+typedef struct cli_term_size {
+  size_t cols;
+  size_t rows;
+} cli_term_size;
+
+cli_term_size cli_get_window_size();
+
+#endif // CLI_H
+#if defined(CLI_IMPL) && !defined(CLI_IMPL_C)
+#define CLI_IMPL_C
+
+#ifdef _WIN32
+#  include <windows.h>
 #else
-#  error "Unsupported or unknown long double architecture."
+#  include <sys/ioctl.h>
+#  include <unistd.h>
 #endif
 
-#pragma pack(push, 1)
-typedef struct f16_canonical_t {
-  uint16_t bits;
-} f16_canonical_t;
-typedef struct f80_canonical_t {
-  uint64_t mantissa;
-  uint16_t exponent_sign;
-} f80_canonical_t;
-typedef union f128_canonical_t {
-  __uint128_t bits;
-  struct {
-    uint64_t low;
-    uint64_t high;
-  };
-} f128_canonical_t;
-typedef union f64pair_canonical_t {
-  struct {
-    double head;
-    double tail;
-  };
-  struct {
-    uint64_t low;
-    uint64_t high;
-  };
-  __uint128_t bits;
-} f64pair_canonical_t;
-#pragma pack(pop)
-_Static_assert(sizeof(f16_canonical_t) == 2, "Canonical f16 struct must be 2 bytes");
-_Static_assert(sizeof(f80_canonical_t) == 10, "Canonical f80 struct must be 10 bytes");
-_Static_assert(sizeof(f128_canonical_t) == 16, "Canonical f128 struct must be 16 bytes");
-_Static_assert(sizeof(f64pair_canonical_t) == 16, "Canonical f64pair struct must be 16 bytes");
-
-#if defined(__FLT16_MAX__)
-typedef _Float16 f16_t;
+cli_term_size cli_get_window_size() {
+#ifdef _WIN32
+  CONSOLE_SCREEN_BUFFER_INFO csbi;
+  GetConsoleScreenBufferInfo(GetStdHandle(STD_OUTPUT_HANDLE), &csbi);
+  return (cli_term_size){
+      csbi.srWindow.Right - csbi.srWindow.Left + 1,
+      csbi.srWindow.Bottom - csbi.srWindow.Top + 1};
 #else
-typedef f16_canonical_t f16_t;
-#endif
-typedef float f32_t;
-typedef double f64_t;
-#if FLOATS_LD_KIND == FLOATS_LD_KIND_F64
-typedef f80_canonical_t f80_t;
-typedef f128_canonical_t f128_t;
-typedef f64pair_canonical_t f64pair_t;
-typedef double fld_canonical_t;
-#elif FLOATS_LD_KIND == FLOATS_LD_KIND_F80
-typedef long double f80_t;
-typedef f128_canonical_t f128_t;
-typedef f64pair_canonical_t f64pair_t;
-typedef f80_canonical_t fld_canonical_t;
-#elif FLOATS_LD_KIND == FLOATS_LD_KIND_F128
-typedef f80_canonical_t f80_t;
-typedef long double f128_t;
-typedef f64pair_canonical_t f64pair_t;
-typedef f128_canonical_t fld_canonical_t;
-#elif FLOATS_LD_KIND == FLOATS_LD_KIND_F64PAIR
-typedef f80_canonical_t f80_t;
-typedef f128_canonical_t f128_t;
-typedef long double f64pair_t;
-typedef f64pair_canonical_t fld_canonical_t;
-#else
-#  error "Unsupported or unknown long double architecture."
-#endif
-
-static inline f16_canonical_t f16_canonical_identity(f16_canonical_t value) { return value; }
-#if defined(__FLT16_MAX__)
-f16_canonical_t f16_canonical_from_native(_Float16 value);
-#  define F16__CANONICAL_FROM_NATIVE_CASE _Float16 : f16_canonical_from_native,
-#else
-f16_canonical_t f16_canonical_from_native(float value);
-#  define F16__CANONICAL_FROM_NATIVE_CASE
-#endif
-f16_canonical_t f16_canonical_from_float(float value);
-f16_canonical_t f16_canonical_from_double(double value);
-f16_canonical_t f16_canonical_from_long_double(long double value);
-f16_canonical_t f16_canonical_from_f80_canonical(f80_canonical_t value);
-f16_canonical_t f16_canonical_from_f128_canonical(f128_canonical_t value);
-f16_canonical_t f16_canonical_from_f64pair_canonical(f64pair_canonical_t value);
-// clang-format off
-#define f16_canonical_from(value) _Generic((value),            \
-    F16__CANONICAL_FROM_NATIVE_CASE                            \
-    float: f16_canonical_from_float,                           \
-    double: f16_canonical_from_double,                         \
-    long double: f16_canonical_from_long_double,               \
-    f16_canonical_t: f16_canonical_identity,                   \
-    f80_canonical_t: f16_canonical_from_f80_canonical,         \
-    f128_canonical_t: f16_canonical_from_f128_canonical,       \
-    f64pair_canonical_t: f16_canonical_from_f64pair_canonical)((value))
-// clang-format on
-#if defined(__FLT16_MAX__)
-_Float16 f16_canonical_to_half(f16_canonical_t value);
-#  define F16__CANONICAL_TO_HALF_CASE _Float16 : f16_canonical_to_half,
-#else
-#  define F16__CANONICAL_TO_HALF_CASE
-#endif
-float f16_canonical_to_float(f16_canonical_t value);
-double f16_canonical_to_double(f16_canonical_t value);
-long double f16_canonical_to_long_double(f16_canonical_t value);
-// clang-format off
-#define f16_canonical_to(value, type) _Generic((type){0}, \
-    F16__CANONICAL_TO_HALF_CASE                           \
-    float: f16_canonical_to_float,                        \
-    double: f16_canonical_to_double,                      \
-    long double: f16_canonical_to_long_double,            \
-    f16_canonical_t: f16_canonical_identity,              \
-    f80_canonical_t: f80_canonical_from_f16_canonical,    \
-    f128_canonical_t: f128_canonical_from_f16_canonical,  \
-    f64pair_canonical_t: f64pair_canonical_from_f16_canonical)((value))
-// clang-format on
-
-static inline f80_canonical_t f80_canonical_identity(f80_canonical_t value) { return value; }
-f80_canonical_t f80_canonical_from_float(float value);
-f80_canonical_t f80_canonical_from_double(double value);
-f80_canonical_t f80_canonical_from_long_double(long double value);
-f80_canonical_t f80_canonical_from_f16_canonical(f16_canonical_t value);
-f80_canonical_t f80_canonical_from_f128_canonical(f128_canonical_t value);
-f80_canonical_t f80_canonical_from_f64pair_canonical(f64pair_canonical_t value);
-// clang-format off
-#define f80_canonical_from(value) _Generic((value),            \
-    float: f80_canonical_from_float,                           \
-    double: f80_canonical_from_double,                         \
-    long double: f80_canonical_from_long_double,               \
-    f16_canonical_t: f80_canonical_from_f16_canonical,         \
-    f80_canonical_t: f80_canonical_identity,                   \
-    f128_canonical_t: f80_canonical_from_f128_canonical,       \
-    f64pair_canonical_t: f80_canonical_from_f64pair_canonical)((value))
-// clang-format on
-#if defined(__FLT16_MAX__)
-_Float16 f80_canonical_to_half(f80_canonical_t value);
-#  define F80__CANONICAL_TO_HALF_CASE _Float16 : f80_canonical_to_half,
-#else
-#  define F80__CANONICAL_TO_HALF_CASE
-#endif
-float f80_canonical_to_float(f80_canonical_t value);
-double f80_canonical_to_double(f80_canonical_t value);
-long double f80_canonical_to_long_double(f80_canonical_t value);
-// clang-format off
-#define f80_canonical_to(value, type) _Generic((type){0},    \
-    F80__CANONICAL_TO_HALF_CASE                              \
-    float: f80_canonical_to_float,                           \
-    double: f80_canonical_to_double,                         \
-    long double: f80_canonical_to_long_double,               \
-    f16_canonical_t: f16_canonical_from_f80_canonical,       \
-    f80_canonical_t: f80_canonical_identity,                 \
-    f128_canonical_t: f128_canonical_from_f80_canonical,     \
-    f64pair_canonical_t: f64pair_canonical_from_f80_canonical)((value))
-// clang-format on
-
-static inline f128_canonical_t f128_canonical_identity(f128_canonical_t value) { return value; }
-f128_canonical_t f128_canonical_from_float(float value);
-f128_canonical_t f128_canonical_from_double(double value);
-f128_canonical_t f128_canonical_from_long_double(long double value);
-f128_canonical_t f128_canonical_from_f16_canonical(f16_canonical_t value);
-f128_canonical_t f128_canonical_from_f80_canonical(f80_canonical_t value);
-f128_canonical_t f128_canonical_from_f64pair_canonical(f64pair_canonical_t value);
-// clang-format off
-#define f128_canonical_from(value) _Generic((value),            \
-    float: f128_canonical_from_float,                           \
-    double: f128_canonical_from_double,                         \
-    long double: f128_canonical_from_long_double,               \
-    f16_canonical_t: f128_canonical_from_f16_canonical,         \
-    f80_canonical_t: f128_canonical_from_f80_canonical,         \
-    f128_canonical_t: f128_canonical_identity,                  \
-    f64pair_canonical_t: f128_canonical_from_f64pair_canonical)((value))
-// clang-format on
-#if defined(__FLT16_MAX__)
-_Float16 f128_canonical_to_half(f128_canonical_t value);
-#  define F128__CANONICAL_TO_HALF_CASE _Float16 : f128_canonical_to_half,
-#else
-#  define F128__CANONICAL_TO_HALF_CASE
-#endif
-float f128_canonical_to_float(f128_canonical_t value);
-double f128_canonical_to_double(f128_canonical_t value);
-long double f128_canonical_to_long_double(f128_canonical_t value);
-// clang-format off
-#define f128_canonical_to(value, type) _Generic((type){0},    \
-    F128__CANONICAL_TO_HALF_CASE                              \
-    float: f128_canonical_to_float,                           \
-    double: f128_canonical_to_double,                         \
-    long double: f128_canonical_to_long_double,               \
-    f16_canonical_t: f16_canonical_from_f128_canonical,       \
-    f80_canonical_t: f80_canonical_from_f128_canonical,       \
-    f128_canonical_t: f128_canonical_identity,                \
-    f64pair_canonical_t: f64pair_canonical_from_f128_canonical)((value))
-// clang-format on
-
-static inline f64pair_canonical_t f64pair_canonical_identity(f64pair_canonical_t value) { return value; }
-f64pair_canonical_t f64pair_canonical_from_float(float value);
-f64pair_canonical_t f64pair_canonical_from_double(double value);
-f64pair_canonical_t f64pair_canonical_from_long_double(long double value);
-f64pair_canonical_t f64pair_canonical_from_f16_canonical(f16_canonical_t value);
-f64pair_canonical_t f64pair_canonical_from_f80_canonical(f80_canonical_t value);
-f64pair_canonical_t f64pair_canonical_from_f128_canonical(f128_canonical_t value);
-// clang-format off
-#define f64pair_canonical_from(value) _Generic((value),      \
-    float: f64pair_canonical_from_float,                     \
-    double: f64pair_canonical_from_double,                   \
-    long double: f64pair_canonical_from_long_double,         \
-    f16_canonical_t: f64pair_canonical_from_f16_canonical,   \
-    f80_canonical_t: f64pair_canonical_from_f80_canonical,   \
-    f128_canonical_t: f64pair_canonical_from_f128_canonical, \
-    f64pair_canonical_t: f64pair_canonical_identity)((value))
-// clang-format on
-#if defined(__FLT16_MAX__)
-_Float16 f64pair_canonical_to_half(f64pair_canonical_t value);
-#  define F64PAIR__CANONICAL_TO_HALF_CASE _Float16 : f64pair_canonical_to_half,
-#else
-#  define F64PAIR__CANONICAL_TO_HALF_CASE
-#endif
-float f64pair_canonical_to_float(f64pair_canonical_t value);
-double f64pair_canonical_to_double(f64pair_canonical_t value);
-long double f64pair_canonical_to_long_double(f64pair_canonical_t value);
-// clang-format off
-#define f64pair_canonical_to(value, type) _Generic((type){0},    \
-    F64PAIR__CANONICAL_TO_HALF_CASE                              \
-    float: f64pair_canonical_to_float,                           \
-    double: f64pair_canonical_to_double,                         \
-    long double: f64pair_canonical_to_long_double,               \
-    f16_canonical_t: f16_canonical_from_f64pair_canonical,       \
-    f80_canonical_t: f80_canonical_from_f64pair_canonical,       \
-    f128_canonical_t: f128_canonical_from_f64pair_canonical,     \
-    f64pair_canonical_t: f64pair_canonical_identity)((value))
-// clang-format on
-
-static inline float float_identity(float value) { return value; }
-static inline double double_identity(double value) { return value; }
-static inline long double long_double_identity(long double value) { return value; }
-#define f_canonical_to_native(value) _Generic((value), \
-    float: float_identity,                             \
-    double: double_identity,                           \
-    long double: long_double_identity,                 \
-    f16_canonical_t: f16_canonical_to_float,           \
-    f80_canonical_t: f80_canonical_to_long_double,     \
-    f128_canonical_t: f128_canonical_to_long_double,   \
-    f64pair_canonical_t: f64pair_canonical_to_long_double)((value))
-
-#define f_canonical_from_native(value, type) _Generic((type){0}, \
-    float: float_identity,                                       \
-    double: double_identity,                                     \
-    long double: long_double_identity,                           \
-    f16_canonical_t: f16_canonical_from_native,                  \
-    f80_canonical_t: f80_canonical_from_long_double,             \
-    f128_canonical_t: f128_canonical_from_long_double,           \
-    f64pair_canonical_t: f64pair_canonical_from_long_double)((value))
-
-uint16_t f16_to_bits(f16_t value);
-uint32_t f32_to_bits(f32_t value);
-uint64_t f64_to_bits(f64_t value);
-__uint128_t f80_to_bits(f80_t value);
-__uint128_t f128_to_bits(f128_t value);
-__uint128_t f64pair_to_bits(f64pair_t value);
-
-#endif // FLOATS_H
-
-#if defined(FLOATS_IMPL) && !defined(FLOATS_IMPL_C)
-#define FLOATS_IMPL_C
-
-
-#define FLOATS_MEMORYCOPY(value, dest_type) ({             \
-  dest_type dest = {0};                                    \
-  memcpy(&dest, &value, MIN(sizeof(value), sizeof(dest))); \
-  dest;                                                    \
-})
-
-#if defined(__FLT16_MAX__)
-f16_canonical_t f16_canonical_from_native(_Float16 value) {
-  return FLOATS_MEMORYCOPY(value, f16_canonical_t);
-}
-#else
-f16_canonical_t f16_canonical_from_native(float value) {
-  UNUSED(value);
-  TODO("TASK(20260913-080138)");
-}
-#endif
-
-f16_canonical_t f16_canonical_from_float(float value) {
-#if defined(__FLT16_MAX__)
-  return f16_canonical_from_native(value);
-#else
-  TODO("TASK(20260913-080156)");
-#endif
-  UNUSED(value);
-}
-
-f16_canonical_t f16_canonical_from_double(double value) {
-#if defined(__FLT16_MAX__)
-  return f16_canonical_from_native(value);
-#else
-  TODO("TASK(20260913-080204)");
-#endif
-  UNUSED(value);
-}
-
-f16_canonical_t f16_canonical_from_long_double(long double value) {
-#if defined(__FLT16_MAX__)
-  return f16_canonical_from_native(value);
-#elif FLOATS_LD_KIND == FLOATS_LD_KIND_F64
-  TODO("TASK(20260913-080213)");
-#elif FLOATS_LD_KIND == FLOATS_LD_KIND_F80
-  TODO("TASK(20260913-080213)");
-#elif FLOATS_LD_KIND == FLOATS_LD_KIND_F128
-  TODO("TASK(20260913-080213)");
-#elif FLOATS_LD_KIND == FLOATS_LD_KIND_F64PAIR
-  TODO("TASK(20260913-080213)");
-#else
-#  error "Unsupported or unknown long double architecture."
-#endif
-  UNUSED(value);
-}
-
-f16_canonical_t f16_canonical_from_f80_canonical(f80_canonical_t value) {
-#if !defined(__FLT16_MAX__)
-  TODO("TASK(20260913-080222)");
-#elif FLOATS_LD_KIND == FLOATS_LD_KIND_F64
-  TODO("TASK(20260913-080222)");
-#elif FLOATS_LD_KIND == FLOATS_LD_KIND_F80
-  return f16_canonical_from_native(FLOATS_MEMORYCOPY(value, long double));
-#elif FLOATS_LD_KIND == FLOATS_LD_KIND_F128
-  TODO("TASK(20260913-080222)");
-#elif FLOATS_LD_KIND == FLOATS_LD_KIND_F64PAIR
-  TODO("TASK(20260913-080222)");
-#else
-#  error "Unsupported or unknown long double architecture."
-#endif
-  UNUSED(value);
-}
-
-f16_canonical_t f16_canonical_from_f128_canonical(f128_canonical_t value) {
-#if !defined(__FLT16_MAX__)
-  TODO("TASK(20260913-080229)");
-#elif FLOATS_LD_KIND == FLOATS_LD_KIND_F64
-  TODO("TASK(20260913-080229)");
-#elif FLOATS_LD_KIND == FLOATS_LD_KIND_F80
-  TODO("TASK(20260913-080229)");
-#elif FLOATS_LD_KIND == FLOATS_LD_KIND_F128
-  return f16_canonical_from_native(FLOATS_MEMORYCOPY(value, long double));
-#elif FLOATS_LD_KIND == FLOATS_LD_KIND_F64PAIR
-  TODO("TASK(20260913-080229)");
-#else
-#  error "Unsupported or unknown long double architecture."
-#endif
-  UNUSED(value);
-}
-
-f16_canonical_t f16_canonical_from_f64pair_canonical(f64pair_canonical_t value) {
-#if !defined(__FLT16_MAX__)
-  TODO("TASK(20260913-080235)");
-#elif FLOATS_LD_KIND == FLOATS_LD_KIND_F64
-  TODO("TASK(20260913-080235)");
-#elif FLOATS_LD_KIND == FLOATS_LD_KIND_F80
-  TODO("TASK(20260913-080235)");
-#elif FLOATS_LD_KIND == FLOATS_LD_KIND_F128
-  TODO("TASK(20260913-080235)");
-#elif FLOATS_LD_KIND == FLOATS_LD_KIND_F64PAIR
-  return f16_canonical_from_native(FLOATS_MEMORYCOPY(value, long double));
-#else
-#  error "Unsupported or unknown long double architecture."
-#endif
-  UNUSED(value);
-}
-
-#if defined(__FLT16_MAX__)
-_Float16 f16_canonical_to_half(f16_canonical_t value) {
-  return FLOATS_MEMORYCOPY(value, _Float16);
-}
-#endif
-
-float f16_canonical_to_float(f16_canonical_t value) {
-#if defined(__FLT16_MAX__)
-  return f16_canonical_to_half(value);
-#else
-  TODO("TASK(20260913-080244)");
-#endif
-  UNUSED(value);
-}
-
-double f16_canonical_to_double(f16_canonical_t value) {
-#if defined(__FLT16_MAX__)
-  return f16_canonical_to_half(value);
-#else
-  TODO("TASK(20260913-080251)");
-#endif
-  UNUSED(value);
-}
-
-long double f16_canonical_to_long_double(f16_canonical_t value) {
-#if defined(__FLT16_MAX__)
-  return f16_canonical_to_half(value);
-#else
-  TODO("TASK(20260913-080300)");
-#endif
-  UNUSED(value);
-}
-
-f80_canonical_t f80_canonical_from_float(float value) {
-  return f80_canonical_from_long_double(value);
-}
-
-f80_canonical_t f80_canonical_from_double(double value) {
-  return f80_canonical_from_long_double(value);
-}
-
-f80_canonical_t f80_canonical_from_long_double(long double value) {
-#if FLOATS_LD_KIND == FLOATS_LD_KIND_F64
-  TODO("TASK(20260913-080306)");
-#elif FLOATS_LD_KIND == FLOATS_LD_KIND_F80
-  return FLOATS_MEMORYCOPY(value, f80_canonical_t);
-#elif FLOATS_LD_KIND == FLOATS_LD_KIND_F128
-  TODO("TASK(20260913-080306)");
-#elif FLOATS_LD_KIND == FLOATS_LD_KIND_F64PAIR
-  TODO("TASK(20260913-080306)");
-#else
-#  error "Unsupported or unknown long double architecture."
-#endif
-  UNUSED(value);
-}
-
-f80_canonical_t f80_canonical_from_f16_canonical(f16_canonical_t value) {
-#if defined(__FLT16_MAX__) && FLOATS_LD_KIND == FLOATS_LD_KIND_F80
-  return f80_canonical_from_long_double(FLOATS_MEMORYCOPY(value, _Float16));
-#else
-  TODO("TASK(20260913-080313)");
-#endif
-  UNUSED(value);
-}
-
-f80_canonical_t f80_canonical_from_f128_canonical(f128_canonical_t value) {
-  TODO("TASK(20260913-080325)");
-  UNUSED(value);
-}
-
-f80_canonical_t f80_canonical_from_f64pair_canonical(f64pair_canonical_t value) {
-  TODO("TASK(20260913-080339)");
-  UNUSED(value);
-}
-
-#if defined(__FLT16_MAX__)
-_Float16 f80_canonical_to_half(f80_canonical_t value) {
-  return f80_canonical_to_long_double(value);
-}
-#endif
-
-float f80_canonical_to_float(f80_canonical_t value) {
-  return f80_canonical_to_long_double(value);
-}
-
-double f80_canonical_to_double(f80_canonical_t value) {
-  return f80_canonical_to_long_double(value);
-}
-
-long double f80_canonical_to_long_double(f80_canonical_t value) {
-#if FLOATS_LD_KIND == FLOATS_LD_KIND_F80
-  return FLOATS_MEMORYCOPY(value, long double);
-#else
-  TODO("TASK(20260913-080347)");
-#endif
-  UNUSED(value);
-}
-
-f128_canonical_t f128_canonical_from_float(float value) {
-  return f128_canonical_from_long_double(value);
-}
-
-f128_canonical_t f128_canonical_from_double(double value) {
-  return f128_canonical_from_long_double(value);
-}
-
-f128_canonical_t f128_canonical_from_long_double(long double value) {
-#if FLOATS_LD_KIND == FLOATS_LD_KIND_F64
-  TODO("TASK(20260913-080353)");
-#elif FLOATS_LD_KIND == FLOATS_LD_KIND_F80
-  TODO("TASK(20260913-080353)");
-#elif FLOATS_LD_KIND == FLOATS_LD_KIND_F128
-  return FLOATS_MEMORYCOPY(value, f128_canonical_t);
-#elif FLOATS_LD_KIND == FLOATS_LD_KIND_F64PAIR
-  TODO("TASK(20260913-080353)");
-#else
-#  error "Unsupported or unknown long double architecture."
-#endif
-  UNUSED(value);
-}
-
-f128_canonical_t f128_canonical_from_f16_canonical(f16_canonical_t value) {
-#if defined(__FLT16_MAX__) && FLOATS_LD_KIND == FLOATS_LD_KIND_F128
-  return f128_canonical_from_long_double(FLOATS_MEMORYCOPY(value, _Float16));
-#else
-  TODO("TASK(20260913-080414)");
-#endif
-  UNUSED(value);
-}
-
-f128_canonical_t f128_canonical_from_f80_canonical(f80_canonical_t value) {
-  TODO("TASK(20260913-080420)");
-  UNUSED(value);
-}
-
-f128_canonical_t f128_canonical_from_f64pair_canonical(f64pair_canonical_t value) {
-  TODO("TASK(20260913-080424)");
-  UNUSED(value);
-}
-
-#if defined(__FLT16_MAX__)
-_Float16 f128_canonical_to_half(f128_canonical_t value) {
-  return f128_canonical_to_long_double(value);
-}
-#endif
-
-float f128_canonical_to_float(f128_canonical_t value) {
-  return f128_canonical_to_long_double(value);
-}
-
-double f128_canonical_to_double(f128_canonical_t value) {
-  return f128_canonical_to_long_double(value);
-}
-
-long double f128_canonical_to_long_double(f128_canonical_t value) {
-#if FLOATS_LD_KIND == FLOATS_LD_KIND_F128
-  return FLOATS_MEMORYCOPY(value, long double);
-#else
-  TODO("TASK(20260913-080430)");
-#endif
-  UNUSED(value);
-}
-
-f64pair_canonical_t f64pair_canonical_from_float(float value) {
-  return f64pair_canonical_from_long_double(value);
-}
-
-f64pair_canonical_t f64pair_canonical_from_double(double value) {
-  return f64pair_canonical_from_long_double(value);
-}
-
-f64pair_canonical_t f64pair_canonical_from_long_double(long double value) {
-#if FLOATS_LD_KIND == FLOATS_LD_KIND_F64
-  TODO("TASK(20260913-080437)");
-#elif FLOATS_LD_KIND == FLOATS_LD_KIND_F80
-  TODO("TASK(20260913-080437)");
-#elif FLOATS_LD_KIND == FLOATS_LD_KIND_F128
-  TODO("TASK(20260913-080437)");
-#elif FLOATS_LD_KIND == FLOATS_LD_KIND_F64PAIR
-  return FLOATS_MEMORYCOPY(value, f64pair_canonical_t);
-#else
-#  error "Unsupported or unknown long double architecture."
-#endif
-  UNUSED(value);
-}
-
-f64pair_canonical_t f64pair_canonical_from_f16_canonical(f16_canonical_t value) {
-#if defined(__FLT16_MAX__) && FLOATS_LD_KIND == FLOATS_LD_KIND_F64PAIR
-  return f64pair_canonical_from_long_double(FLOATS_MEMORYCOPY(value, _Float16));
-#else
-  TODO("TASK(20260913-080443)");
-#endif
-  UNUSED(value);
-}
-
-f64pair_canonical_t f64pair_canonical_from_f80_canonical(f80_canonical_t value) {
-  TODO("TASK(20260913-080448)");
-  UNUSED(value);
-}
-
-f64pair_canonical_t f64pair_canonical_from_f128_canonical(f128_canonical_t value) {
-  TODO("TASK(20260913-080453)");
-  UNUSED(value);
-}
-
-#if defined(__FLT16_MAX__)
-_Float16 f64pair_canonical_to_half(f64pair_canonical_t value) {
-  return f64pair_canonical_to_long_double(value);
-}
-#endif
-
-float f64pair_canonical_to_float(f64pair_canonical_t value) {
-  return f64pair_canonical_to_long_double(value);
-}
-
-double f64pair_canonical_to_double(f64pair_canonical_t value) {
-  return f64pair_canonical_to_long_double(value);
-}
-
-long double f64pair_canonical_to_long_double(f64pair_canonical_t value) {
-#if FLOATS_LD_KIND == FLOATS_LD_KIND_F64PAIR
-  return FLOATS_MEMORYCOPY(value, long double);
-#else
-  TODO("TASK(20260913-080500)");
-#endif
-  UNUSED(value);
-}
-
-uint16_t f16_to_bits(f16_t value) {
-#if defined(__FLT16_MAX__)
-  return FLOATS_MEMORYCOPY(value, uint16_t);
-#else
-  return value.bits;
+  struct winsize size;
+  if (ioctl(STDOUT_FILENO, TIOCGWINSZ, &size) != 0) return (cli_term_size){80, 40};
+  return (cli_term_size){size.ws_col, size.ws_row};
 #endif
 }
 
-uint32_t f32_to_bits(f32_t value) {
-  return FLOATS_MEMORYCOPY(value, uint32_t);
-}
-
-uint64_t f64_to_bits(f64_t value) {
-  return FLOATS_MEMORYCOPY(value, uint64_t);
-}
-
-__uint128_t f80_to_bits(f80_t value) {
-#if FLOATS_LD_KIND == FLOATS_LD_KIND_F80
-  return FLOATS_MEMORYCOPY(FLOATS_MEMORYCOPY(value, f80_canonical_t), __uint128_t);
-#else
-  return FLOATS_MEMORYCOPY(value, __uint128_t);
-#endif
-}
-
-__uint128_t f128_to_bits(f128_t value) {
-#if FLOATS_LD_KIND == FLOATS_LD_KIND_F128
-  return FLOATS_MEMORYCOPY(value, __uint128_t);
-#else
-  return value.bits;
-#endif
-}
-
-__uint128_t f64pair_to_bits(f64pair_t value) {
-#if FLOATS_LD_KIND == FLOATS_LD_KIND_F64PAIR
-  return FLOATS_MEMORYCOPY(value, __uint128_t);
-#else
-  return value.bits;
-#endif
-}
-
-#ifdef FLOATS_IGNORE_F16_WARNINGS
-#  define FLOATS_IGNORE_FLOATTIHF_WARNING
-#  define FLOATS_IGNORE_FLOATUNTIHF_WARNING
-#endif
-
-#if !(defined(__has_builtin) && __has_builtin(__builtin_floattihf))
-#  ifndef FLOATS_IGNORE_FLOATTIHF_WARNING
-#    if defined(_MSC_VER)
-#      pragma message("floats.h: ___floattihf fallback provided for int128 -> _Float16 conversion; this is double-rounded and not guaranteed correctly-rounded")
-#    elif defined(__GNUC__) || defined(__clang__)
-#      warning "___floattihf fallback provided for int128 -> _Float16 conversion; this is double-rounded and not guaranteed correctly-rounded"
-#    endif
-#  endif
-_Float16 ___floattihf(__int128_t a) __asm__("___floattihf");
-__attribute__((used, noinline, visibility("default"))) _Float16 ___floattihf(__int128_t a) {
-  return (_Float16)(double)a;
-}
-#endif
-
-#if !(defined(__has_builtin) && __has_builtin(__builtin_floatuntihf))
-#  ifndef FLOATS_IGNORE_FLOATUNTIHF_WARNING
-#    if defined(_MSC_VER)
-#      pragma message("floats.h: ___floatuntihf fallback provided for uint128 -> _Float16 conversion; this is double-rounded and not guaranteed correctly-rounded")
-#    elif defined(__GNUC__) || defined(__clang__)
-#      warning "___floatuntihf fallback provided for uint128 -> _Float16 conversion; this is double-rounded and not guaranteed correctly-rounded"
-#    endif
-#  endif
-_Float16 ___floatuntihf(__uint128_t a) __asm__("___floatuntihf");
-__attribute__((used, noinline, visibility("default"))) _Float16 ___floatuntihf(__uint128_t a) {
-  return (_Float16)(double)a;
-}
-#endif
-
-#undef FLOATS_MEMORYCOPY
-
-#endif // FLOATS_IMPL_C
-#endif // C_TOOLS_FLOATS
-
+#endif // CLI_IMPL
+#endif // C_TOOLS_CLI
 
 #if defined(C_TOOLS_DA) && !defined(C_TOOLS_DA_H)
 #define C_TOOLS_DA_H
@@ -1766,7 +1057,6 @@ __attribute__((used, noinline, visibility("default"))) _Float16 ___floatuntihf(_
 
 #endif // DA_H
 #endif // C_TOOLS_DA
-
 
 #if defined(C_TOOLS_STR) && !defined(C_TOOLS_STR_H)
 #define C_TOOLS_STR_H
@@ -2485,6 +1775,3615 @@ not_found:
 #endif // STR_IMPL_C
 #endif // C_TOOLS_STR
 
+#if defined(C_TOOLS_CLI_ARGS) && !defined(C_TOOLS_CLI_ARGS_H)
+#define C_TOOLS_CLI_ARGS_H
+#ifndef CLI_ARGS_H
+#define CLI_ARGS_H
+
+
+typedef enum CA_Kind {
+  CA_KIND_OPTIONS,
+  CA_KIND_COMMANDS,
+  CA_KIND_SEQUENCE,
+} CA_Kind;
+
+typedef enum CA_Error_Number {
+  CA_GENERIC_ERROR_NO_ERROR,
+  CA_GENERIC_ERROR_NESTED,
+  CA_FLAGS_ERROR_HELP,
+  CA_FLAGS_ERROR_UNKNOWN_OPTION,
+  CA_FLAGS_ERROR_NO_VALUE,
+  CA_FLAGS_ERROR_UNSUPPORTED_VALUE,
+  CA_FLAGS_ERROR_INVALID_VALUE,
+  CA_COMMANDS_ERROR_NO_COMMAND,
+  CA_COMMANDS_ERROR_UNKNOWN_COMMAND,
+} CA_Error_Number;
+String_View ca_error_message(CA_Error_Number error);
+
+typedef struct CA_Parser_Context {
+  CA_Kind kind;
+  struct CA_Parser_Context *parent;
+  struct CA_Parser_Context *nested;
+  CA_Error_Number error;
+  String_View error_desc;
+  String_View program_name;
+  int rest_argc;
+  char **rest_argv;
+} CA_Parser_Context;
+void ca_parser_prepare(CA_Parser_Context *ctx, int argc, char **argv);
+bool ca_parse(CA_Parser_Context *ctx, int argc, char **argv);
+void ca_print_info(CA_Parser_Context *ctx, FILE *stream, size_t indent);
+void ca_print__report(CA_Parser_Context *ctx, FILE *stream, const char *breadcrumbs);
+#define ca_print_report(ctx, stream, ...) ca_print__report((ctx), (stream), DEFAULT_ARG1(NULL, __VA_ARGS__))
+void ca_print_subusage(CA_Parser_Context *ctx, FILE *stream);
+void ca__print_usage(CA_Parser_Context *ctx, FILE *stream, const char *breadcrumbs, bool print_subusage);
+#define ca_print_usage(ctx, stream, ...) ca__print_usage((ctx), (stream), DEFAULT_ARG1(NULL, __VA_ARGS__), DEFAULT_ARG2(true, __VA_ARGS__))
+void ca__print_help(CA_Parser_Context *ctx, FILE *stream, const char *breadcrumbs);
+#define ca_print_help(ctx, stream, ...) ca__print_help((ctx), (stream), DEFAULT_ARG1(NULL, __VA_ARGS__))
+void ca_print_affected_help(CA_Parser_Context *ctx, FILE *stream);
+
+typedef struct CA_Sequence_Item CA_Sequence_Item;
+typedef struct CA_Option CA_Option;
+typedef struct CA_Command CA_Command;
+typedef enum CA_Find_Result_Kind {
+  CA_FIND_RESULT_KIND_CTX,
+  CA_FIND_RESULT_KIND_SEQUENCE_ITEM,
+  CA_FIND_RESULT_KIND_OPTION,
+  CA_FIND_RESULT_KIND_COMMAND,
+} CA_Find_Result_Kind;
+typedef struct CA_Find_Result {
+  CA_Find_Result_Kind kind;
+  String_Builder breadcrumbs;
+  union {
+    CA_Parser_Context *as_ctx;
+    CA_Sequence_Item *as_sequence_item;
+    CA_Option *as_option;
+    CA_Command *as_command;
+  };
+} CA_Find_Result;
+typedef Da(CA_Find_Result, CA_Find_Results) CA_Find_Results;
+void ca__find_nested(CA_Parser_Context *ctx, CA_Find_Results *results, String_View name, const char *breadcrumbs);
+#define ca_find_nested(ctx, results, name, ...) ca__find_nested((ctx), (results), (name), DEFAULT_ARG1(NULL, __VA_ARGS__))
+
+typedef enum CA_Flag_State {
+  CA_FLAG_STATE_UNSET,
+  CA_FLAG_STATE_RAISED,
+  CA_FLAG_STATE_LOWERED,
+} CA_Flag_State;
+static inline String_View ca_flag_state_name(CA_Flag_State state) {
+  switch (state) {
+    case CA_FLAG_STATE_UNSET: return sv_from_strlit("unset");
+    case CA_FLAG_STATE_RAISED: return sv_from_strlit("raised");
+    case CA_FLAG_STATE_LOWERED: return sv_from_strlit("lowered");
+    default: return sv_from_strlit("unknown");
+  }
+}
+
+typedef Da(String_View, CA_Values_List) CA_Values_List;
+
+typedef struct CA_Enum_Pair {
+  String_View name;
+  intmax_t value;
+} CA_Enum_Pair;
+typedef Da(CA_Enum_Pair, CA_Enum_Values_Mut) CA_Enum_Values_Mut;
+typedef Da_Slice(CA_Enum_Pair, CA_Enum_Values) CA_Enum_Values;
+#define CA_ENUM_AUTO INTMAX_MIN
+#define make_ca_enum_values_lit(...) {.data = ((CA_Enum_Pair[]){__VA_ARGS__}), .count = sizeof((CA_Enum_Pair[]){__VA_ARGS__}) / sizeof(CA_Enum_Pair)}
+#define make_ca_enum_values(...) ((CA_Enum_Values)make_ca_enum_values_lit(__VA_ARGS__))
+#define _ca_enum_values_arg_p0(x) x                     /* not parenthesized */
+#define _ca_enum_values_arg_p1(x) make_ca_enum_values x /* parenthesized     */
+#define ca_enum_values_arg(x) CONCAT(_ca_enum_values_arg_p, IS_PAREN(x))(x)
+static inline void ca_prepare_enum_values(CA_Enum_Values *values) {
+  intmax_t counter = 0;
+  da_foreach(*values, pair) {
+    if (pair->value == CA_ENUM_AUTO) pair->value = ++counter;
+    else counter = pair->value;
+  }
+}
+static inline CA_Enum_Values ca_enum_values_from_mut(CA_Enum_Values_Mut mut) {
+  CA_Enum_Values values = {.data = mut.data, .count = mut.count};
+  ca_prepare_enum_values(&values);
+  return values;
+}
+CA_Enum_Pair *ca_enum_find_pair_by_value(const CA_Enum_Values *values, intmax_t value);
+static inline String_View ca_enum_find_name_by_value(const CA_Enum_Values *values, intmax_t value) {
+  CA_Enum_Pair *pair = ca_enum_find_pair_by_value(values, value);
+  if (!pair) return sv_from_strlit("unknown");
+  return pair->name;
+}
+CA_Enum_Pair *ca_enum_find_pair_by_name(const CA_Enum_Values *values, String_View name);
+static inline intmax_t ca_enum_find_value_by_name(const CA_Enum_Values *values, String_View name, intmax_t default_value) {
+  CA_Enum_Pair *pair = ca_enum_find_pair_by_name(values, name);
+  if (!pair) return default_value;
+  return pair->value;
+}
+
+typedef struct CA_Options_Closure_Data {
+  CA_Parser_Context *ctx;
+  String_View value;
+  void *data;
+} CA_Options_Closure_Data;
+typedef CA_Error_Number (*CA_Options_Closure_Fn)(CA_Options_Closure_Data data);
+
+typedef enum CA_Option_Kind {
+  CA_OPTION_KIND_UNSET,
+  CA_OPTION_KIND_FLAG,
+  CA_OPTION_KIND_FLAG_REF,
+  CA_OPTION_KIND_BOOL,
+  CA_OPTION_KIND_BOOL_REF,
+  CA_OPTION_KIND_SINT,
+  CA_OPTION_KIND_SINT_REF,
+  CA_OPTION_KIND_UINT,
+  CA_OPTION_KIND_UINT_REF,
+  CA_OPTION_KIND_DOUBLE,
+  CA_OPTION_KIND_DOUBLE_REF,
+  CA_OPTION_KIND_STRING,
+  CA_OPTION_KIND_STRING_REF,
+  CA_OPTION_KIND_LIST,
+  CA_OPTION_KIND_LIST_REF,
+  CA_OPTION_KIND_ENUM,
+  CA_OPTION_KIND_ENUM_REF,
+  CA_OPTION_KIND_CLOSURE_WITH_ARG,
+  CA_OPTION_KIND_CLOSURE,
+} CA_Option_Kind;
+#define _VALUE_REF(Type) \
+  {                      \
+    Type value;          \
+    Type *ref;           \
+  }
+#define _VALUE_REF_DEF(Type) \
+  {                          \
+    Type default_value;      \
+    union _VALUE_REF(Type);  \
+  }
+typedef struct CA_Option {
+  String_View name;
+  String_View desc;
+  CA_Option_Kind kind;
+  union {
+    union _VALUE_REF(CA_Flag_State) as_flag;
+    struct _VALUE_REF_DEF(bool) as_bool;
+    struct _VALUE_REF_DEF(intmax_t) as_sint;
+    struct _VALUE_REF_DEF(uintmax_t) as_uint;
+    struct _VALUE_REF_DEF(double) as_double;
+    struct _VALUE_REF_DEF(String_View) as_string;
+    union _VALUE_REF(CA_Values_List) as_list;
+    struct {
+      CA_Enum_Values values;
+      intmax_t default_value;
+      union _VALUE_REF(intmax_t);
+    } as_enum;
+    struct {
+      CA_Options_Closure_Fn fn;
+      void *data;
+    } as_closure;
+  };
+} CA_Option;
+#undef _VALUE_REF
+#undef _VALUE_REF_DEF
+Da(CA_Option, CA_Options);
+typedef struct CA_Options_Context {
+  struct CA_Parser_Context parser;
+  struct CA_Options da;
+} CA_Options_Context;
+#define make_ca_options() ((CA_Options_Context){.parser = {.kind = CA_KIND_OPTIONS}})
+#define ca_options_free(ctx) da_free(&(ctx)->da)
+
+CA_Option *ca_options__append(CA_Options_Context *ctx, String_View name, String_View desc, CA_Option_Kind kind);
+#define ca_options_append(ctx, name, desc, ...) ca_options__append((ctx), sv_from(name), sv_from(desc), DEFAULT_ARG1(CA_OPTION_KIND_UNSET, __VA_ARGS__))
+static inline void _ca_option_assert_kind(CA_Option *option, CA_Option_Kind kind) {
+  if (option->kind == CA_OPTION_KIND_UNSET) option->kind = kind;
+  ASSERT(option->kind == kind);
+}
+
+static inline CA_Flag_State *ca_option_get_flag_state(CA_Option *option) {
+  _ca_option_assert_kind(option, CA_OPTION_KIND_FLAG);
+  option->as_flag.value = CA_FLAG_STATE_UNSET;
+  return &option->as_flag.value;
+}
+#define ca_options_append_flag_state(ctx, name, desc) ca_option_get_flag_state(ca_options_append(ctx, name, desc))
+static inline void ca_option_set_flag_state_ref(CA_Option *option, CA_Flag_State *var) {
+  _ca_option_assert_kind(option, CA_OPTION_KIND_FLAG_REF);
+  option->as_flag.ref = var;
+  *option->as_flag.ref = CA_FLAG_STATE_UNSET;
+}
+#define ca_options_append_flag_state_ref(ctx, name, desc, var) ca_option_set_flag_state_ref(ca_options_append(ctx, name, desc), (var))
+
+#define _GETTERS(name, KIND, type)                                                                  \
+  static inline type *ca_option_get_##name(CA_Option *option, type default_value) {                 \
+    _ca_option_assert_kind(option, CA_OPTION_KIND_##KIND);                                          \
+    option->as_##name.default_value = (default_value);                                              \
+    option->as_##name.value = (default_value);                                                      \
+    return &option->as_##name.value;                                                                \
+  }                                                                                                 \
+  static inline void ca_option_set_##name##_ref(CA_Option *option, type *var, type default_value) { \
+    _ca_option_assert_kind(option, CA_OPTION_KIND_##KIND##_REF);                                    \
+    option->as_##name.default_value = default_value;                                                \
+    option->as_##name.ref = var;                                                                    \
+    *option->as_##name.ref = (default_value);                                                       \
+  }
+_GETTERS(bool, BOOL, bool)
+#define ca_options_append_bool(ctx, name, desc, ...) ca_option_get_bool(ca_options_append(ctx, name, desc), DEFAULT_ARG1(false, __VA_ARGS__))
+#define ca_options_append_bool_ref(ctx, name, desc, var, ...) ca_option_set_bool_ref(ca_options_append(ctx, name, desc), (var), DEFAULT_ARG1(false, __VA_ARGS__))
+_GETTERS(sint, SINT, intmax_t)
+#define ca_options_append_sint(ctx, name, desc, ...) ca_option_get_sint(ca_options_append(ctx, name, desc), DEFAULT_ARG1(0, __VA_ARGS__))
+#define ca_options_append_sint_ref(ctx, name, desc, var, ...) ca_option_set_sint_ref(ca_options_append(ctx, name, desc), (var), DEFAULT_ARG1(0, __VA_ARGS__))
+_GETTERS(uint, UINT, uintmax_t)
+#define ca_options_append_uint(ctx, name, desc, ...) ca_option_get_uint(ca_options_append(ctx, name, desc), DEFAULT_ARG1(0, __VA_ARGS__))
+#define ca_options_append_uint_ref(ctx, name, desc, var, ...) ca_option_set_uint_ref(ca_options_append(ctx, name, desc), (var), DEFAULT_ARG1(0, __VA_ARGS__))
+_GETTERS(double, DOUBLE, double)
+#define ca_options_append_double(ctx, name, desc, ...) ca_option_get_double(ca_options_append(ctx, name, desc), DEFAULT_ARG1(0.0, __VA_ARGS__))
+#define ca_options_append_double_ref(ctx, name, desc, var, ...) ca_option_set_double_ref(ca_options_append(ctx, name, desc), (var), DEFAULT_ARG1(0.0, __VA_ARGS__))
+_GETTERS(string, STRING, String_View)
+#define ca_options_append_string(ctx, name, desc, ...) ca_option_get_string(ca_options_append(ctx, name, desc), DEFAULT_ARG1((String_View){0}, __VA_ARGS__))
+#define ca_options_append_string_ref(ctx, name, desc, var, ...) ca_option_set_string_ref(ca_options_append(ctx, name, desc), (var), DEFAULT_ARG1((String_View){0}, __VA_ARGS__))
+#undef _GETTERS
+
+static inline CA_Option *ca_option__set_enum_values(CA_Option *option, CA_Enum_Values values) {
+  ca_prepare_enum_values(&values);
+  da_const_assign(&option->as_enum.values, values);
+  option->as_enum.default_value = CA_ENUM_AUTO;
+  return option;
+}
+#define ca_option_set_enum_values(option, values) ca_option__set_enum_values((option), ca_enum_values_arg(values))
+static inline intmax_t *ca_option_get_enum_value(CA_Option *option, String_View default_name) {
+  _ca_option_assert_kind(option, CA_OPTION_KIND_ENUM);
+  if (default_name.data) {
+    option->as_enum.default_value = ca_enum_find_value_by_name(&option->as_enum.values, default_name, CA_ENUM_AUTO);
+    ASSERT(option->as_enum.default_value != CA_ENUM_AUTO);
+    option->as_enum.value = option->as_enum.default_value;
+  } else {
+    option->as_enum.default_value = CA_ENUM_AUTO;
+    option->as_enum.value = CA_ENUM_AUTO;
+  }
+  return &option->as_enum.value;
+}
+static inline void ca_option_set_enum_value_ref(CA_Option *option, intmax_t *var, String_View default_name) {
+  _ca_option_assert_kind(option, CA_OPTION_KIND_ENUM_REF);
+  option->as_enum.ref = var;
+  if (default_name.data) {
+    option->as_enum.default_value = ca_enum_find_value_by_name(&option->as_enum.values, default_name, CA_ENUM_AUTO);
+    ASSERT(option->as_enum.default_value != CA_ENUM_AUTO);
+    *option->as_enum.ref = option->as_enum.default_value;
+  } else {
+    option->as_enum.default_value = CA_ENUM_AUTO;
+    *option->as_enum.ref = CA_ENUM_AUTO;
+  }
+}
+#define ca_options__append_enum(ctx, _name, desc, values) ca_option__set_enum_values( \
+    ca_options_append(ctx, _name, desc),                                              \
+    ca_enum_values_arg(values))
+#define ca_options__default_value_name(values, ...) VA_OPT(sv_from(ARG1(__VA_ARGS__)), ((String_View){0}), __VA_ARGS__)
+#define ca_options_append_enum(ctx, name, desc, values, ...) ca_option_get_enum_value(ca_options__append_enum(ctx, name, desc, values), ca_options__default_value_name(values, __VA_ARGS__))
+#define ca_options_append_enum_ref(ctx, name, desc, values, var, ...) ca_option_set_enum_value_ref(ca_options__append_enum(ctx, name, desc, values), (var), ca_options__default_value_name(values, __VA_ARGS__))
+
+static inline CA_Values_List *ca_option_get_list(CA_Option *option) {
+  _ca_option_assert_kind(option, CA_OPTION_KIND_LIST);
+  return &option->as_list.value;
+}
+#define ca_options_append_list(ctx, name, desc) ca_option_get_list(ca_options_append(ctx, name, desc))
+static inline void ca_option_set_list_ref(CA_Option *option, CA_Values_List *var) {
+  _ca_option_assert_kind(option, CA_OPTION_KIND_LIST_REF);
+  option->as_list.ref = var;
+}
+#define ca_options_append_list_ref(ctx, name, desc, var) ca_option_set_list_ref(ca_options_append(ctx, name, desc), (var))
+
+static inline void ca_option_closure__define(CA_Option *option, CA_Option_Kind kind, CA_Options_Closure_Fn fn, void *data) {
+  ASSERT(kind == CA_OPTION_KIND_CLOSURE_WITH_ARG || kind == CA_OPTION_KIND_CLOSURE);
+  _ca_option_assert_kind(option, kind);
+  option->as_closure.fn = fn;
+  option->as_closure.data = data;
+}
+#define ca_option_closure_with_arg_define(option, fn, ...) ca_option_closure__define((option), CA_OPTION_KIND_CLOSURE_WITH_ARG, (fn), DEFAULT_ARG1(NULL, __VA_ARGS__))
+#define ca_option_append_closure_with_arg(ctx, name, desc, fn, ...) ca_option_closure_with_arg_define(ca_options_append(ctx, name, desc), (fn)__VA_OPT__(, ) __VA_ARGS__)
+#define ca_option_closure_define(option, fn, ...) ca_option_closure__define((option), CA_OPTION_KIND_CLOSURE, (fn), DEFAULT_ARG1(NULL, __VA_ARGS__))
+#define ca_option_append_closure(ctx, name, desc, fn, ...) ca_option_closure_define(ca_options_append(ctx, name, desc), (fn)__VA_OPT__(, ) __VA_ARGS__)
+
+void ca_options_help__define(CA_Option *option, CA_Parser_Context *target);
+#define ca_options_help_define(option, ...) ca_options_help__define((option), DEFAULT_ARG1(NULL, __VA_ARGS__))
+#define ca_options_append_help(ctx, ...) ({                                        \
+  CA_Options_Context *_ctx = (ctx);                                                \
+  ca_options_help__define(                                                         \
+      ca_options_append(_ctx,                                                      \
+                        sv_from(DEFAULT_ARG2("help", __VA_ARGS__)),                \
+                        sv_from(DEFAULT_ARG3("Print help message", __VA_ARGS__))), \
+      DEFAULT_ARG1(&_ctx->parser, __VA_ARGS__));                                   \
+})
+
+bool ca_options_parse(CA_Options_Context *ctx, int argc, char **argv);
+void ca_option_print_info(CA_Option *option, FILE *stream, size_t indent);
+void ca_options_print_info(CA_Options_Context *ctx, FILE *stream, size_t indent);
+static inline void ca_options_print__report(CA_Options_Context *ctx, FILE *stream, const char *breadcrumbs) {
+  ca_print__report(&ctx->parser, stream, breadcrumbs);
+}
+#define ca_options_print_report(ctx, stream, ...) ca_options_print__report((ctx), (stream), DEFAULT_ARG1(NULL, __VA_ARGS__))
+void ca_options_print_subusage(CA_Options_Context *ctx, FILE *stream);
+void ca_options__find_nested(CA_Options_Context *ctx, CA_Find_Results *results, String_View name, const char *breadcrumbs);
+#define ca_options_find_nested(ctx, results, name, ...) ca_options__find_nested((ctx), (results), sv_from(name), DEFAULT_ARG1(NULL, __VA_ARGS__))
+
+typedef struct CA_Commands_Context CA_Commands_Context;
+typedef enum CA_Command_Kind {
+  CA_COMMAND_KIND_REGULAR,
+  CA_COMMAND_KIND_NESTED,
+  CA_COMMAND_KIND_CLOSURE,
+} CA_Command_Kind;
+typedef CA_Error_Number (*CA_Command_Fn)(CA_Parser_Context *ctx, void *data);
+typedef struct CA_Command {
+  CA_Commands_Context *ctx;
+  String_View name;
+  String_View desc;
+  CA_Command_Kind kind;
+  union {
+    CA_Parser_Context *as_nested;
+    struct {
+      String_View usage;
+      CA_Command_Fn fn;
+      void *data;
+    } as_closure;
+  };
+} CA_Command;
+Da(CA_Command, CA_Commands);
+typedef struct CA_Commands_Context {
+  CA_Parser_Context parser;
+  struct CA_Commands da;
+  CA_Command *default_command;
+  CA_Command *result_command;
+} CA_Commands_Context;
+#define make_ca_commands() ((CA_Commands_Context){.parser = {.kind = CA_KIND_COMMANDS}})
+#define ca_commands_free(ctx) da_free(&(ctx)->da)
+
+CA_Command *ca_commands__append(CA_Commands_Context *ctx, String_View name, String_View desc, CA_Command_Kind kind);
+#define ca_commands_append(ctx, name, desc, ...) ca_commands__append((ctx), sv_from(name), sv_from(desc), DEFAULT_ARG1(CA_COMMAND_KIND_REGULAR, __VA_ARGS__))
+#define ca_commands_append_regular(ctx, name, desc) ca_commands_append(ctx, name, desc)
+static inline CA_Command *ca_command_set_nested(CA_Command *command, CA_Parser_Context *nested) {
+  if (command->kind == CA_COMMAND_KIND_REGULAR) command->kind = CA_COMMAND_KIND_NESTED;
+  ASSERT(command->kind == CA_COMMAND_KIND_NESTED);
+  command->as_nested = nested;
+  nested->parent = &command->ctx->parser;
+  return command;
+}
+#define ca_command_get_nested(command, nested) ((typeof(nested))(((command)->kind == CA_COMMAND_KIND_NESTED && (command)->as_nested) ? ((command)->as_nested) : ca_command_set_nested((command), (CA_Parser_Context *)(nested))->as_nested))
+static inline CA_Command *ca_command__define_closure(CA_Command *command, String_View usage, CA_Command_Fn fn, void *data) {
+  if (command->kind == CA_COMMAND_KIND_REGULAR) command->kind = CA_COMMAND_KIND_CLOSURE;
+  ASSERT(command->kind == CA_COMMAND_KIND_CLOSURE);
+  command->as_closure.usage = usage;
+  command->as_closure.fn = fn;
+  command->as_closure.data = data;
+  return command;
+}
+#define ca_command_define_closure(command, usage, fn, ...) ca_command__define_closure((command), sv_from(usage), (fn), DEFAULT_ARG1(NULL, __VA_ARGS__))
+#define ca_commands_append_closure(ctx, name, desc, fn, ...) ca_command_define_closure(ca_commands_append(ctx, name, desc, CA_COMMAND_KIND_CLOSURE), (fn)__VA_OPT__(, ) __VA_ARGS__)
+CA_Command *ca_command__define_help(CA_Command *command);
+#define ca_commands_append_help(ctx, ...) ca_command__define_help( \
+    ca_commands_append(                                            \
+        (ctx),                                                     \
+        sv_from(DEFAULT_ARG1("help", __VA_ARGS__)),                \
+        sv_from(DEFAULT_ARG2("Print help message", __VA_ARGS__)),  \
+        CA_COMMAND_KIND_CLOSURE))
+
+CA_Command *ca_commands_parse(CA_Commands_Context *ctx, int argc, char **argv);
+void ca_command_print_info(CA_Command *command, FILE *stream, size_t indent);
+void ca_commands_print_info(CA_Commands_Context *ctx, FILE *stream, size_t indent);
+static inline void ca_commands_print__report(CA_Commands_Context *ctx, FILE *stream, const char *breadcrumbs) {
+  ca_print__report(&ctx->parser, stream, breadcrumbs);
+}
+#define ca_commands_print_report(ctx, stream, ...) ca_commands_print__report((ctx), (stream), DEFAULT_ARG1(NULL, __VA_ARGS__))
+void ca_commands_print_subusage(CA_Commands_Context *ctx, FILE *stream);
+void ca_commands__find_nested(CA_Commands_Context *ctx, CA_Find_Results *results, String_View name, const char *breadcrumbs);
+#define ca_commands_find_nested(ctx, results, name, ...) ca_commands__find_nested((ctx), (results), sv_from(name), DEFAULT_ARG1(NULL, __VA_ARGS__))
+
+typedef struct CA_Sequence_Item {
+  String_View name;
+  CA_Parser_Context *ctx;
+} CA_Sequence_Item;
+Da(CA_Sequence_Item, CA_Sequence);
+typedef struct CA_Sequence_Context {
+  CA_Parser_Context parser;
+  struct CA_Sequence da;
+} CA_Sequence_Context;
+#define make_ca_sequence() ((CA_Sequence_Context){.parser = {.kind = CA_KIND_SEQUENCE}})
+#define ca_sequence_free(ctx) da_free(&(ctx)->da)
+CA_Parser_Context *ca_sequence__append(CA_Sequence_Context *ctx, String_View name, CA_Parser_Context *nested);
+#define ca_sequence_append(ctx, name, nested) ((typeof(nested))ca_sequence__append((ctx), sv_from(name), (CA_Parser_Context *)(nested)))
+
+bool ca_sequence_parse(CA_Sequence_Context *ctx, int argc, char **argv);
+void ca_sequence_print_info(CA_Sequence_Context *ctx, FILE *stream, size_t indent);
+static inline void ca_sequence_print__report(CA_Sequence_Context *ctx, FILE *stream, const char *breadcrumbs) {
+  ca_print__report(&ctx->parser, stream, breadcrumbs);
+}
+#define ca_sequence_print_report(ctx, stream, ...) ca_sequence_print__report((ctx), (stream), DEFAULT_ARG1(NULL, __VA_ARGS__))
+void ca_sequence_print_subusage(CA_Sequence_Context *ctx, FILE *stream);
+void ca_sequence__find_nested(CA_Sequence_Context *ctx, CA_Find_Results *results, String_View name, const char *breadcrumbs);
+#define ca_sequence_find_nested(ctx, results, name, ...) ca_sequence__find_nested((ctx), (results), sv_from(name), DEFAULT_ARG1(NULL, __VA_ARGS__))
+
+#endif // CLI_ARGS_H
+
+#if defined(CLI_ARGS_IMPL) && !defined(CLI_ARGS_IMPL_C)
+#define CLI_ARGS_IMPL_C
+
+#define ABORT_IMPL
+#define DA_IMPL
+#define STR_IMPL
+
+#include <errno.h>
+#include <inttypes.h>
+
+static String_View ca_args_shift(CA_Parser_Context *ctx) {
+  ASSERT(ctx->rest_argc > 0, "no arguments left");
+  char *result = *ctx->rest_argv;
+  ctx->rest_argv += 1;
+  ctx->rest_argc -= 1;
+  return sv_from_cstr(result);
+}
+
+static FILE *ca__pad(FILE *stream, size_t indent) {
+  if (indent > 0) fprintf(stream, "%*s", (int)indent, "");
+  return stream;
+}
+
+#define ca_with_breadcrumbs(ctx, id, ...)                                                                   \
+  for (CA_Parser_Context *id##_ctx = (ctx); id##_ctx; id##_ctx = NULL)                                      \
+    for (String_Builder id = {0}, *_cwb_##id = ({                                                           \
+           const char *_bcp = DEFAULT_ARG1(NULL, __VA_ARGS__);                                              \
+           sb_append_cstr(&id, _bcp);                                                                       \
+           while (EXPAND_PARENS(DEFAULT_ARG2((id##_ctx->error == CA_GENERIC_ERROR_NESTED), __VA_ARGS__))) { \
+             sb_append_separator(&id, " ");                                                                 \
+             sb_append_sv(&id, id##_ctx->error_desc);                                                       \
+             ASSERT(id##_ctx->nested, "nested expected");                                                   \
+             id##_ctx = id##_ctx->nested;                                                                   \
+           }                                                                                                \
+           sb_append_null(&id);                                                                             \
+           &id;                                                                                             \
+         });                                                                                                \
+         _cwb_##id; ({                                                                                      \
+           _cwb_##id = NULL;                                                                                \
+           sb_free(&id);                                                                                    \
+         }))
+
+String_View ca_error_message(CA_Error_Number error) {
+  switch (error) {
+    case CA_GENERIC_ERROR_NO_ERROR: UNREACHABLE("failed successfully");
+    case CA_GENERIC_ERROR_NESTED: UNREACHABLE("nested error");
+    case CA_FLAGS_ERROR_HELP: UNREACHABLE("help print not implemented");
+    case CA_FLAGS_ERROR_UNKNOWN_OPTION: return sv_from_strlit("unknown option");
+    case CA_FLAGS_ERROR_NO_VALUE: return sv_from_strlit("no value provided");
+    case CA_FLAGS_ERROR_UNSUPPORTED_VALUE: return sv_from_strlit("unsupported value provided");
+    case CA_FLAGS_ERROR_INVALID_VALUE: return sv_from_strlit("invalid value provided");
+    case CA_COMMANDS_ERROR_NO_COMMAND: return sv_from_strlit("no command provided");
+    case CA_COMMANDS_ERROR_UNKNOWN_COMMAND: return sv_from_strlit("unknown command");
+  }
+  UNREACHABLE();
+}
+
+void ca_parser_prepare(CA_Parser_Context *ctx, int argc, char **argv) {
+  ctx->rest_argc = argc;
+  ctx->rest_argv = argv;
+  if (ctx->program_name.data == NULL) ctx->program_name = ca_args_shift(ctx);
+  ctx->error = CA_GENERIC_ERROR_NO_ERROR;
+  ctx->error_desc = (String_View){0};
+  ctx->nested = NULL;
+}
+
+bool ca_parse(CA_Parser_Context *ctx, int argc, char **argv) {
+  switch (ctx->kind) {
+    case CA_KIND_OPTIONS: return ca_options_parse((CA_Options_Context *)ctx, argc, argv);
+    case CA_KIND_COMMANDS: return ca_commands_parse((CA_Commands_Context *)ctx, argc, argv) != NULL;
+    case CA_KIND_SEQUENCE: return ca_sequence_parse((CA_Sequence_Context *)ctx, argc, argv);
+  }
+  UNREACHABLE();
+}
+
+void ca_print_info(CA_Parser_Context *ctx, FILE *stream, size_t indent) {
+  switch (ctx->kind) {
+    case CA_KIND_OPTIONS: ca_options_print_info((CA_Options_Context *)ctx, stream, indent); return;
+    case CA_KIND_COMMANDS: ca_commands_print_info((CA_Commands_Context *)ctx, stream, indent); return;
+    case CA_KIND_SEQUENCE: ca_sequence_print_info((CA_Sequence_Context *)ctx, stream, indent); return;
+  }
+  UNREACHABLE();
+}
+
+void ca_print__report(CA_Parser_Context *ctx, FILE *stream, const char *breadcrumbs) {
+  if (ctx->error == CA_GENERIC_ERROR_NESTED) {
+    const char *breadcrumbs_parent = breadcrumbs;
+    ca_with_breadcrumbs(ctx, breadcrumbs, breadcrumbs_parent) {
+      ca_print__report(breadcrumbs_ctx, stream, breadcrumbs.data);
+    }
+    return;
+  }
+  fprintf(stream, "ERROR: ");
+  if (breadcrumbs && breadcrumbs[0]) fprintf(stream, "%s: ", breadcrumbs);
+  if (ctx->error == CA_GENERIC_ERROR_NO_ERROR) {
+    fprintf(stream, "invalid CLI arguments library setup\n");
+    return;
+  }
+  String_View message = ca_error_message(ctx->error);
+  fprintf(stream, SV_FMT ": " SV_FMT "\n", sv_fmt_arg(ctx->error_desc), sv_fmt_arg(message));
+}
+
+void ca_print_subusage(CA_Parser_Context *ctx, FILE *stream) {
+  switch (ctx->kind) {
+    case CA_KIND_OPTIONS: ca_options_print_subusage((CA_Options_Context *)ctx, stream); return;
+    case CA_KIND_COMMANDS: ca_commands_print_subusage((CA_Commands_Context *)ctx, stream); return;
+    case CA_KIND_SEQUENCE: ca_sequence_print_subusage((CA_Sequence_Context *)ctx, stream); return;
+  }
+  UNREACHABLE();
+}
+
+void ca__print_usage(CA_Parser_Context *ctx, FILE *stream, const char *breadcrumbs, bool print_subusage) {
+  String_View program_name = ({
+    CA_Parser_Context *current = ctx;
+    while (!current->program_name.count && current->parent) current = current->parent;
+    current->program_name;
+  });
+  fprintf(stream, "usage: " SV_FMT " ", sv_fmt_arg(program_name));
+  if (breadcrumbs && breadcrumbs[0]) fprintf(stream, "%s ", breadcrumbs);
+  if (print_subusage) ca_print_subusage(ctx, stream);
+  fprintf(stream, "\n");
+}
+
+void ca__print_help(CA_Parser_Context *ctx, FILE *stream, const char *breadcrumbs) {
+  ca__print_usage(ctx, stream, breadcrumbs, true);
+  ca_print_info(ctx, stream, 2);
+}
+
+void ca_print_affected_help(CA_Parser_Context *ctx, FILE *stream) {
+  if (ctx->error != CA_GENERIC_ERROR_NESTED) {
+    ca__print_help(ctx, stream, NULL);
+    return;
+  }
+  ca_with_breadcrumbs(ctx, breadcrumbs) {
+    ca__print_help(breadcrumbs_ctx, stream, breadcrumbs.data);
+  }
+}
+
+void ca__find_nested(CA_Parser_Context *ctx, CA_Find_Results *results, String_View name, const char *breadcrumbs) {
+  switch (ctx->kind) {
+    case CA_KIND_OPTIONS: ca_options__find_nested((CA_Options_Context *)ctx, results, name, breadcrumbs); return;
+    case CA_KIND_COMMANDS: ca_commands__find_nested((CA_Commands_Context *)ctx, results, name, breadcrumbs); return;
+    case CA_KIND_SEQUENCE: ca_sequence__find_nested((CA_Sequence_Context *)ctx, results, name, breadcrumbs); return;
+  }
+  UNREACHABLE();
+}
+
+CA_Option *ca_options__append(CA_Options_Context *ctx, String_View name, String_View desc, CA_Option_Kind kind) {
+  CA_Option *option = da_emplace(&ctx->da);
+  option->kind = kind;
+  option->name = name;
+  option->desc = desc;
+  return option;
+}
+
+CA_Enum_Pair *ca_enum_find_pair_by_name(const CA_Enum_Values *values, String_View name) {
+  return da_find_expr(*values, pair, sv_ieq(name, pair->name));
+}
+CA_Enum_Pair *ca_enum_find_pair_by_value(const CA_Enum_Values *values, intmax_t value) {
+  return da_find_expr(*values, pair, pair->value == value);
+}
+
+CA_Error_Number ca_options_help_closure(CA_Options_Closure_Data data) {
+  CA_Parser_Context *target = data.data;
+  CA_Parser_Context *root = data.ctx;
+  while (root->parent) root = root->parent;
+  ca_with_breadcrumbs(root, breadcrumbs, NULL, (breadcrumbs_ctx->nested && breadcrumbs_ctx != target)) {
+    ca__print_help(breadcrumbs_ctx, stdout, breadcrumbs.data);
+  }
+  exit(0);
+}
+void ca_options_help__define(CA_Option *option, CA_Parser_Context *target) {
+  _ca_option_assert_kind(option, CA_OPTION_KIND_CLOSURE);
+  option->as_closure.fn = ca_options_help_closure;
+  option->as_closure.data = target;
+}
+
+static const CA_Enum_Values CA_BOOL_VALUES = make_ca_enum_values_lit(
+    {svlit_from_strlit("true"), 1},
+    {svlit_from_strlit("false"), 0},
+    {svlit_from_strlit("on"), 1},
+    {svlit_from_strlit("off"), 0},
+    {svlit_from_strlit("high"), 1},
+    {svlit_from_strlit("low"), 0},
+    {svlit_from_strlit("yes"), 1},
+    {svlit_from_strlit("no"), 0});
+static struct CA__Parse_Result_Arg {
+  String_View name;
+  String_View no_name;
+  String_View error_description;
+  String_View equals;
+  bool ignore;
+  bool negative;
+} ca__options_parse_arg(String_View arg) {
+  struct CA__Parse_Result_Arg result = {0};
+  String_View tmp = arg;
+  result.name = sv_chop_by_char_delim(&tmp, '=');
+  if (result.name.data) result.equals = tmp;
+  else result.name = arg;
+  result.error_description = result.name;
+  sv_chop_left(&result.name, 1);
+  if (sv_starts_with(result.name, "/")) {
+    sv_chop_left(&result.name, 1);
+    result.ignore = true;
+  }
+  result.no_name = result.name;
+  if (sv_starts_with_i(result.name, "no-")) {
+    sv_chop_left(&result.name, 3);
+    result.negative = true;
+  }
+  return result;
+}
+#define fail_with_error(_error) ({ \
+  ctx->parser.error = (_error);    \
+  return false;                    \
+})
+bool ca_options_parse(CA_Options_Context *ctx, int argc, char **argv) {
+  ca_parser_prepare(&ctx->parser, argc, argv);
+  while (ctx->parser.rest_argc) {
+    if (ctx->parser.rest_argv[0][0] != '-') return true;
+    String_View arg = ca_args_shift(&ctx->parser);
+    if (sv_eq(arg, "--")) return true;
+    auto parsed = ca__options_parse_arg(arg);
+    ctx->parser.error_desc = parsed.error_description;
+    CA_Option *option = da_find_expr(ctx->da, flag, sv_ieq(flag->name, parsed.name));
+    if (parsed.negative && !option) {
+      option = da_find_expr(ctx->da, flag, sv_ieq(flag->name, parsed.no_name));
+      parsed.negative = false;
+    }
+    if (!option) fail_with_error(CA_FLAGS_ERROR_UNKNOWN_OPTION);
+    if (parsed.negative && parsed.equals.count) fail_with_error(CA_FLAGS_ERROR_INVALID_VALUE);
+#define get_value() ({                                                      \
+  if (parsed.negative) fail_with_error(CA_FLAGS_ERROR_UNKNOWN_OPTION);      \
+  String_View value = {0};                                                  \
+  if (parsed.equals.data) {                                                 \
+    value = parsed.equals;                                                  \
+  } else if (ctx->parser.rest_argc && ctx->parser.rest_argv[0][0] != '-') { \
+    value = ca_args_shift(&ctx->parser);                                    \
+  }                                                                         \
+  if (!value.data) fail_with_error(CA_FLAGS_ERROR_NO_VALUE);                \
+  value;                                                                    \
+})
+#define parse_bool() ({                                                             \
+  bool value = true;                                                                \
+  if (parsed.equals.count) {                                                        \
+    CA_Enum_Pair *pair = ca_enum_find_pair_by_name(&CA_BOOL_VALUES, parsed.equals); \
+    if (!pair) fail_with_error(CA_FLAGS_ERROR_UNSUPPORTED_VALUE);                   \
+    value = pair->value;                                                            \
+  }                                                                                 \
+  if (parsed.negative) value = !value;                                              \
+  value;                                                                            \
+})
+#define parse_number(str, Type, parser, ...) ({                                              \
+  String_View _str = (str);                                                                  \
+  if (isspace((unsigned char)_str.data[0])) fail_with_error(CA_FLAGS_ERROR_INVALID_VALUE);   \
+  Type value = 0;                                                                            \
+  char *endptr;                                                                              \
+  errno = 0;                                                                                 \
+  value = parser(_str.data, &endptr __VA_OPT__(, ) __VA_ARGS__);                             \
+  if (endptr == _str.data || *endptr != '\0') fail_with_error(CA_FLAGS_ERROR_INVALID_VALUE); \
+  if (errno != 0) fail_with_error(CA_FLAGS_ERROR_INVALID_VALUE);                             \
+  value;                                                                                     \
+})
+#define parse_enum(str) ({                                                                       \
+  if (parsed.negative) fail_with_error(CA_FLAGS_ERROR_UNKNOWN_OPTION);                           \
+  String_View value_str = {0};                                                                   \
+  if (parsed.equals.data) {                                                                      \
+    value_str = parsed.equals;                                                                   \
+  } else if (ctx->parser.rest_argc && ctx->parser.rest_argv[0][0] != '-') {                      \
+    value_str = ca_args_shift(&ctx->parser);                                                     \
+  }                                                                                              \
+  if (option->as_enum.default_value == CA_ENUM_AUTO) {                                           \
+    if (!value_str.data) fail_with_error(CA_FLAGS_ERROR_NO_VALUE);                               \
+  }                                                                                              \
+  CA_Enum_Pair *pair = NULL;                                                                     \
+  pair = ca_enum_find_pair_by_name(&option->as_enum.values, value_str);                          \
+  if (!pair) {                                                                                   \
+    if (value_str.data) {                                                                        \
+      char *endptr;                                                                              \
+      errno = 0;                                                                                 \
+      intmax_t value = strtoimax(value_str.data, &endptr, 10);                                   \
+      if (endptr == value_str.data || *endptr != '\0') pair = NULL;                              \
+      else if (errno != 0) pair = NULL;                                                          \
+      else pair = ca_enum_find_pair_by_value(&option->as_enum.values, value);                    \
+    } else {                                                                                     \
+      pair = ca_enum_find_pair_by_value(&option->as_enum.values, option->as_enum.default_value); \
+    }                                                                                            \
+  }                                                                                              \
+  if (!pair) fail_with_error(CA_FLAGS_ERROR_UNSUPPORTED_VALUE);                                  \
+  pair;                                                                                          \
+})
+    switch (option->kind) {
+      case CA_OPTION_KIND_UNSET: UNREACHABLE("option kind is still unset");
+      case CA_OPTION_KIND_FLAG: {
+        bool value = parse_bool();
+        if (parsed.ignore) continue;
+        option->as_flag.value = value ? CA_FLAG_STATE_RAISED : CA_FLAG_STATE_LOWERED;
+      } break;
+      case CA_OPTION_KIND_FLAG_REF: {
+        bool value = parse_bool();
+        if (parsed.ignore) continue;
+        *option->as_flag.ref = value ? CA_FLAG_STATE_RAISED : CA_FLAG_STATE_LOWERED;
+      } break;
+      case CA_OPTION_KIND_BOOL: {
+        bool value = parse_bool();
+        if (parsed.ignore) continue;
+        option->as_bool.value = value;
+      } break;
+      case CA_OPTION_KIND_BOOL_REF: {
+        bool value = parse_bool();
+        if (parsed.ignore) continue;
+        *option->as_bool.ref = value;
+      } break;
+      case CA_OPTION_KIND_SINT: {
+        String_View value_str = get_value();
+        intmax_t value = parse_number(value_str, intmax_t, strtoimax, 10);
+        if (parsed.ignore) continue;
+        option->as_sint.value = value;
+      } break;
+      case CA_OPTION_KIND_SINT_REF: {
+        String_View value_str = get_value();
+        intmax_t value = parse_number(value_str, intmax_t, strtoimax, 10);
+        if (parsed.ignore) continue;
+        *option->as_sint.ref = value;
+      } break;
+      case CA_OPTION_KIND_UINT: {
+        String_View value_str = get_value();
+        uintmax_t value = parse_number(value_str, uintmax_t, strtoumax, 10);
+        if (parsed.ignore) continue;
+        option->as_uint.value = value;
+      } break;
+      case CA_OPTION_KIND_UINT_REF: {
+        String_View value_str = get_value();
+        uintmax_t value = parse_number(value_str, uintmax_t, strtoumax, 10);
+        if (parsed.ignore) continue;
+        *option->as_uint.ref = value;
+      } break;
+      case CA_OPTION_KIND_DOUBLE: {
+        String_View value_str = get_value();
+        double value = parse_number(value_str, double, strtod);
+        if (parsed.ignore) continue;
+        option->as_double.value = value;
+      } break;
+      case CA_OPTION_KIND_DOUBLE_REF: {
+        String_View value_str = get_value();
+        double value = parse_number(value_str, double, strtod);
+        if (parsed.ignore) continue;
+        *option->as_double.ref = value;
+      } break;
+      case CA_OPTION_KIND_STRING: {
+        String_View value = get_value();
+        if (parsed.ignore) continue;
+        option->as_string.value = value;
+      } break;
+      case CA_OPTION_KIND_STRING_REF: {
+        String_View value = get_value();
+        if (parsed.ignore) continue;
+        *option->as_string.ref = value;
+      } break;
+      case CA_OPTION_KIND_LIST: {
+        String_View value = get_value();
+        if (parsed.ignore) continue;
+        da_append(&option->as_list.value, value);
+      } break;
+      case CA_OPTION_KIND_LIST_REF: {
+        String_View value = get_value();
+        if (parsed.ignore) continue;
+        da_append(option->as_list.ref, value);
+      } break;
+      case CA_OPTION_KIND_ENUM: {
+        CA_Enum_Pair *pair = parse_enum();
+        if (parsed.ignore) continue;
+        option->as_enum.value = pair->value;
+      } break;
+      case CA_OPTION_KIND_ENUM_REF: {
+        CA_Enum_Pair *pair = parse_enum();
+        if (parsed.ignore) continue;
+        *option->as_enum.ref = pair->value;
+      } break;
+      case CA_OPTION_KIND_CLOSURE_WITH_ARG: {
+        String_View value = get_value();
+        if (parsed.ignore) continue;
+        ctx->parser.error = option->as_closure.fn((CA_Options_Closure_Data){.ctx = &ctx->parser, .value = value, .data = option->as_closure.data});
+        if (ctx->parser.error != CA_GENERIC_ERROR_NO_ERROR) return false;
+      } break;
+      case CA_OPTION_KIND_CLOSURE: {
+        if (parsed.negative) fail_with_error(CA_FLAGS_ERROR_UNKNOWN_OPTION);
+        String_View value = parsed.equals;
+        if (parsed.ignore) continue;
+        ctx->parser.error = option->as_closure.fn((CA_Options_Closure_Data){.ctx = &ctx->parser, .value = value, .data = option->as_closure.data});
+        if (ctx->parser.error != CA_GENERIC_ERROR_NO_ERROR) return false;
+      } break;
+    }
+#undef get_value
+#undef parse_bool
+#undef parse_number
+#undef parse_enum
+  }
+  return true;
+}
+#undef fail_with_error
+
+void ca_option_print_info(CA_Option *option, FILE *stream, size_t indent) {
+  switch (option->kind) {
+    case CA_OPTION_KIND_UNSET: UNREACHABLE();
+    case CA_OPTION_KIND_FLAG: {
+      fprintf(ca__pad(stream, indent), "-[no-]" SV_FMT "[=<bool>]\n", sv_fmt_arg(option->name));
+      fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
+    } break;
+    case CA_OPTION_KIND_FLAG_REF: {
+      fprintf(ca__pad(stream, indent), "-[no-]" SV_FMT "[=<bool>]\n", sv_fmt_arg(option->name));
+      fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
+    } break;
+    case CA_OPTION_KIND_BOOL: {
+      fprintf(ca__pad(stream, indent), "-[no-]" SV_FMT "[=<bool>]\n", sv_fmt_arg(option->name));
+      fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
+      if (option->as_bool.default_value) fprintf(ca__pad(stream, indent), "  Default: true\n");
+    } break;
+    case CA_OPTION_KIND_BOOL_REF: {
+      fprintf(ca__pad(stream, indent), "-[no-]" SV_FMT "[=<bool>]\n", sv_fmt_arg(option->name));
+      fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
+      if (option->as_bool.default_value) fprintf(ca__pad(stream, indent), "  Default: true\n");
+    } break;
+    case CA_OPTION_KIND_SINT: {
+      fprintf(ca__pad(stream, indent), "-" SV_FMT "( |=)<signed int>\n", sv_fmt_arg(option->name));
+      fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
+      fprintf(ca__pad(stream, indent), "  Default: %" PRIiMAX "\n", option->as_sint.default_value);
+    } break;
+    case CA_OPTION_KIND_SINT_REF: {
+      fprintf(ca__pad(stream, indent), "-" SV_FMT "( |=)<signed int>\n", sv_fmt_arg(option->name));
+      fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
+      fprintf(ca__pad(stream, indent), "  Default: %" PRIiMAX "\n", option->as_sint.default_value);
+    } break;
+    case CA_OPTION_KIND_UINT: {
+      fprintf(ca__pad(stream, indent), "-" SV_FMT "( |=)<unsigned int>\n", sv_fmt_arg(option->name));
+      fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
+      fprintf(ca__pad(stream, indent), "  Default: %" PRIuMAX "\n", option->as_uint.default_value);
+    } break;
+    case CA_OPTION_KIND_UINT_REF: {
+      fprintf(ca__pad(stream, indent), "-" SV_FMT "( |=)<unsigned int>\n", sv_fmt_arg(option->name));
+      fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
+      fprintf(ca__pad(stream, indent), "  Default: %" PRIuMAX "\n", option->as_uint.default_value);
+    } break;
+    case CA_OPTION_KIND_DOUBLE: {
+      fprintf(ca__pad(stream, indent), "-" SV_FMT "( |=)<double>\n", sv_fmt_arg(option->name));
+      fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
+      fprintf(ca__pad(stream, indent), "  Default: %lf\n", option->as_double.default_value);
+    } break;
+    case CA_OPTION_KIND_DOUBLE_REF: {
+      fprintf(ca__pad(stream, indent), "-" SV_FMT "( |=)<double>\n", sv_fmt_arg(option->name));
+      fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
+      fprintf(ca__pad(stream, indent), "  Default: %lf\n", option->as_double.default_value);
+    } break;
+    case CA_OPTION_KIND_STRING: {
+      fprintf(ca__pad(stream, indent), "-" SV_FMT "( |=)<value>\n", sv_fmt_arg(option->name));
+      fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
+      if (option->as_string.default_value.count) {
+        fprintf(ca__pad(stream, indent), "  Default: '" SV_FMT "'\n", sv_fmt_arg(option->as_string.default_value));
+      }
+    } break;
+    case CA_OPTION_KIND_STRING_REF: {
+      fprintf(ca__pad(stream, indent), "-" SV_FMT "( |=)<value>\n", sv_fmt_arg(option->name));
+      fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
+      if (option->as_string.default_value.count) {
+        fprintf(ca__pad(stream, indent), "  Default: '" SV_FMT "'\n", sv_fmt_arg(option->as_string.default_value));
+      }
+    } break;
+    case CA_OPTION_KIND_LIST: {
+      fprintf(ca__pad(stream, indent), "-" SV_FMT "( |=)<value>\n", sv_fmt_arg(option->name));
+      fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
+    } break;
+    case CA_OPTION_KIND_LIST_REF: {
+      fprintf(ca__pad(stream, indent), "-" SV_FMT "( |=)<value>\n", sv_fmt_arg(option->name));
+      fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
+    } break;
+#define print_enum() ({                                                    \
+  if (option->as_enum.default_value != CA_ENUM_AUTO) fprintf(stream, "["); \
+  fprintf(stream, "( |=)");                                                \
+  da_foreach(option->as_enum.values, pair) {                               \
+    if (pair_index) fprintf(stream, "|");                                  \
+    fprintf(stream, SV_FMT, sv_fmt_arg(pair->name));                       \
+  }                                                                        \
+  if (option->as_enum.default_value != CA_ENUM_AUTO) fprintf(stream, "]"); \
+})
+    case CA_OPTION_KIND_ENUM: {
+      fprintf(ca__pad(stream, indent), "-" SV_FMT, sv_fmt_arg(option->name));
+      print_enum();
+      fprintf(stream, "\n");
+      fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
+      CA_Enum_Pair *pair = ca_enum_find_pair_by_value(&option->as_enum.values, option->as_enum.default_value);
+      if (pair) fprintf(ca__pad(stream, indent), "  Default: '" SV_FMT "'\n", sv_fmt_arg(pair->name));
+    } break;
+    case CA_OPTION_KIND_ENUM_REF: {
+      fprintf(ca__pad(stream, indent), "-" SV_FMT, sv_fmt_arg(option->name));
+      print_enum();
+      fprintf(stream, "\n");
+      fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
+      CA_Enum_Pair *pair = ca_enum_find_pair_by_value(&option->as_enum.values, option->as_enum.default_value);
+      if (pair) fprintf(ca__pad(stream, indent), "  Default: '" SV_FMT "'\n", sv_fmt_arg(pair->name));
+    } break;
+#undef print_enum
+    case CA_OPTION_KIND_CLOSURE_WITH_ARG: {
+      fprintf(ca__pad(stream, indent), "-" SV_FMT "( |=)<value>\n", sv_fmt_arg(option->name));
+      fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
+    } break;
+    case CA_OPTION_KIND_CLOSURE: {
+      fprintf(ca__pad(stream, indent), "-" SV_FMT "[=<value>]\n", sv_fmt_arg(option->name));
+      fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
+    } break;
+  }
+}
+
+void ca_options_print_info(CA_Options_Context *ctx, FILE *stream, size_t indent) {
+  da_foreach(ctx->da, option) {
+    ca_option_print_info(option, stream, indent);
+  }
+}
+
+void ca_options_print_subusage(CA_Options_Context *ctx, FILE *stream) {
+  UNUSED(ctx);
+  fprintf(stream, "[OPTIONS] ");
+}
+
+void ca_options__find_nested(CA_Options_Context *ctx, CA_Find_Results *results, String_View name, const char *breadcrumbs) {
+  if (!name.count) return;
+  if (name.data[0] == '-') sv_chop_left(&name, 1);
+  da_foreach(ctx->da, option) {
+    if (!sv_ieq(option->name, name)) continue;
+    String_Builder bc = {0};
+    sb_append_cstr(&bc, breadcrumbs);
+    sb_append_separator(&bc, " ");
+    sb_append(&bc, '-');
+    sb_append_sv(&bc, option->name);
+    sb_append_null(&bc);
+    da_append(results, ((CA_Find_Result){.kind = CA_FIND_RESULT_KIND_OPTION, .breadcrumbs = bc, .as_option = option}));
+  }
+}
+
+CA_Command *ca_commands__append(CA_Commands_Context *ctx, String_View name, String_View desc, CA_Command_Kind kind) {
+  CA_Command *command = da_emplace(&ctx->da);
+  command->ctx = ctx;
+  command->name = name;
+  command->desc = desc;
+  command->kind = kind;
+  return command;
+}
+
+CA_Error_Number ca_commands_help_closure(CA_Parser_Context *ctx, void *data) {
+  UNUSED(data);
+  CA_Parser_Context *root = ctx;
+  while (root->parent) root = root->parent;
+  if (!ctx->rest_argc) {
+    ca__print_help(root, stdout, NULL);
+    exit(0);
+  }
+  CA_Find_Results results = {0};
+  da_append(&results, ((CA_Find_Result){.kind = CA_FIND_RESULT_KIND_CTX, .as_ctx = root}));
+  int argc = ctx->rest_argc;
+  char **argv = ctx->rest_argv;
+  while (ctx->rest_argc) {
+    String_View arg = ca_args_shift(ctx);
+    size_t prev_count = results.count;
+    for (size_t index = 0; index < prev_count; index += 1) {
+      CA_Find_Result result = results.data[index];
+      CA_Parser_Context *result_ctx = NULL;
+      switch (result.kind) {
+        case CA_FIND_RESULT_KIND_CTX: result_ctx = result.as_ctx; break;
+        case CA_FIND_RESULT_KIND_SEQUENCE_ITEM: result_ctx = result.as_sequence_item->ctx; break;
+        case CA_FIND_RESULT_KIND_OPTION: break;
+        case CA_FIND_RESULT_KIND_COMMAND: {
+          switch (result.as_command->kind) {
+            case CA_COMMAND_KIND_REGULAR: break;
+            case CA_COMMAND_KIND_NESTED: result_ctx = result.as_command->as_nested; break;
+            case CA_COMMAND_KIND_CLOSURE: break;
+          }
+        } break;
+      }
+      if (result_ctx) ca__find_nested(result_ctx, &results, arg, result.breadcrumbs.data);
+      sb_free(&result.breadcrumbs);
+    }
+    if (!prev_count) continue;
+    results.count -= prev_count;
+    memmove(results.data, results.data + prev_count, results.count * sizeof(CA_Find_Result));
+  }
+  da_foreach(results, result) {
+    if (result_index) fprintf(stdout, "\n");
+    fprintf(stdout, SV_FMT " ", sv_fmt_arg(root->program_name));
+    if (result->breadcrumbs.count) fprintf(stdout, SV_FMT " ", sv_fmt_arg(result->breadcrumbs));
+    switch (result->kind) {
+      case CA_FIND_RESULT_KIND_CTX: ca_print_subusage(result->as_ctx, stdout); break;
+      case CA_FIND_RESULT_KIND_SEQUENCE_ITEM: ca_print_subusage(result->as_sequence_item->ctx, stdout); break;
+      case CA_FIND_RESULT_KIND_OPTION: break;
+      case CA_FIND_RESULT_KIND_COMMAND: {
+        switch (result->as_command->kind) {
+          case CA_COMMAND_KIND_REGULAR: break;
+          case CA_COMMAND_KIND_NESTED: ca_print_subusage(result->as_command->as_nested, stdout); break;
+          case CA_COMMAND_KIND_CLOSURE: fprintf(stdout, SV_FMT, sv_fmt_arg(result->as_command->as_closure.usage)); break;
+        }
+      } break;
+    }
+    fprintf(stdout, "\n");
+    switch (result->kind) {
+      case CA_FIND_RESULT_KIND_CTX: ca_print_info(result->as_ctx, stdout, 2); break;
+      case CA_FIND_RESULT_KIND_SEQUENCE_ITEM: ca_print_info(result->as_sequence_item->ctx, stdout, 2); break;
+      case CA_FIND_RESULT_KIND_OPTION: ca_option_print_info(result->as_option, stdout, 2); break;
+      case CA_FIND_RESULT_KIND_COMMAND: ca_command_print_info(result->as_command, stdout, 2); break;
+    }
+    sb_free(&result->breadcrumbs);
+  }
+  if (!results.count) {
+    fprintf(stdout, "no help entry corresponds to this query: '");
+    for (int index = 0; index < argc; index += 1) {
+      if (index) fprintf(stdout, " ");
+      fprintf(stdout, "%s", argv[index]);
+    }
+    fprintf(stdout, "'\n");
+    ca__print_help(root, stdout, NULL);
+  }
+  da_free(&results);
+  exit(0);
+}
+
+CA_Command *ca_command__define_help(CA_Command *command) {
+  command->as_closure.fn = ca_commands_help_closure;
+  command->as_closure.data = NULL;
+  command->as_closure.usage = sv_from_strlit("[query...]");
+  return command;
+}
+
+#define fail_with_error(_error) ({ \
+  ctx->parser.error = (_error);    \
+  return NULL;                     \
+})
+CA_Command *ca_commands_parse(CA_Commands_Context *ctx, int argc, char **argv) {
+  ca_parser_prepare(&ctx->parser, argc, argv);
+  ctx->result_command = ctx->default_command;
+  if (!ctx->parser.rest_argc) goto parse_flags;
+  String_View arg = ca_args_shift(&ctx->parser);
+  if (arg.data[0] == '-') {
+    if (arg.count != 2 || arg.data[1] != '-') {
+      ctx->parser.rest_argc += 1;
+      ctx->parser.rest_argv -= 1;
+    }
+    goto parse_flags;
+  }
+  ctx->parser.error_desc = arg;
+  ctx->result_command = da_find_expr(ctx->da, command, sv_eq(command->name, arg));
+  if (!ctx->result_command) fail_with_error(CA_COMMANDS_ERROR_UNKNOWN_COMMAND);
+parse_flags:
+  if (!ctx->result_command) fail_with_error(CA_COMMANDS_ERROR_NO_COMMAND);
+  switch (ctx->result_command->kind) {
+    case CA_COMMAND_KIND_REGULAR: break;
+    case CA_COMMAND_KIND_NESTED: {
+      CA_Parser_Context *parser = ctx->result_command->as_nested;
+      ASSERT(parser, "nested expected");
+      parser->program_name = ctx->parser.program_name;
+      ctx->parser.nested = parser;
+      bool result = ca_parse(parser, ctx->parser.rest_argc, ctx->parser.rest_argv);
+      ctx->parser.rest_argc = parser->rest_argc;
+      ctx->parser.rest_argv = parser->rest_argv;
+      if (!result) fail_with_error(CA_GENERIC_ERROR_NESTED);
+    } break;
+    case CA_COMMAND_KIND_CLOSURE: {
+      auto closure = &ctx->result_command->as_closure;
+      ctx->parser.error = closure->fn(&ctx->parser, closure->data);
+      if (ctx->parser.error != CA_GENERIC_ERROR_NO_ERROR) return NULL;
+    } break;
+  }
+  return ctx->result_command;
+}
+#undef fail_with_error
+
+void ca_command_print_info(CA_Command *command, FILE *stream, size_t indent) {
+  fprintf(ca__pad(stream, indent), SV_FMT " ", sv_fmt_arg(command->name));
+  switch (command->kind) {
+    case CA_COMMAND_KIND_REGULAR: break;
+    case CA_COMMAND_KIND_NESTED: ca_print_subusage(command->as_nested, stream); break;
+    case CA_COMMAND_KIND_CLOSURE: fprintf(stream, SV_FMT " ", sv_fmt_arg(command->as_closure.usage)); break;
+  }
+  fprintf(stream, "\n");
+  if (command == command->ctx->default_command) fprintf(ca__pad(stream, indent), "  [default]\n");
+  fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(command->desc));
+  switch (command->kind) {
+    case CA_COMMAND_KIND_REGULAR: break;
+    case CA_COMMAND_KIND_NESTED: ca_print_info(command->as_nested, stream, indent + 4); break;
+    case CA_COMMAND_KIND_CLOSURE: break;
+  }
+}
+
+void ca_commands_print_info(CA_Commands_Context *ctx, FILE *stream, size_t indent) {
+  da_foreach(ctx->da, command) {
+    ca_command_print_info(command, stream, indent);
+  }
+}
+
+void ca_commands_print_subusage(CA_Commands_Context *ctx, FILE *stream) {
+  if (!ctx->da.count) return;
+  if (ctx->default_command) fprintf(stream, "[");
+  da_foreach(ctx->da, command) {
+    if (command_index) fprintf(stream, "|");
+    fprintf(stream, SV_FMT, sv_fmt_arg(command->name));
+  }
+  if (ctx->default_command) fprintf(stream, "]");
+  fprintf(stream, " ");
+}
+
+void ca_commands__find_nested(CA_Commands_Context *ctx, CA_Find_Results *results, String_View name, const char *breadcrumbs) {
+  if (!name.count) return;
+  da_foreach(ctx->da, command) {
+    if (!sv_ieq(command->name, name)) {
+      String_Builder bc = {0};
+      sb_append_cstr(&bc, breadcrumbs);
+      sb_append_separator(&bc, " ");
+      sb_append_sv(&bc, command->name);
+      sb_append_null(&bc);
+      switch (command->kind) {
+        case CA_COMMAND_KIND_REGULAR: break;
+        case CA_COMMAND_KIND_NESTED: ca__find_nested(command->as_nested, results, name, bc.data); break;
+        case CA_COMMAND_KIND_CLOSURE: break;
+      }
+      sb_free(&bc);
+      continue;
+    }
+    String_Builder bc = {0};
+    sb_append_cstr(&bc, breadcrumbs);
+    sb_append_separator(&bc, " ");
+    sb_append_sv(&bc, command->name);
+    sb_append_null(&bc);
+    da_append(results, ((CA_Find_Result){.kind = CA_FIND_RESULT_KIND_COMMAND, .breadcrumbs = bc, .as_command = command}));
+  }
+}
+
+CA_Parser_Context *ca_sequence__append(CA_Sequence_Context *ctx, String_View name, CA_Parser_Context *nested) {
+  CA_Sequence_Item *item = da_emplace(&ctx->da);
+  item->name = name;
+  item->ctx = nested;
+  if (nested) nested->parent = &ctx->parser;
+  return nested;
+}
+
+bool ca_sequence_parse(CA_Sequence_Context *ctx, int argc, char **argv) {
+  ca_parser_prepare(&ctx->parser, argc, argv);
+  da_foreach(ctx->da, item) {
+    item->ctx->program_name = ctx->parser.program_name;
+    ctx->parser.nested = item->ctx;
+    bool result = ca_parse(item->ctx, ctx->parser.rest_argc, ctx->parser.rest_argv);
+    ctx->parser.rest_argc = item->ctx->rest_argc;
+    ctx->parser.rest_argv = item->ctx->rest_argv;
+    if (!result) {
+      ctx->parser.error = CA_GENERIC_ERROR_NESTED;
+      return false;
+    }
+  }
+  return true;
+}
+
+void ca_sequence_print_info(CA_Sequence_Context *ctx, FILE *stream, size_t indent) {
+  da_foreach(ctx->da, item) {
+    fprintf(ca__pad(stream, indent), SV_FMT ":\n", sv_fmt_arg(item->name));
+    ca_print_info(item->ctx, stream, indent + 2);
+  }
+}
+
+void ca_sequence_print_subusage(CA_Sequence_Context *ctx, FILE *stream) {
+  da_foreach(ctx->da, item) {
+    ca_print_subusage(item->ctx, stream);
+  }
+}
+
+void ca_sequence__find_nested(CA_Sequence_Context *ctx, CA_Find_Results *results, String_View name, const char *breadcrumbs) {
+  da_foreach(ctx->da, item) {
+    if (sv_ieq(name, item->name)) {
+      String_Builder bc = {0};
+      sb_append_cstr(&bc, breadcrumbs);
+      sb_append_null(&bc);
+      da_append(results, ((CA_Find_Result){.kind = CA_FIND_RESULT_KIND_SEQUENCE_ITEM, .breadcrumbs = bc, .as_sequence_item = item}));
+    }
+    ca__find_nested(item->ctx, results, name, breadcrumbs);
+  }
+}
+
+#endif // CLI_ARGS_IMPL_C
+#endif // C_TOOLS_CLI_ARGS
+
+#if defined(C_TOOLS_FLOATS) && !defined(C_TOOLS_FLOATS_H)
+#define C_TOOLS_FLOATS_H
+#ifndef FLOATS_H
+#define FLOATS_H
+
+#include <float.h>
+#include <stdint.h>
+#include <string.h>
+
+#define FLOATS_LD_KIND_F64 0
+#define FLOATS_LD_KIND_F80 1
+#define FLOATS_LD_KIND_F128 2
+#define FLOATS_LD_KIND_F64PAIR 3
+
+#if defined(_MSC_VER) || defined(_WIN32)
+#  define FLOATS_LD_KIND FLOATS_LD_KIND_F64
+#elif defined(__APPLE__) && (defined(__arm64__) || defined(__aarch64__))
+#  define FLOATS_LD_KIND FLOATS_LD_KIND_F64
+#elif defined(__ppc64__) || defined(__PPC64__) || defined(_ARCH_PPC)
+#  if defined(__LONG_DOUBLE_128__) && !defined(__IEEE_FLOAT__)
+#    define FLOATS_LD_KIND FLOATS_LD_KIND_F64PAIR
+#  elif defined(__IEEE_FLOAT__)
+#    define FLOATS_LD_KIND FLOATS_LD_KIND_F128
+#  else
+#    error "Unsupported or unknown long double architecture."
+#  endif
+#elif defined(__i386__) || defined(__x86_64__)
+#  define FLOATS_LD_KIND FLOATS_LD_KIND_F80
+#elif defined(__aarch64__) || defined(__riscv) || defined(__sparc__)
+#  define FLOATS_LD_KIND FLOATS_LD_KIND_F128
+#elif LDBL_MANT_DIG == 53
+#  define FLOATS_LD_KIND FLOATS_LD_KIND_F64
+#elif LDBL_MANT_DIG == 64
+#  define FLOATS_LD_KIND FLOATS_LD_KIND_F80
+#elif LDBL_MANT_DIG == 113
+#  define FLOATS_LD_KIND FLOATS_LD_KIND_F128
+#elif LDBL_MANT_DIG == 106
+#  define FLOATS_LD_KIND FLOATS_LD_KIND_F64PAIR
+#else
+#  error "Unsupported or unknown long double architecture."
+#endif
+
+#pragma pack(push, 1)
+typedef struct f16_canonical_t {
+  uint16_t bits;
+} f16_canonical_t;
+typedef struct f80_canonical_t {
+  uint64_t mantissa;
+  uint16_t exponent_sign;
+} f80_canonical_t;
+typedef union f128_canonical_t {
+  __uint128_t bits;
+  struct {
+    uint64_t low;
+    uint64_t high;
+  };
+} f128_canonical_t;
+typedef union f64pair_canonical_t {
+  struct {
+    double head;
+    double tail;
+  };
+  struct {
+    uint64_t low;
+    uint64_t high;
+  };
+  __uint128_t bits;
+} f64pair_canonical_t;
+#pragma pack(pop)
+_Static_assert(sizeof(f16_canonical_t) == 2, "Canonical f16 struct must be 2 bytes");
+_Static_assert(sizeof(f80_canonical_t) == 10, "Canonical f80 struct must be 10 bytes");
+_Static_assert(sizeof(f128_canonical_t) == 16, "Canonical f128 struct must be 16 bytes");
+_Static_assert(sizeof(f64pair_canonical_t) == 16, "Canonical f64pair struct must be 16 bytes");
+
+#if defined(__FLT16_MAX__)
+typedef _Float16 f16_t;
+#else
+typedef f16_canonical_t f16_t;
+#endif
+typedef float f32_t;
+typedef double f64_t;
+#if FLOATS_LD_KIND == FLOATS_LD_KIND_F64
+typedef f80_canonical_t f80_t;
+typedef f128_canonical_t f128_t;
+typedef f64pair_canonical_t f64pair_t;
+typedef double fld_canonical_t;
+#elif FLOATS_LD_KIND == FLOATS_LD_KIND_F80
+typedef long double f80_t;
+typedef f128_canonical_t f128_t;
+typedef f64pair_canonical_t f64pair_t;
+typedef f80_canonical_t fld_canonical_t;
+#elif FLOATS_LD_KIND == FLOATS_LD_KIND_F128
+typedef f80_canonical_t f80_t;
+typedef long double f128_t;
+typedef f64pair_canonical_t f64pair_t;
+typedef f128_canonical_t fld_canonical_t;
+#elif FLOATS_LD_KIND == FLOATS_LD_KIND_F64PAIR
+typedef f80_canonical_t f80_t;
+typedef f128_canonical_t f128_t;
+typedef long double f64pair_t;
+typedef f64pair_canonical_t fld_canonical_t;
+#else
+#  error "Unsupported or unknown long double architecture."
+#endif
+
+static inline f16_canonical_t f16_canonical_identity(f16_canonical_t value) { return value; }
+#if defined(__FLT16_MAX__)
+f16_canonical_t f16_canonical_from_native(_Float16 value);
+#  define F16__CANONICAL_FROM_NATIVE_CASE _Float16 : f16_canonical_from_native,
+#else
+f16_canonical_t f16_canonical_from_native(float value);
+#  define F16__CANONICAL_FROM_NATIVE_CASE
+#endif
+f16_canonical_t f16_canonical_from_float(float value);
+f16_canonical_t f16_canonical_from_double(double value);
+f16_canonical_t f16_canonical_from_long_double(long double value);
+f16_canonical_t f16_canonical_from_f80_canonical(f80_canonical_t value);
+f16_canonical_t f16_canonical_from_f128_canonical(f128_canonical_t value);
+f16_canonical_t f16_canonical_from_f64pair_canonical(f64pair_canonical_t value);
+// clang-format off
+#define f16_canonical_from(value) _Generic((value),            \
+    F16__CANONICAL_FROM_NATIVE_CASE                            \
+    float: f16_canonical_from_float,                           \
+    double: f16_canonical_from_double,                         \
+    long double: f16_canonical_from_long_double,               \
+    f16_canonical_t: f16_canonical_identity,                   \
+    f80_canonical_t: f16_canonical_from_f80_canonical,         \
+    f128_canonical_t: f16_canonical_from_f128_canonical,       \
+    f64pair_canonical_t: f16_canonical_from_f64pair_canonical)((value))
+// clang-format on
+#if defined(__FLT16_MAX__)
+_Float16 f16_canonical_to_half(f16_canonical_t value);
+#  define F16__CANONICAL_TO_HALF_CASE _Float16 : f16_canonical_to_half,
+#else
+#  define F16__CANONICAL_TO_HALF_CASE
+#endif
+float f16_canonical_to_float(f16_canonical_t value);
+double f16_canonical_to_double(f16_canonical_t value);
+long double f16_canonical_to_long_double(f16_canonical_t value);
+// clang-format off
+#define f16_canonical_to(value, type) _Generic((type){0}, \
+    F16__CANONICAL_TO_HALF_CASE                           \
+    float: f16_canonical_to_float,                        \
+    double: f16_canonical_to_double,                      \
+    long double: f16_canonical_to_long_double,            \
+    f16_canonical_t: f16_canonical_identity,              \
+    f80_canonical_t: f80_canonical_from_f16_canonical,    \
+    f128_canonical_t: f128_canonical_from_f16_canonical,  \
+    f64pair_canonical_t: f64pair_canonical_from_f16_canonical)((value))
+// clang-format on
+
+static inline f80_canonical_t f80_canonical_identity(f80_canonical_t value) { return value; }
+f80_canonical_t f80_canonical_from_float(float value);
+f80_canonical_t f80_canonical_from_double(double value);
+f80_canonical_t f80_canonical_from_long_double(long double value);
+f80_canonical_t f80_canonical_from_f16_canonical(f16_canonical_t value);
+f80_canonical_t f80_canonical_from_f128_canonical(f128_canonical_t value);
+f80_canonical_t f80_canonical_from_f64pair_canonical(f64pair_canonical_t value);
+// clang-format off
+#define f80_canonical_from(value) _Generic((value),            \
+    float: f80_canonical_from_float,                           \
+    double: f80_canonical_from_double,                         \
+    long double: f80_canonical_from_long_double,               \
+    f16_canonical_t: f80_canonical_from_f16_canonical,         \
+    f80_canonical_t: f80_canonical_identity,                   \
+    f128_canonical_t: f80_canonical_from_f128_canonical,       \
+    f64pair_canonical_t: f80_canonical_from_f64pair_canonical)((value))
+// clang-format on
+#if defined(__FLT16_MAX__)
+_Float16 f80_canonical_to_half(f80_canonical_t value);
+#  define F80__CANONICAL_TO_HALF_CASE _Float16 : f80_canonical_to_half,
+#else
+#  define F80__CANONICAL_TO_HALF_CASE
+#endif
+float f80_canonical_to_float(f80_canonical_t value);
+double f80_canonical_to_double(f80_canonical_t value);
+long double f80_canonical_to_long_double(f80_canonical_t value);
+// clang-format off
+#define f80_canonical_to(value, type) _Generic((type){0},    \
+    F80__CANONICAL_TO_HALF_CASE                              \
+    float: f80_canonical_to_float,                           \
+    double: f80_canonical_to_double,                         \
+    long double: f80_canonical_to_long_double,               \
+    f16_canonical_t: f16_canonical_from_f80_canonical,       \
+    f80_canonical_t: f80_canonical_identity,                 \
+    f128_canonical_t: f128_canonical_from_f80_canonical,     \
+    f64pair_canonical_t: f64pair_canonical_from_f80_canonical)((value))
+// clang-format on
+
+static inline f128_canonical_t f128_canonical_identity(f128_canonical_t value) { return value; }
+f128_canonical_t f128_canonical_from_float(float value);
+f128_canonical_t f128_canonical_from_double(double value);
+f128_canonical_t f128_canonical_from_long_double(long double value);
+f128_canonical_t f128_canonical_from_f16_canonical(f16_canonical_t value);
+f128_canonical_t f128_canonical_from_f80_canonical(f80_canonical_t value);
+f128_canonical_t f128_canonical_from_f64pair_canonical(f64pair_canonical_t value);
+// clang-format off
+#define f128_canonical_from(value) _Generic((value),            \
+    float: f128_canonical_from_float,                           \
+    double: f128_canonical_from_double,                         \
+    long double: f128_canonical_from_long_double,               \
+    f16_canonical_t: f128_canonical_from_f16_canonical,         \
+    f80_canonical_t: f128_canonical_from_f80_canonical,         \
+    f128_canonical_t: f128_canonical_identity,                  \
+    f64pair_canonical_t: f128_canonical_from_f64pair_canonical)((value))
+// clang-format on
+#if defined(__FLT16_MAX__)
+_Float16 f128_canonical_to_half(f128_canonical_t value);
+#  define F128__CANONICAL_TO_HALF_CASE _Float16 : f128_canonical_to_half,
+#else
+#  define F128__CANONICAL_TO_HALF_CASE
+#endif
+float f128_canonical_to_float(f128_canonical_t value);
+double f128_canonical_to_double(f128_canonical_t value);
+long double f128_canonical_to_long_double(f128_canonical_t value);
+// clang-format off
+#define f128_canonical_to(value, type) _Generic((type){0},    \
+    F128__CANONICAL_TO_HALF_CASE                              \
+    float: f128_canonical_to_float,                           \
+    double: f128_canonical_to_double,                         \
+    long double: f128_canonical_to_long_double,               \
+    f16_canonical_t: f16_canonical_from_f128_canonical,       \
+    f80_canonical_t: f80_canonical_from_f128_canonical,       \
+    f128_canonical_t: f128_canonical_identity,                \
+    f64pair_canonical_t: f64pair_canonical_from_f128_canonical)((value))
+// clang-format on
+
+static inline f64pair_canonical_t f64pair_canonical_identity(f64pair_canonical_t value) { return value; }
+f64pair_canonical_t f64pair_canonical_from_float(float value);
+f64pair_canonical_t f64pair_canonical_from_double(double value);
+f64pair_canonical_t f64pair_canonical_from_long_double(long double value);
+f64pair_canonical_t f64pair_canonical_from_f16_canonical(f16_canonical_t value);
+f64pair_canonical_t f64pair_canonical_from_f80_canonical(f80_canonical_t value);
+f64pair_canonical_t f64pair_canonical_from_f128_canonical(f128_canonical_t value);
+// clang-format off
+#define f64pair_canonical_from(value) _Generic((value),      \
+    float: f64pair_canonical_from_float,                     \
+    double: f64pair_canonical_from_double,                   \
+    long double: f64pair_canonical_from_long_double,         \
+    f16_canonical_t: f64pair_canonical_from_f16_canonical,   \
+    f80_canonical_t: f64pair_canonical_from_f80_canonical,   \
+    f128_canonical_t: f64pair_canonical_from_f128_canonical, \
+    f64pair_canonical_t: f64pair_canonical_identity)((value))
+// clang-format on
+#if defined(__FLT16_MAX__)
+_Float16 f64pair_canonical_to_half(f64pair_canonical_t value);
+#  define F64PAIR__CANONICAL_TO_HALF_CASE _Float16 : f64pair_canonical_to_half,
+#else
+#  define F64PAIR__CANONICAL_TO_HALF_CASE
+#endif
+float f64pair_canonical_to_float(f64pair_canonical_t value);
+double f64pair_canonical_to_double(f64pair_canonical_t value);
+long double f64pair_canonical_to_long_double(f64pair_canonical_t value);
+// clang-format off
+#define f64pair_canonical_to(value, type) _Generic((type){0},    \
+    F64PAIR__CANONICAL_TO_HALF_CASE                              \
+    float: f64pair_canonical_to_float,                           \
+    double: f64pair_canonical_to_double,                         \
+    long double: f64pair_canonical_to_long_double,               \
+    f16_canonical_t: f16_canonical_from_f64pair_canonical,       \
+    f80_canonical_t: f80_canonical_from_f64pair_canonical,       \
+    f128_canonical_t: f128_canonical_from_f64pair_canonical,     \
+    f64pair_canonical_t: f64pair_canonical_identity)((value))
+// clang-format on
+
+static inline float float_identity(float value) { return value; }
+static inline double double_identity(double value) { return value; }
+static inline long double long_double_identity(long double value) { return value; }
+#define f_canonical_to_native(value) _Generic((value), \
+    float: float_identity,                             \
+    double: double_identity,                           \
+    long double: long_double_identity,                 \
+    f16_canonical_t: f16_canonical_to_float,           \
+    f80_canonical_t: f80_canonical_to_long_double,     \
+    f128_canonical_t: f128_canonical_to_long_double,   \
+    f64pair_canonical_t: f64pair_canonical_to_long_double)((value))
+
+#define f_canonical_from_native(value, type) _Generic((type){0}, \
+    float: float_identity,                                       \
+    double: double_identity,                                     \
+    long double: long_double_identity,                           \
+    f16_canonical_t: f16_canonical_from_native,                  \
+    f80_canonical_t: f80_canonical_from_long_double,             \
+    f128_canonical_t: f128_canonical_from_long_double,           \
+    f64pair_canonical_t: f64pair_canonical_from_long_double)((value))
+
+uint16_t f16_to_bits(f16_t value);
+uint32_t f32_to_bits(f32_t value);
+uint64_t f64_to_bits(f64_t value);
+__uint128_t f80_to_bits(f80_t value);
+__uint128_t f128_to_bits(f128_t value);
+__uint128_t f64pair_to_bits(f64pair_t value);
+
+#endif // FLOATS_H
+
+#if defined(FLOATS_IMPL) && !defined(FLOATS_IMPL_C)
+#define FLOATS_IMPL_C
+
+
+#define FLOATS_MEMORYCOPY(value, dest_type) ({             \
+  dest_type dest = {0};                                    \
+  memcpy(&dest, &value, MIN(sizeof(value), sizeof(dest))); \
+  dest;                                                    \
+})
+
+#if defined(__FLT16_MAX__)
+f16_canonical_t f16_canonical_from_native(_Float16 value) {
+  return FLOATS_MEMORYCOPY(value, f16_canonical_t);
+}
+#else
+f16_canonical_t f16_canonical_from_native(float value) {
+  UNUSED(value);
+  TODO("TASK(20260913-080138)");
+}
+#endif
+
+f16_canonical_t f16_canonical_from_float(float value) {
+#if defined(__FLT16_MAX__)
+  return f16_canonical_from_native(value);
+#else
+  TODO("TASK(20260913-080156)");
+#endif
+  UNUSED(value);
+}
+
+f16_canonical_t f16_canonical_from_double(double value) {
+#if defined(__FLT16_MAX__)
+  return f16_canonical_from_native(value);
+#else
+  TODO("TASK(20260913-080204)");
+#endif
+  UNUSED(value);
+}
+
+f16_canonical_t f16_canonical_from_long_double(long double value) {
+#if defined(__FLT16_MAX__)
+  return f16_canonical_from_native(value);
+#elif FLOATS_LD_KIND == FLOATS_LD_KIND_F64
+  TODO("TASK(20260913-080213)");
+#elif FLOATS_LD_KIND == FLOATS_LD_KIND_F80
+  TODO("TASK(20260913-080213)");
+#elif FLOATS_LD_KIND == FLOATS_LD_KIND_F128
+  TODO("TASK(20260913-080213)");
+#elif FLOATS_LD_KIND == FLOATS_LD_KIND_F64PAIR
+  TODO("TASK(20260913-080213)");
+#else
+#  error "Unsupported or unknown long double architecture."
+#endif
+  UNUSED(value);
+}
+
+f16_canonical_t f16_canonical_from_f80_canonical(f80_canonical_t value) {
+#if !defined(__FLT16_MAX__)
+  TODO("TASK(20260913-080222)");
+#elif FLOATS_LD_KIND == FLOATS_LD_KIND_F64
+  TODO("TASK(20260913-080222)");
+#elif FLOATS_LD_KIND == FLOATS_LD_KIND_F80
+  return f16_canonical_from_native(FLOATS_MEMORYCOPY(value, long double));
+#elif FLOATS_LD_KIND == FLOATS_LD_KIND_F128
+  TODO("TASK(20260913-080222)");
+#elif FLOATS_LD_KIND == FLOATS_LD_KIND_F64PAIR
+  TODO("TASK(20260913-080222)");
+#else
+#  error "Unsupported or unknown long double architecture."
+#endif
+  UNUSED(value);
+}
+
+f16_canonical_t f16_canonical_from_f128_canonical(f128_canonical_t value) {
+#if !defined(__FLT16_MAX__)
+  TODO("TASK(20260913-080229)");
+#elif FLOATS_LD_KIND == FLOATS_LD_KIND_F64
+  TODO("TASK(20260913-080229)");
+#elif FLOATS_LD_KIND == FLOATS_LD_KIND_F80
+  TODO("TASK(20260913-080229)");
+#elif FLOATS_LD_KIND == FLOATS_LD_KIND_F128
+  return f16_canonical_from_native(FLOATS_MEMORYCOPY(value, long double));
+#elif FLOATS_LD_KIND == FLOATS_LD_KIND_F64PAIR
+  TODO("TASK(20260913-080229)");
+#else
+#  error "Unsupported or unknown long double architecture."
+#endif
+  UNUSED(value);
+}
+
+f16_canonical_t f16_canonical_from_f64pair_canonical(f64pair_canonical_t value) {
+#if !defined(__FLT16_MAX__)
+  TODO("TASK(20260913-080235)");
+#elif FLOATS_LD_KIND == FLOATS_LD_KIND_F64
+  TODO("TASK(20260913-080235)");
+#elif FLOATS_LD_KIND == FLOATS_LD_KIND_F80
+  TODO("TASK(20260913-080235)");
+#elif FLOATS_LD_KIND == FLOATS_LD_KIND_F128
+  TODO("TASK(20260913-080235)");
+#elif FLOATS_LD_KIND == FLOATS_LD_KIND_F64PAIR
+  return f16_canonical_from_native(FLOATS_MEMORYCOPY(value, long double));
+#else
+#  error "Unsupported or unknown long double architecture."
+#endif
+  UNUSED(value);
+}
+
+#if defined(__FLT16_MAX__)
+_Float16 f16_canonical_to_half(f16_canonical_t value) {
+  return FLOATS_MEMORYCOPY(value, _Float16);
+}
+#endif
+
+float f16_canonical_to_float(f16_canonical_t value) {
+#if defined(__FLT16_MAX__)
+  return f16_canonical_to_half(value);
+#else
+  TODO("TASK(20260913-080244)");
+#endif
+  UNUSED(value);
+}
+
+double f16_canonical_to_double(f16_canonical_t value) {
+#if defined(__FLT16_MAX__)
+  return f16_canonical_to_half(value);
+#else
+  TODO("TASK(20260913-080251)");
+#endif
+  UNUSED(value);
+}
+
+long double f16_canonical_to_long_double(f16_canonical_t value) {
+#if defined(__FLT16_MAX__)
+  return f16_canonical_to_half(value);
+#else
+  TODO("TASK(20260913-080300)");
+#endif
+  UNUSED(value);
+}
+
+f80_canonical_t f80_canonical_from_float(float value) {
+  return f80_canonical_from_long_double(value);
+}
+
+f80_canonical_t f80_canonical_from_double(double value) {
+  return f80_canonical_from_long_double(value);
+}
+
+f80_canonical_t f80_canonical_from_long_double(long double value) {
+#if FLOATS_LD_KIND == FLOATS_LD_KIND_F64
+  TODO("TASK(20260913-080306)");
+#elif FLOATS_LD_KIND == FLOATS_LD_KIND_F80
+  return FLOATS_MEMORYCOPY(value, f80_canonical_t);
+#elif FLOATS_LD_KIND == FLOATS_LD_KIND_F128
+  TODO("TASK(20260913-080306)");
+#elif FLOATS_LD_KIND == FLOATS_LD_KIND_F64PAIR
+  TODO("TASK(20260913-080306)");
+#else
+#  error "Unsupported or unknown long double architecture."
+#endif
+  UNUSED(value);
+}
+
+f80_canonical_t f80_canonical_from_f16_canonical(f16_canonical_t value) {
+#if defined(__FLT16_MAX__) && FLOATS_LD_KIND == FLOATS_LD_KIND_F80
+  return f80_canonical_from_long_double(FLOATS_MEMORYCOPY(value, _Float16));
+#else
+  TODO("TASK(20260913-080313)");
+#endif
+  UNUSED(value);
+}
+
+f80_canonical_t f80_canonical_from_f128_canonical(f128_canonical_t value) {
+  TODO("TASK(20260913-080325)");
+  UNUSED(value);
+}
+
+f80_canonical_t f80_canonical_from_f64pair_canonical(f64pair_canonical_t value) {
+  TODO("TASK(20260913-080339)");
+  UNUSED(value);
+}
+
+#if defined(__FLT16_MAX__)
+_Float16 f80_canonical_to_half(f80_canonical_t value) {
+  return f80_canonical_to_long_double(value);
+}
+#endif
+
+float f80_canonical_to_float(f80_canonical_t value) {
+  return f80_canonical_to_long_double(value);
+}
+
+double f80_canonical_to_double(f80_canonical_t value) {
+  return f80_canonical_to_long_double(value);
+}
+
+long double f80_canonical_to_long_double(f80_canonical_t value) {
+#if FLOATS_LD_KIND == FLOATS_LD_KIND_F80
+  return FLOATS_MEMORYCOPY(value, long double);
+#else
+  TODO("TASK(20260913-080347)");
+#endif
+  UNUSED(value);
+}
+
+f128_canonical_t f128_canonical_from_float(float value) {
+  return f128_canonical_from_long_double(value);
+}
+
+f128_canonical_t f128_canonical_from_double(double value) {
+  return f128_canonical_from_long_double(value);
+}
+
+f128_canonical_t f128_canonical_from_long_double(long double value) {
+#if FLOATS_LD_KIND == FLOATS_LD_KIND_F64
+  TODO("TASK(20260913-080353)");
+#elif FLOATS_LD_KIND == FLOATS_LD_KIND_F80
+  TODO("TASK(20260913-080353)");
+#elif FLOATS_LD_KIND == FLOATS_LD_KIND_F128
+  return FLOATS_MEMORYCOPY(value, f128_canonical_t);
+#elif FLOATS_LD_KIND == FLOATS_LD_KIND_F64PAIR
+  TODO("TASK(20260913-080353)");
+#else
+#  error "Unsupported or unknown long double architecture."
+#endif
+  UNUSED(value);
+}
+
+f128_canonical_t f128_canonical_from_f16_canonical(f16_canonical_t value) {
+#if defined(__FLT16_MAX__) && FLOATS_LD_KIND == FLOATS_LD_KIND_F128
+  return f128_canonical_from_long_double(FLOATS_MEMORYCOPY(value, _Float16));
+#else
+  TODO("TASK(20260913-080414)");
+#endif
+  UNUSED(value);
+}
+
+f128_canonical_t f128_canonical_from_f80_canonical(f80_canonical_t value) {
+  TODO("TASK(20260913-080420)");
+  UNUSED(value);
+}
+
+f128_canonical_t f128_canonical_from_f64pair_canonical(f64pair_canonical_t value) {
+  TODO("TASK(20260913-080424)");
+  UNUSED(value);
+}
+
+#if defined(__FLT16_MAX__)
+_Float16 f128_canonical_to_half(f128_canonical_t value) {
+  return f128_canonical_to_long_double(value);
+}
+#endif
+
+float f128_canonical_to_float(f128_canonical_t value) {
+  return f128_canonical_to_long_double(value);
+}
+
+double f128_canonical_to_double(f128_canonical_t value) {
+  return f128_canonical_to_long_double(value);
+}
+
+long double f128_canonical_to_long_double(f128_canonical_t value) {
+#if FLOATS_LD_KIND == FLOATS_LD_KIND_F128
+  return FLOATS_MEMORYCOPY(value, long double);
+#else
+  TODO("TASK(20260913-080430)");
+#endif
+  UNUSED(value);
+}
+
+f64pair_canonical_t f64pair_canonical_from_float(float value) {
+  return f64pair_canonical_from_long_double(value);
+}
+
+f64pair_canonical_t f64pair_canonical_from_double(double value) {
+  return f64pair_canonical_from_long_double(value);
+}
+
+f64pair_canonical_t f64pair_canonical_from_long_double(long double value) {
+#if FLOATS_LD_KIND == FLOATS_LD_KIND_F64
+  TODO("TASK(20260913-080437)");
+#elif FLOATS_LD_KIND == FLOATS_LD_KIND_F80
+  TODO("TASK(20260913-080437)");
+#elif FLOATS_LD_KIND == FLOATS_LD_KIND_F128
+  TODO("TASK(20260913-080437)");
+#elif FLOATS_LD_KIND == FLOATS_LD_KIND_F64PAIR
+  return FLOATS_MEMORYCOPY(value, f64pair_canonical_t);
+#else
+#  error "Unsupported or unknown long double architecture."
+#endif
+  UNUSED(value);
+}
+
+f64pair_canonical_t f64pair_canonical_from_f16_canonical(f16_canonical_t value) {
+#if defined(__FLT16_MAX__) && FLOATS_LD_KIND == FLOATS_LD_KIND_F64PAIR
+  return f64pair_canonical_from_long_double(FLOATS_MEMORYCOPY(value, _Float16));
+#else
+  TODO("TASK(20260913-080443)");
+#endif
+  UNUSED(value);
+}
+
+f64pair_canonical_t f64pair_canonical_from_f80_canonical(f80_canonical_t value) {
+  TODO("TASK(20260913-080448)");
+  UNUSED(value);
+}
+
+f64pair_canonical_t f64pair_canonical_from_f128_canonical(f128_canonical_t value) {
+  TODO("TASK(20260913-080453)");
+  UNUSED(value);
+}
+
+#if defined(__FLT16_MAX__)
+_Float16 f64pair_canonical_to_half(f64pair_canonical_t value) {
+  return f64pair_canonical_to_long_double(value);
+}
+#endif
+
+float f64pair_canonical_to_float(f64pair_canonical_t value) {
+  return f64pair_canonical_to_long_double(value);
+}
+
+double f64pair_canonical_to_double(f64pair_canonical_t value) {
+  return f64pair_canonical_to_long_double(value);
+}
+
+long double f64pair_canonical_to_long_double(f64pair_canonical_t value) {
+#if FLOATS_LD_KIND == FLOATS_LD_KIND_F64PAIR
+  return FLOATS_MEMORYCOPY(value, long double);
+#else
+  TODO("TASK(20260913-080500)");
+#endif
+  UNUSED(value);
+}
+
+uint16_t f16_to_bits(f16_t value) {
+#if defined(__FLT16_MAX__)
+  return FLOATS_MEMORYCOPY(value, uint16_t);
+#else
+  return value.bits;
+#endif
+}
+
+uint32_t f32_to_bits(f32_t value) {
+  return FLOATS_MEMORYCOPY(value, uint32_t);
+}
+
+uint64_t f64_to_bits(f64_t value) {
+  return FLOATS_MEMORYCOPY(value, uint64_t);
+}
+
+__uint128_t f80_to_bits(f80_t value) {
+#if FLOATS_LD_KIND == FLOATS_LD_KIND_F80
+  return FLOATS_MEMORYCOPY(FLOATS_MEMORYCOPY(value, f80_canonical_t), __uint128_t);
+#else
+  return FLOATS_MEMORYCOPY(value, __uint128_t);
+#endif
+}
+
+__uint128_t f128_to_bits(f128_t value) {
+#if FLOATS_LD_KIND == FLOATS_LD_KIND_F128
+  return FLOATS_MEMORYCOPY(value, __uint128_t);
+#else
+  return value.bits;
+#endif
+}
+
+__uint128_t f64pair_to_bits(f64pair_t value) {
+#if FLOATS_LD_KIND == FLOATS_LD_KIND_F64PAIR
+  return FLOATS_MEMORYCOPY(value, __uint128_t);
+#else
+  return value.bits;
+#endif
+}
+
+#ifdef FLOATS_IGNORE_F16_WARNINGS
+#  define FLOATS_IGNORE_FLOATTIHF_WARNING
+#  define FLOATS_IGNORE_FLOATUNTIHF_WARNING
+#endif
+
+#if !(defined(__has_builtin) && __has_builtin(__builtin_floattihf))
+#  ifndef FLOATS_IGNORE_FLOATTIHF_WARNING
+#    if defined(_MSC_VER)
+#      pragma message("floats.h: ___floattihf fallback provided for int128 -> _Float16 conversion; this is double-rounded and not guaranteed correctly-rounded")
+#    elif defined(__GNUC__) || defined(__clang__)
+#      warning "___floattihf fallback provided for int128 -> _Float16 conversion; this is double-rounded and not guaranteed correctly-rounded"
+#    endif
+#  endif
+_Float16 ___floattihf(__int128_t a) __asm__("___floattihf");
+__attribute__((used, noinline, visibility("default"))) _Float16 ___floattihf(__int128_t a) {
+  return (_Float16)(double)a;
+}
+#endif
+
+#if !(defined(__has_builtin) && __has_builtin(__builtin_floatuntihf))
+#  ifndef FLOATS_IGNORE_FLOATUNTIHF_WARNING
+#    if defined(_MSC_VER)
+#      pragma message("floats.h: ___floatuntihf fallback provided for uint128 -> _Float16 conversion; this is double-rounded and not guaranteed correctly-rounded")
+#    elif defined(__GNUC__) || defined(__clang__)
+#      warning "___floatuntihf fallback provided for uint128 -> _Float16 conversion; this is double-rounded and not guaranteed correctly-rounded"
+#    endif
+#  endif
+_Float16 ___floatuntihf(__uint128_t a) __asm__("___floatuntihf");
+__attribute__((used, noinline, visibility("default"))) _Float16 ___floatuntihf(__uint128_t a) {
+  return (_Float16)(double)a;
+}
+#endif
+
+#undef FLOATS_MEMORYCOPY
+
+#endif // FLOATS_IMPL_C
+#endif // C_TOOLS_FLOATS
+
+#if defined(C_TOOLS_FS_PATH) && !defined(C_TOOLS_FS_PATH_H)
+#define C_TOOLS_FS_PATH_H
+#ifndef FS_PATH_H
+#define FS_PATH_H
+
+#include <stdlib.h>
+
+typedef struct Fs_Path {
+  String_Builder cstr;
+  String_View *const data;
+  size_t count;
+  size_t capacity;
+} Fs_Path;
+
+#define fs_path_block(str, path_var)                              \
+  for (                                                           \
+      Fs_Path path_var = fs_path_parse(str), *_forb_ = &path_var; \
+      _forb_;                                                     \
+      ({                                                          \
+        _forb_ = NULL;                                            \
+        fs_path_free(&path_var);                                  \
+      }))
+#define fs_path_with_lvalue(Return_Type, block_header, block) ({ \
+  Return_Type result = {0};                                      \
+  block_header { result = block; };                              \
+  result;                                                        \
+})
+#define fs_path_with_path(block_header, block) ({   \
+  Fs_Path result = {0};                             \
+  block_header { fs_path_assign(&result, block); }; \
+  result;                                           \
+})
+
+#define fs_path_const(strlit, ...)                                            \
+  {                                                                           \
+      .data = ((String_View[]){__VA_ARGS__}),                                 \
+      .capacity = sizeof((String_View[]){__VA_ARGS__}) / sizeof(String_View), \
+      .count = sizeof((String_View[]){__VA_ARGS__}) / sizeof(String_View),    \
+      .cstr = {.data = strlit, .capacity = sizeof(strlit) - 1, .count = sizeof(strlit) - 1}}
+Fs_Path fs_path_clone(Fs_Path path);
+#define fs_path_free(path) ({    \
+  typeof(*path) *_fpt_ = (path); \
+  sb_free(&_fpt_->cstr);         \
+  da_free(_fpt_);                \
+})
+void fs_path_assign(Fs_Path *dst, Fs_Path src);
+void fs_path_copy(Fs_Path *dst, Fs_Path src);
+void fs_path_move(Fs_Path *dst, Fs_Path *src);
+void fs_path_destructor(void *data);
+void fs_path_trim(Fs_Path *path);
+
+#define fs_path_is_absolute(path) ({     \
+  typeof(path) _fpia_ = (path);          \
+  _fpia_.count && !_fpia_.data[0].count; \
+})
+#define fs_path_is_relative(path) ({     \
+  typeof(path) _fpir_ = (path);          \
+  !_fpir_.count || _fpir_.data[0].count; \
+})
+#define fs_path_is_root(path) ({              \
+  typeof(path) _fpir_ = (path);               \
+  _fpir_.count == 1 && !_fpir_.data[0].count; \
+})
+
+static const Fs_Path fs_path_absolute_root;
+static const Fs_Path fs_path_relative_root;
+
+void fs__path_append(Fs_Path *path, String_View file);
+#define fs_path_append(path, file) fs__path_append((path), sv_from(file))
+
+void fs_path_pop(Fs_Path *path);
+void fs_path_append_root(Fs_Path *path);
+void fs_path_append_many_n(Fs_Path *path, String_View *files, size_t n);
+#define fs_path_append_many(path, ...) VA_OPT(                                                                               \
+    fs_path_append_many_n((path), (String_View[]){__VA_ARGS__}, sizeof((String_View[]){__VA_ARGS__}) / sizeof(String_View)), \
+    NOOP(),                                                                                                                  \
+    __VA_ARGS__)
+void fs_path_append_path(Fs_Path *path, Fs_Path other);
+
+Fs_Path fs__path_parse(String_View str);
+#define fs_path_parse(str) fs__path_parse(sv_from(str))
+#define _fs_path_from_p0(x) (x)             /* not parenthesized */
+#define _fs_path_from_p1(x) fs_path_parse x /* parenthesized     */
+#define fs_path_from(x) CONCAT(_fs_path_from_p, IS_PAREN(x))(x)
+
+Fs_Path fs_path__join(Fs_Path *paths, size_t count);
+#define fs_path_join(base, ...) ({                                                             \
+  bool created[] = {IS_PAREN(base), FOR_EACH(IS_PAREN, __VA_ARGS__)};                          \
+  Fs_Path paths[] = {fs_path_from(base), FOR_EACH(fs_path_from, __VA_ARGS__)};                 \
+  Fs_Path result = fs_path__join(paths, sizeof(paths) / sizeof(Fs_Path));                      \
+  for (size_t index = 0, count = sizeof(paths) / sizeof(Fs_Path); index < count; index += 1) { \
+    if (created[index]) fs_path_free(&paths[index]);                                           \
+  }                                                                                            \
+  result;                                                                                      \
+})
+
+String_View fs_path_file_name(Fs_Path path);
+String_View fs_path_file_ext(Fs_Path path);
+Fs_Path fs_path_dir_name(Fs_Path path);
+
+#endif // FS_PATH_H
+
+#if defined(FS_PATH_IMPL) && !defined(FS_PATH_IMPL_C)
+#define FS_PATH_IMPL_C
+
+#define STR_IMPL
+
+
+static const Fs_Path fs_path_absolute_root = fs_path_const("/", sv_from_parts(NULL, 0));
+static const Fs_Path fs_path_relative_root = fs_path_const(".");
+
+constexpr String fs__path_current_dir = string_from_strlit(".");
+constexpr String fs__path_parent_dir = string_from_strlit("..");
+
+#define fs__path_with_sync(_path)                                         \
+  for (                                                                   \
+      Fs_Path *_fpws_ = (_path), **_forp_ = &_fpws_;                      \
+      _forp_;                                                             \
+      _forp_ = NULL)                                                      \
+    for (                                                                 \
+        const char *orig_cstr = _fpws_->cstr.data, **_forc_ = &orig_cstr; \
+        _forc_;                                                           \
+        ({                                                                \
+          _forc_ = NULL;                                                  \
+          sb_append_null(&_fpws_->cstr);                                  \
+          fs__path_resync(_fpws_, orig_cstr);                             \
+        }))
+
+void fs__path_resync(Fs_Path *path, const char *orig_cstr) {
+  if (path->cstr.data == orig_cstr) return;
+  for (size_t index = 0; index < path->count; index += 1) {
+    String_View *sv = path->data + index;
+    if (!sv->data) continue;
+    sv->data = path->cstr.data + (sv->data - orig_cstr);
+  }
+}
+
+Fs_Path fs_path_clone(Fs_Path path) {
+  Fs_Path result = {0};
+  fs_path_append_path(&result, path);
+  return result;
+}
+
+void fs_path_assign(Fs_Path *dst, Fs_Path src) {
+  ASSERT(dst && !dst->data);
+  memcpy(dst, &src, sizeof(Fs_Path));
+}
+
+void fs_path_copy(Fs_Path *dst, Fs_Path src) {
+  fs_path_assign(dst, fs_path_clone(src));
+}
+
+void fs_path_move(Fs_Path *dst, Fs_Path *src) {
+  ASSERT(dst && !dst->data);
+  memcpy(dst, src, sizeof(Fs_Path));
+  *da__reassign(src) = NULL;
+  src->count = 0;
+  src->capacity = 0;
+  *da__reassign(&src->cstr) = NULL;
+  src->cstr.count = 0;
+  src->cstr.capacity = 0;
+}
+
+void fs_path_destructor(void *data) {
+  Fs_Path *path = data;
+  fs_path_free(path);
+}
+
+void fs_path_trim(Fs_Path *path) {
+  fs__path_with_sync(path) NOOP();
+  da_trim_realloc(path);
+}
+
+void fs__path_append(Fs_Path *path, String_View file) {
+  if (!file.count) return;
+  ASSERT(sv_find_right_char(file, '/') == 0, "use fs_path_append_many to append multiple levels of dirictories");
+  if (sv_eq(file, fs__path_current_dir)) return;
+  if (sv_eq(file, fs__path_parent_dir) && path->count) {
+    if (fs_path_is_root(*path)) return;
+    String_View last = da_last(*path);
+    if (!sv_eq(last, fs__path_parent_dir)) {
+      path->cstr.count -= last.count;
+      path->count -= 1;
+      if (path->count && !fs_path_is_root(*path)) path->cstr.count -= 1;
+      path->cstr.data[path->cstr.count] = '\0';
+      return;
+    }
+  }
+  size_t start;
+  fs__path_with_sync(path) {
+    if (path->count && !fs_path_is_root(*path)) sb_append(&path->cstr, '/');
+    start = path->cstr.count;
+    sb_append_sv(&path->cstr, file);
+  }
+  da_append(path, sv_from_parts(path->cstr.data + start, file.count));
+}
+
+void fs_path_pop(Fs_Path *path) {
+  fs__path_append(path, sv_from_like(fs__path_parent_dir));
+}
+
+void fs_path_append_root(Fs_Path *path) {
+  path->count = 0;
+  path->cstr.count = 0;
+  sb_append(&path->cstr, '/');
+  sb_append_null(&path->cstr);
+  da_append(path, sv_from_parts(path->cstr.data, 0));
+}
+
+void fs_path_append_many_n(Fs_Path *path, String_View *files, size_t n) {
+  for (size_t index = 0; index < n; index += 1) {
+    if (!files[index].count) continue;
+    fs__path_append(path, files[index]);
+  }
+}
+
+void fs_path_append_path(Fs_Path *path, Fs_Path other) {
+  if (fs_path_is_absolute(other)) fs_path_append_root(path);
+  fs_path_append_many_n(path, other.data, other.count);
+}
+
+Fs_Path fs__path_parse(String_View str) {
+  Fs_Path path = {0};
+  if (str.count && *str.data == '/') fs_path_append_root(&path);
+  String_View start = sv_from_like(str);
+  for (String_View it = sv_from_like(str); it.count; sv_chop_left(&it)) {
+    if (*it.data != '/') continue;
+    size_t count = it.data - start.data;
+    if (count) fs__path_append(&path, sv_from_parts(start.data, count));
+    start = sv_from_parts(it.data + 1, it.count - 1);
+  }
+  if (start.count) fs__path_append(&path, start);
+  return path;
+}
+
+Fs_Path fs_path__join(Fs_Path *paths, size_t count) {
+  for (size_t _index = count; _index > 0; _index -= 1) {
+    size_t index = _index - 1;
+    if (fs_path_is_absolute(paths[index])) {
+      paths += index;
+      count -= index;
+      break;
+    }
+  }
+  Fs_Path result = {0};
+  for (size_t index = 0; index < count; index += 1) {
+    fs_path_append_path(&result, paths[index]);
+  }
+  return result;
+}
+
+String_View fs_path_file_name(Fs_Path path) {
+  if (!path.count || fs_path_is_root(path)) return sv_from_parts(NULL, 0);
+  return path.data[path.count - 1];
+}
+
+String_View fs_path_file_ext(Fs_Path path) {
+  String_View file_name = fs_path_file_name(path);
+  if (!file_name.count) return sv_from_parts(NULL, 0);
+  String_View ext = sv_chop_right_by_char_delim(&file_name, '.');
+  if (ext.data == NULL) return sv_from_parts(NULL, 0);
+  if (ext.data - file_name.data == 1) return sv_from_parts(NULL, 0);
+  return ext;
+}
+
+Fs_Path fs_path_dir_name(Fs_Path path) {
+  if (!path.count) return fs_path_relative_root;
+  if (fs_path_is_root(path)) {
+    Fs_Path result = {0};
+    fs_path_append_root(&result);
+    return result;
+  }
+  Fs_Path result = fs_path_clone(path);
+  fs_path_pop(&result);
+  return result;
+}
+
+#endif // FS_PATH_IMPL_C
+#endif // C_TOOLS_FS_PATH
+
+#if defined(C_TOOLS_FS) && !defined(C_TOOLS_FS_H)
+#define C_TOOLS_FS_H
+#ifndef FS_H
+#define FS_H
+
+#include <dirent.h>
+#include <stdio.h>
+
+#define fs_file_exists(path) (access((path).cstr.data, F_OK) == 0)
+
+typedef enum Fs_File_Kind {
+  FS_FILE_KIND_ERROR = -1,
+  FS_FILE_KIND_REGULAR = 0,
+  FS_FILE_KIND_DIRECTORY,
+  FS_FILE_KIND_CURRENT_DIRECTORY,
+  FS_FILE_KIND_PARENT_DIRECTORY,
+  FS_FILE_KIND_SYMLINK,
+  FS_FILE_KIND_OTHER,
+} Fs_File_Kind;
+Fs_File_Kind fs_file_kind(Fs_Path path);
+
+#define fs_open(path, mode) (fopen((path).cstr.data, mode))
+
+ssize_t fs___read_unknown_size(String_Builder *sb, FILE *f, size_t buffer_size);
+#define fs__read_unknown_size(sb, f, ...) fs___read_unknown_size((sb), (f), DEFAULT_ARG1(64 * 1024, __VA_ARGS__))
+ssize_t fs_file_size(FILE *f);
+ssize_t fs__read_seek_size(String_Builder *sb, FILE *f, size_t count);
+#define fs_read_from_file(sb, path, ...) fs__read_seek_size((sb), fs_open(path, "rb"), DEFAULT_ARG1(0, __VA_ARGS__))
+#define fs_read_from_stdin(sb) fs__read_unknown_size((sb), stdin)
+
+ssize_t fs__write_sv(FILE *f, String_View sv);
+#define fs_write_sv(f, sv) fs__write_sv((f), sv_from(sv))
+#define fs_write_sb(f, some_sb_append, ...) ({                                  \
+  String_Builder _fw_sb = sb_copy(some_sb_append __VA_OPT__(, ) __VA_ARGS__);   \
+  ssize_t result = fs__write_sv((f), sv_from_parts(_fw_sb.data, _fw_sb.count)); \
+  sb_free(&_fw_sb);                                                             \
+  result;                                                                       \
+})
+#define _fs__write_to_file_p0(path, x, mode) fs__write_sv(fs_open(path, mode), sv_from(x)) /* not parenthesized */
+#define _fs__write_to_file_p1(path, x, mode) fs_write_sb(fs_open(path, mode), EXPAND x)    /* parenthesized     */
+#define fs__write_to_file(path, x, mode) CONCAT(_fs__write_to_file_p, IS_PAREN(x))(path, x, mode)
+#define fs_write_to_file(path, x) fs__write_to_file((path), x, "wb")
+#define fs_append_to_file(path, x) fs__write_to_file((path), x, "ab")
+
+/** Defined a `String_View` literal from a compile-time string literal. */
+#define svlit_from_strlit(str) {.data = (str), .count = sizeof(str) - 1}
+/** Defined a `String_View` literal from a parts. */
+#define svlit_from_parts(data_, count_) {.data = data_, .count = count_}
+#define _svlit_from_p0(x) svlit_from_strlit(x) /* not parenthesized */
+#define _svlit_from_p1(x) svlit_from_parts x   /* parenthesized     */
+/** Defined a `String_View` literal. */
+#define svlit_from(x) CONCAT(_svlit_from_p, IS_PAREN(x))(x)
+
+Fs_Path fs_read_link(Fs_Path path);
+Fs_Path fs_real_path(Fs_Path path);
+
+#define fs_rename_file(old_path, new_path) (rename(old_path.cstr.data, new_path.cstr.data) == 0)
+int fs_copy_file(Fs_Path src_path, Fs_Path dst_path);
+int fs_delete_file(Fs_Path path);
+
+Fs_Path fs_get_cwd();
+#define fs_set_cwd(path) (chdir(path.cstr.data))
+
+Fs_Path fs_executable_path();
+
+int fs_make_dir(Fs_Path path);
+int fs_make_dir_recursive(Fs_Path path);
+
+typedef struct Fs_Dir_Iterator {
+  Fs_Path dir_path;
+  DIR *dir;
+  struct dirent *dirent;
+  String_View dir_name;
+  Fs_Path absolute_path;
+  Fs_File_Kind kind;
+} Fs_Dir_Iterator;
+int fs_dir_iterator_open(Fs_Path path, Fs_Dir_Iterator *it);
+int fs_dir_iterator_next(Fs_Dir_Iterator *it);
+int fs_dir_iterator_close(Fs_Dir_Iterator *it);
+
+typedef struct Fs_Dir_Entry {
+  String dir_name;
+  Fs_Path path;
+  Fs_File_Kind kind;
+} Fs_Dir_Entry;
+typedef Da(Fs_Dir_Entry, Fs_Dir_Entries) Fs_Dir_Entries;
+#define fs_dir_entries_free(entries) ({  \
+  Fs_Dir_Entries *_entries_ = (entries); \
+  da_foreach(*_entries_, entry) {        \
+    string_free(&entry->dir_name);       \
+    fs_path_free(&entry->path);          \
+  }                                      \
+  da_free(_entries_);                    \
+})
+ssize_t fs_read_dir(Fs_Path path, Fs_Dir_Entries *children);
+
+typedef struct Fs_Walk_Dir_Entry {
+  Fs_Path absolute_path;
+  Fs_Path relative_path;
+  Fs_File_Kind kind;
+  void *data;
+} Fs_Walk_Dir_Entry;
+typedef enum Fs_Walk_Kind : int {
+  FS_WALK_KIND_CONTINUE = 0,
+  FS_WALK_KIND_STOP = 1,
+  FS_WALK_KIND_SKIP = 2,
+  FS_WALK_KIND_ERROR = -1,
+} Fs_Walk_Kind;
+typedef Fs_Walk_Kind (*Fs_Walk_Dir_Pred)(Fs_Walk_Dir_Entry entry);
+typedef struct Fs_Walk_Dir_Opt {
+  Fs_Walk_Dir_Pred predicate;
+  void *data;
+  bool post_order;
+  Fs_Path relative_path;
+} Fs_Walk_Dir_Opt;
+Fs_Walk_Kind fs__walk_dir_opt(Fs_Path path, Fs_File_Kind kind, Fs_Walk_Dir_Opt opt);
+#define fs_walk_dir(_path, _predicate, ...) ({                                \
+  Fs_Path _pathwd_ = (_path);                                                 \
+  fs_walk_dir_opt(                                                            \
+      _pathwd_,                                                               \
+      fs_file_kind(_pathwd_),                                                 \
+      (Fs_Walk_Dir_Opt){.predicate = _predicate __VA_OPT__(, ) __VA_ARGS__}); \
+})
+
+int fs_copy_dir(Fs_Path src_path, Fs_Path dst_path);
+int fs_delete_dir(Fs_Path path);
+
+#endif // FS_H
+
+#if defined(FS_IMPL) && !defined(FS_IMPL_C)
+#define FS_IMPL_C
+
+#define FS_PATH_IMPL
+
+#include <errno.h>
+#include <fcntl.h>
+#include <limits.h>
+#include <mach-o/dyld.h>
+#include <sys/stat.h>
+#include <unistd.h>
+
+Fs_File_Kind fs_file_kind(Fs_Path path) {
+  struct stat statbuf;
+  if (lstat(path.cstr.data, &statbuf) < 0) return FS_FILE_KIND_ERROR;
+  if (S_ISREG(statbuf.st_mode)) return FS_FILE_KIND_REGULAR;
+  if (S_ISDIR(statbuf.st_mode)) return FS_FILE_KIND_DIRECTORY;
+  if (S_ISLNK(statbuf.st_mode)) return FS_FILE_KIND_SYMLINK;
+  return FS_FILE_KIND_OTHER;
+}
+
+ssize_t fs___read_unknown_size(String_Builder *sb, FILE *f, size_t buffer_size) {
+  if (f == NULL) return -1;
+  char buffer[buffer_size];
+  size_t start = sb->count;
+  while (true) {
+    size_t readed_count = fread(buffer, sizeof(char), buffer_size, f);
+    if (!readed_count) break;
+    da_append_many_n(sb, buffer, readed_count);
+  }
+  if (ferror(f)) return -2;
+  return sb->count - start;
+}
+
+#define defer_return(value) ({ result = value; goto defer; })
+ssize_t fs_file_size(FILE *f) {
+  ssize_t result = 0;
+  if (f == NULL) defer_return(-1);
+  long start_pos = ftell(f);
+  if (fseek(f, 0, SEEK_END) < 0) defer_return(-2);
+  long count = ftell(f);
+  if (fseek(f, start_pos, SEEK_SET) < 0) defer_return(-2);
+  if (count < 0) defer_return(-3);
+  return count;
+defer:
+  return result;
+}
+#undef defer_return
+
+#define defer_return(value) ({ result = value; goto defer; })
+ssize_t fs__read_seek_size(String_Builder *sb, FILE *f, size_t count) {
+  ssize_t result = 0;
+  if (f == NULL) defer_return(-1);
+  if (!count) {
+    result = fs_file_size(f);
+    if (result < 0) defer_return(result);
+    count = result;
+    result = 0;
+  }
+  da_reserve(sb, sb->count + count);
+  result = fread(sb->data + sb->count, sizeof(char), count, f);
+  if (result != (ssize_t)count) defer_return(-4);
+  sb->count += result;
+  if (ferror(f)) defer_return(-5);
+defer:
+  if (f && fclose(f) && !result) return -10;
+  return result;
+}
+#undef defer_return
+
+#define defer_return(value) ({ result = value; goto defer; })
+ssize_t fs__write_sv(FILE *f, String_View sv) {
+  ssize_t result = 0;
+  if (f == NULL) defer_return(-1);
+  String_View it = sv;
+  while (it.count > 0) {
+    size_t count = fwrite(it.data, sizeof(char), it.count, f);
+    if (ferror(f)) defer_return(-2);
+    it.data += count;
+    it.count -= count;
+  }
+defer:
+  if (f && fclose(f) && !result) return -10;
+  return result;
+}
+#undef defer_return
+
+Fs_Path fs_read_link(Fs_Path path) {
+  char buf[PATH_MAX + 1];
+  ssize_t count = readlink(path.cstr.data, buf, PATH_MAX);
+  if (count < 0) return fs_path_relative_root;
+  buf[count] = '\0';
+  return fs_path_parse((buf, count));
+}
+
+Fs_Path fs_real_path(Fs_Path path) {
+  char buf[PATH_MAX + 1];
+  char *result = realpath(path.cstr.data, buf);
+  if (!result) return fs_path_relative_root;
+  return fs_path_parse((buf, strlen(buf)));
+}
+
+#define defer_return(value) ({ result = value; goto defer; })
+int fs_copy_file(Fs_Path src_path, Fs_Path dst_path) {
+  int result = 0;
+  int src_fd = -1;
+  int dst_fd = -1;
+  char *read_buf = NULL;
+  src_fd = open(src_path.cstr.data, O_RDONLY);
+  if (src_fd < 0) defer_return(-1);
+  struct stat src_stat;
+  if (fstat(src_fd, &src_stat) < 0) defer_return(-2);
+  dst_fd = open(dst_path.cstr.data, O_CREAT | O_TRUNC | O_WRONLY, src_stat.st_mode);
+  if (dst_fd < 0) defer_return(-3);
+  size_t buf_size = src_stat.st_blksize * sizeof(char);
+  read_buf = malloc(buf_size);
+  if (!read_buf) defer_return(-4);
+  while (true) {
+    ssize_t readed_count = read(src_fd, read_buf, buf_size);
+    if (readed_count == 0) break;
+    if (readed_count < 0) defer_return(-5);
+    char *write_buf = read_buf;
+    while (readed_count > 0) {
+      ssize_t written_count = write(dst_fd, write_buf, readed_count);
+      if (written_count < 0) defer_return(-6);
+      readed_count -= written_count;
+      write_buf += written_count;
+    }
+  }
+defer:
+  if (read_buf) free(read_buf);
+  if (src_fd >= 0 && close(src_fd) && !result) result = -10;
+  if (dst_fd >= 0 && close(dst_fd) && !result) result = -11;
+  return result;
+}
+#undef defer_return
+
+int fs_delete_file(Fs_Path path) {
+  int res = remove(path.cstr.data);
+  if (res == 0) return 0;
+  if (errno == ENOENT) return 0;
+  return res;
+}
+
+Fs_Path fs_get_cwd() {
+  char buffer[PATH_MAX];
+  getcwd(buffer, PATH_MAX);
+  return fs_path_parse(buffer);
+}
+
+Fs_Path fs_executable_path() {
+  char buf[PATH_MAX + 1];
+  String_View sv;
+#if defined(__linux__)
+  ssize_t count = readlink("/proc/self/exe", buf, PATH_MAX);
+  ASSERT(count > 0, "failed to get executable path");
+  buf[count] = '\0';
+  sv = sv_from_parts(buf, count);
+#elif defined(_WIN32)
+  DWORD count = GetModuleFileNameA(NULL, buf, PATH_MAX + 1);
+  ASSERT(count > 0, "failed to get executable path");
+  sv = sv_from_parts(buf, count);
+#elif defined(__APPLE__)
+  uint32_t size = PATH_MAX + 1;
+  int ns_result = _NSGetExecutablePath(buf, &size);
+  ASSERT(ns_result == 0, "failed to get executable path");
+  sv = sv_from_cstr(buf);
+#else
+  TODO("fs_executable_path is not implemented for this platform\n");
+#endif
+  return fs_path_with_path(fs_path_block(sv, path), fs_real_path(path));
+}
+
+int fs_make_dir(Fs_Path path) {
+  if (mkdir(path.cstr.data, 0755) == 0) return 0;
+  if (errno != EEXIST) return -1;
+  struct stat statbuf;
+  if (lstat(path.cstr.data, &statbuf) < 0) return -2;
+  if (!S_ISDIR(statbuf.st_mode)) return -3;
+  return 0;
+}
+
+int fs_make_dir_recursive(Fs_Path path) {
+  for (size_t index = 0; index < path.count; index += 1) {
+    String_View part = path.data[index];
+    if (index == 0 && !part.count) continue;
+    char value = part.data[part.count];
+    part.data[part.count] = '\0';
+    int result = fs_make_dir(path);
+    part.data[part.count] = value;
+    if (result < 0) return result;
+  }
+  return 0;
+}
+
+int fs_dir_iterator_open(Fs_Path path, Fs_Dir_Iterator *it) {
+  memset(it, 0, sizeof(Fs_Dir_Iterator));
+  fs_path_copy(&it->dir_path, path);
+  it->dir = opendir(path.cstr.data);
+  it->dirent = NULL;
+  if (it->dir == NULL) return -1;
+  return 0;
+}
+
+int fs_dir_iterator_next(Fs_Dir_Iterator *it) {
+  if (!it->dir) return -1;
+  errno = 0;
+  it->dirent = readdir(it->dir);
+  if (it->dirent == NULL) return -2;
+#if defined(__APPLE__) || defined(_DIRENT_HAVE_D_NAMLEN)
+  String_View dir_name = sv_from_parts(it->dirent->d_name, it->dirent->d_namlen);
+#else
+  String_View dir_name = sv_from_cstr(it->dirent->d_name);
+#endif
+  if (sv_eq(dir_name, fs__path_current_dir)) {
+    it->dir_name = sv_from_like(fs__path_current_dir);
+    Fs_Path parent_path = fs_path_clone(it->dir_path);
+    fs_path_free(&it->absolute_path);
+    fs_path_move(&it->absolute_path, &parent_path);
+    it->kind = FS_FILE_KIND_CURRENT_DIRECTORY;
+    return 0;
+  }
+  if (sv_eq(dir_name, fs__path_parent_dir)) {
+    it->dir_name = sv_from_like(fs__path_parent_dir);
+    Fs_Path parent_path = fs_path_clone(it->dir_path);
+    fs_path_pop(&parent_path);
+    fs_path_free(&it->absolute_path);
+    fs_path_move(&it->absolute_path, &parent_path);
+    it->kind = FS_FILE_KIND_PARENT_DIRECTORY;
+    return 0;
+  }
+  it->dir_name = dir_name;
+  Fs_Path absolute_path = {0};
+  fs_path_append_path(&absolute_path, it->dir_path);
+  fs_path_append(&absolute_path, dir_name);
+  fs_path_free(&it->absolute_path);
+  fs_path_move(&it->absolute_path, &absolute_path);
+  switch (it->dirent->d_type) {
+    case DT_REG: it->kind = FS_FILE_KIND_REGULAR; break;
+    case DT_DIR: it->kind = FS_FILE_KIND_DIRECTORY; break;
+    case DT_LNK: it->kind = FS_FILE_KIND_SYMLINK; break;
+    case DT_UNKNOWN: it->kind = fs_file_kind(it->absolute_path); break;
+    default: it->kind = FS_FILE_KIND_OTHER;
+  }
+  return 0;
+}
+
+int fs_dir_iterator_close(Fs_Dir_Iterator *it) {
+  if (it->dir_path.data) fs_path_free(&it->dir_path);
+  if (!it->dir) return -1;
+  int result = 0;
+  if (closedir(it->dir) < 0) result = -2;
+  it->dir = NULL;
+  it->dirent = NULL;
+  fs_path_free(&it->absolute_path);
+  memset(it, 0, sizeof(Fs_Dir_Iterator));
+  return result;
+}
+
+#define defer_return(value) ({ result = value; goto defer; })
+ssize_t fs_read_dir(Fs_Path path, Fs_Dir_Entries *children) {
+  ssize_t result = 0;
+  Fs_Dir_Iterator it = {0};
+  if (fs_dir_iterator_open(path, &it) < 0) defer_return(-1);
+  while (fs_dir_iterator_next(&it)) {
+    Fs_Dir_Entry entry = {
+        .dir_name = string_from(sb_append_sv, it.dir_name),
+        .path = fs_path_clone(it.absolute_path),
+        .kind = it.kind};
+    da_append(children, entry);
+  }
+  if (errno != 0) defer_return(-2);
+defer:
+  if (!fs_dir_iterator_close(&it) && !result) return -3;
+  return result;
+}
+#undef defer_return
+
+Fs_Walk_Kind fs_walk_dir_opt(Fs_Path path, Fs_File_Kind kind, Fs_Walk_Dir_Opt opt) {
+  if (kind == FS_FILE_KIND_ERROR) return FS_WALK_KIND_ERROR;
+  if (!opt.post_order) {
+    switch (opt.predicate((Fs_Walk_Dir_Entry){.absolute_path = path, .relative_path = opt.relative_path, .data = opt.data, .kind = kind})) {
+      case FS_WALK_KIND_CONTINUE: break;
+      case FS_WALK_KIND_STOP: return FS_WALK_KIND_STOP;
+      case FS_WALK_KIND_SKIP: return FS_WALK_KIND_CONTINUE;
+      case FS_WALK_KIND_ERROR: return FS_WALK_KIND_ERROR;
+      default: break;
+    }
+  }
+  if (kind == FS_FILE_KIND_DIRECTORY) {
+    Fs_Dir_Entries children = {0};
+    if (fs_read_dir(path, &children) < 0) {
+      fs_dir_entries_free(&children);
+      return FS_WALK_KIND_ERROR;
+    }
+    Fs_Path relative_path = fs_path_clone(opt.relative_path);
+    da_foreach(children, child) {
+      fs_path_append(&relative_path, sv_from_like(child->dir_name));
+      Fs_Walk_Dir_Opt child_opt = {
+          .predicate = opt.predicate,
+          .data = opt.data,
+          .post_order = opt.post_order,
+          .relative_path = relative_path,
+      };
+      Fs_Walk_Kind walk = fs_walk_dir_opt(child->path, child->kind, child_opt);
+      relative_path.count -= 1;
+      switch (walk) {
+        case FS_WALK_KIND_CONTINUE: break;
+        case FS_WALK_KIND_STOP: {
+          fs_path_free(&relative_path);
+          fs_dir_entries_free(&children);
+          return FS_WALK_KIND_STOP;
+        } break;
+        case FS_WALK_KIND_SKIP: break;
+        case FS_WALK_KIND_ERROR: {
+          fs_path_free(&relative_path);
+          fs_dir_entries_free(&children);
+          return FS_WALK_KIND_ERROR;
+        } break;
+        default: break;
+      }
+    }
+    fs_path_free(&relative_path);
+    fs_dir_entries_free(&children);
+  }
+  if (opt.post_order) {
+    switch (opt.predicate((Fs_Walk_Dir_Entry){.absolute_path = path, .relative_path = opt.relative_path, .data = opt.data, .kind = kind})) {
+      case FS_WALK_KIND_CONTINUE: break;
+      case FS_WALK_KIND_STOP: return FS_WALK_KIND_STOP;
+      case FS_WALK_KIND_SKIP: break;
+      case FS_WALK_KIND_ERROR: return FS_WALK_KIND_ERROR;
+      default: break;
+    }
+  }
+  return FS_WALK_KIND_CONTINUE;
+}
+
+Fs_Walk_Kind fs_copy_directory_predicate(Fs_Walk_Dir_Entry entry) {
+  switch (entry.kind) {
+    case FS_FILE_KIND_ERROR: UNREACHABLE();
+    case FS_FILE_KIND_REGULAR: break;
+    case FS_FILE_KIND_DIRECTORY: break;
+    case FS_FILE_KIND_CURRENT_DIRECTORY: return FS_WALK_KIND_CONTINUE;
+    case FS_FILE_KIND_PARENT_DIRECTORY: return FS_WALK_KIND_CONTINUE;
+    case FS_FILE_KIND_SYMLINK: TODO("fs_copy_dir symlinks are not implemented yet");
+    case FS_FILE_KIND_OTHER: TODO("fs_copy_dir non regular files are not implemented yet");
+  }
+  Fs_Path *dst_base_path = entry.data;
+  Fs_Path dst_path = fs_path_join(*dst_base_path, entry.relative_path);
+  Fs_Walk_Kind result = FS_WALK_KIND_CONTINUE;
+  if (entry.kind == FS_FILE_KIND_DIRECTORY) {
+    if (fs_make_dir(dst_path) < 0) result = FS_WALK_KIND_ERROR;
+  } else {
+    if (fs_copy_file(entry.absolute_path, dst_path) < 0) result = FS_WALK_KIND_ERROR;
+  }
+  fs_path_free(&dst_path);
+  return result;
+}
+int fs_copy_dir(Fs_Path src_path, Fs_Path dst_path) {
+  return fs_walk_dir(src_path, fs_copy_directory_predicate, .data = &dst_path);
+}
+
+Fs_Walk_Kind fs_delete_directory_predicate(Fs_Walk_Dir_Entry entry) {
+  switch (entry.kind) {
+    case FS_FILE_KIND_ERROR: UNREACHABLE();
+    case FS_FILE_KIND_CURRENT_DIRECTORY: return FS_WALK_KIND_CONTINUE;
+    case FS_FILE_KIND_PARENT_DIRECTORY: return FS_WALK_KIND_CONTINUE;
+    default:
+  }
+  if (fs_delete_file(entry.absolute_path) < 0) return FS_WALK_KIND_ERROR;
+  return FS_WALK_KIND_CONTINUE;
+}
+int fs_delete_dir(Fs_Path path) {
+  return fs_walk_dir(path, fs_delete_directory_predicate, .post_order = true);
+}
+
+#endif // FS_IMPL_C
+#endif // C_TOOLS_FS
+
+#if defined(C_TOOLS_NANOID) && !defined(C_TOOLS_NANOID_H)
+#define C_TOOLS_NANOID_H
+#ifndef NANOID_H
+#define NANOID_H
+
+#include <stdio.h>
+
+char *nanoid_alph(String_View alphabet, const char *prefix, size_t size);
+char *nanoid(const char *prefix, size_t size);
+
+#endif // NANOID_H
+
+#if defined(NANOID_IMPL) && !defined(NANOID_IMPL_C)
+#define NANOID_IMPL_C
+
+#define STR_IMPL
+
+#include <stdlib.h>
+
+char *nanoid_alph(String_View alphabet, const char *prefix, size_t size) {
+  size_t prefix_size = prefix ? strlen(prefix) : 0;
+  char *buf = malloc((prefix_size + size + 1) * sizeof(char));
+  buf[prefix_size + size] = 0;
+  if (prefix) memcpy(buf, prefix, prefix_size);
+  for (size_t index = 0; index < size; index += 1) {
+    buf[prefix_size + index] = alphabet.data[rand() % alphabet.count];
+  }
+  return buf;
+}
+
+String_View NANOID_ALPHABET = {0};
+
+char *nanoid(const char *prefix, size_t size) {
+  if (!NANOID_ALPHABET.data) NANOID_ALPHABET = sv_from_cstr("useandom-26T198340PX75pxJACKVERYMINDBUSHWOLF_GQZbfghjklqvwyzrict");
+  return nanoid_alph(NANOID_ALPHABET, prefix, size);
+}
+
+#endif // NANOID_IMPL
+#endif // C_TOOLS_NANOID
+
+#if defined(C_TOOLS_RC) && !defined(C_TOOLS_RC_H)
+#define C_TOOLS_RC_H
+#ifndef RC_H
+#define RC_H
+
+#include <assert.h>
+#include <stddef.h>
+
+typedef struct Rc_Circulars Rc_Circulars;
+
+typedef struct Rc_Header {
+  size_t strong;
+  size_t weak;
+} Rc_Header;
+
+typedef void (*Rc_Method_Destructor)(void *data);
+typedef void (*Rc_Method_Graph_Visitor)(Rc_Circulars *circulars, const void *data, const void *source);
+
+typedef struct Rc_Methods {
+  Rc_Method_Destructor destructor;
+  Rc_Method_Graph_Visitor graph_visitor;
+} Rc_Methods;
+
+typedef struct Rc {
+  Rc_Header *header;
+  Rc_Methods methods;
+} Rc;
+
+Rc *rc_get(const void *data);
+
+void *rc__alloc(void *(*alloc)(size_t size), void (*free)(void *data), size_t size, Rc_Methods opt);
+#define rc_malloc(size, ...) rc__alloc(malloc, free, (size), (Rc_Methods){__VA_ARGS__})
+void *rc__realloc(void *(*realloc)(void *__ptr, size_t __size), const void *data, size_t size);
+#define rc_realloc(data, size) ((__typeof__(data))rc__realloc(realloc, (data), (size)))
+void *rc__manage(void *(*alloc)(size_t size), void (*free)(void *data), void *data, size_t size, Rc_Methods opt);
+#define rc_manage(data, size, ...) ((__typeof__(data))rc__manage(malloc, free, (data), (size), (Rc_Methods){__VA_ARGS__}))
+
+void *rc__acquire(void *data);
+#define rc_acquire(data) ((__typeof__(data))rc__acquire((data)))
+void rc__acquire_all(void *items[], size_t count);
+#define rc_acquire_all(...) VA_OPT(rc__acquire_all((void *[]){__VA_ARGS__}, sizeof((void *[]){__VA_ARGS__}) / sizeof(void *)), NOOP(), __VA_ARGS__)
+void *rc__move(void *data);
+#define rc_move(data) ((__typeof__(data))rc__move((data)))
+void rc_release(void *data);
+void rc__release_all(void *items[], size_t count);
+#define rc_release_all(...) VA_OPT(rc__release_all((void *[]){__VA_ARGS__}, sizeof((void *[]){__VA_ARGS__}) / sizeof(void *)), NOOP(), __VA_ARGS__)
+
+#define rc__guarded(items, size) for (bool _run = (rc__acquire_all(items, size), true); _run; (_run = false, rc__release_all(items, size)))
+#define rc_guarded(...) rc__guarded((void *[]){__VA_ARGS__}, sizeof((void *[]){__VA_ARGS__}) / sizeof(void *))
+
+void **rc__downgrade(void *(*alloc)(size_t size), void *data);
+#define rc_downgrade(data) ((__typeof__(data) *)rc__downgrade(malloc, (data)))
+void *rc__upgrade(void (*free)(void *data), void **weak_data);
+#define rc_upgrade(weak_data) ((__typeof__(*weak_data))rc__upgrade(free, (weak_data)))
+void rc__weak_free(void (*free)(void *data), void **weak_data);
+#define rc_weak_free(weak_data) rc__weak_free(free, (weak_data))
+
+size_t rc_count(const void *data);
+
+struct Rc_Circulars {
+  void ***data;
+  size_t count;
+  size_t capacity;
+};
+
+void rc_graph_visitor(Rc_Circulars *circulars, void **data, const void *source);
+
+#endif // RC_H
+
+#if defined(RC_IMPL) && !defined(RC_IMPL_C)
+#define RC_IMPL_C
+
+
+inline Rc *rc_get(const void *data) {
+  return (Rc *)data - 1;
+}
+
+void *rc__alloc(void *(*alloc)(size_t size), void (*free)(void *data), size_t size, Rc_Methods opt) {
+  Rc *rc = alloc(sizeof(Rc) + size);
+  if (!rc) return NULL;
+  rc->header = alloc(sizeof(Rc_Header));
+  if (!rc->header) return (free(rc), NULL);
+  rc->header->strong = 0;
+  rc->header->weak = 0;
+  rc->methods = opt;
+  return rc + 1;
+}
+
+void *rc__realloc(void *(*realloc)(void *__ptr, size_t __size), const void *data, size_t size) {
+  Rc *rc = rc_get(data);
+  rc = realloc(rc, sizeof(Rc) + size);
+  assert(rc);
+  return rc + 1;
+}
+
+void *rc__manage(void *(*alloc)(size_t size), void (*free)(void *data), void *data, size_t size, Rc_Methods opt) {
+  Rc *rc = (Rc *)rc__alloc(alloc, free, size, opt) - 1;
+  memcpy(rc + 1, data, size);
+  free(data);
+  return rc + 1;
+}
+
+void *rc__acquire(void *data) {
+  if (!data) return data;
+  Rc *rc = rc_get(data);
+  rc->header->strong += 1;
+  return data;
+}
+
+void rc__acquire_all(void *items[], size_t count) {
+  for (size_t index = 0; index < count; index += 1) {
+    if (items[index]) rc_acquire(items[index]);
+  }
+}
+
+void *rc__move(void *data) {
+  if (!data) return data;
+  Rc *rc = rc_get(data);
+  if (!rc->header->strong) UNREACHABLE("trying to move floating memory");
+  rc->header->strong -= 1;
+  return data;
+}
+
+void rc_release(void *data) {
+  if (!data) return;
+  Rc *rc = rc_get(data);
+  Rc_Header *header = rc->header;
+  if (!header->strong) UNREACHABLE("trying to either double free memory or release floating memory");
+  header->strong -= 1;
+  if (!header->strong) {
+    if (rc->methods.destructor) rc->methods.destructor(data);
+    free(rc);
+    if (!header->weak) free(header);
+  } else if (rc->methods.graph_visitor) {
+    Rc_Circulars circulars = {0};
+    rc->methods.graph_visitor(&circulars, data, data);
+    if (header->strong == circulars.count) {
+      da_foreach(circulars, link) **link = NULL;
+      for (size_t index = 0; index < circulars.count; index++) rc_release(data);
+    }
+    da_free(&circulars);
+  }
+}
+
+void rc__release_all(void *items[], size_t count) {
+  for (size_t index = 0; index < count; index += 1) {
+    if (items[index]) rc_release(items[index]);
+  }
+}
+
+void **rc__downgrade(void *(*alloc)(size_t size), void *data) {
+  Rc_Header **weak = alloc(sizeof(Rc_Header *) + sizeof(void *));
+  assert(weak);
+  *weak = rc_get(data)->header;
+  (*weak)->weak += 1;
+  *((void **)(weak + 1)) = data;
+  return (void **)(weak + 1);
+}
+
+void *rc__upgrade(void (*free)(void *data), void **weak_data) {
+  Rc_Header **weak = ((Rc_Header **)weak_data - 1);
+  Rc_Header *header = *weak;
+  void *data = *weak_data;
+  if (!header->weak) UNREACHABLE("trying to double free weak pointer");
+  free(weak);
+  header->weak -= 1;
+  if (!header->weak && !header->strong) return (free(header), NULL);
+  if (!header->strong) return NULL;
+  return rc_acquire(data);
+}
+
+void rc__weak_free(void (*free)(void *data), void **weak_data) {
+  Rc_Header **weak = ((Rc_Header **)weak_data - 1);
+  Rc_Header *header = *weak;
+  if (!header->weak) UNREACHABLE("trying to double free weak pointer");
+  free(weak);
+  header->weak -= 1;
+  if (!header->weak && !header->strong) free(header);
+}
+
+size_t rc_count(const void *data) {
+  Rc *rc = rc_get(data);
+  return rc->header->strong;
+}
+
+void rc_graph_visitor(Rc_Circulars *circulars, void **data, const void *source) {
+  if (*data == source) {
+    da_append(circulars, data);
+    return;
+  }
+  Rc *rc = (Rc *)(*data) - 1;
+  if (rc->methods.graph_visitor) rc->methods.graph_visitor(circulars, *data, source);
+}
+
+#endif // RC_IMPL
+#endif // C_TOOLS_RC
+
+#if defined(C_TOOLS_RETURN) && !defined(C_TOOLS_RETURN_H)
+#define C_TOOLS_RETURN_H
+#ifndef RETURN_H
+#define RETURN_H
+
+#include <errno.h>
+#include <unistd.h>
+
+#define RT_DEFAULT_ERROR_BITS 3
+#ifndef RT_ERROR_BITS
+#  define RT_ERROR_BITS RT_DEFAULT_ERROR_BITS
+#endif
+
+#define rt_deferred_storage _result
+#define rt_defer_label _defer
+#define rt_defer_init(...) DEFAULT_ARG1(int, __VA_ARGS__) rt_deferred_storage = DEFAULT_ARG2({0}, __VA_ARGS__)
+#define rt_defer_return(code) ({ rt_deferred_storage = (code); goto rt_defer_label; })
+
+#define rt_wrap_error(err, code, ...) (((err) * (1 << (DEFAULT_ARG1(RT_ERROR_BITS, __VA_ARGS__)))) | (code))
+#define rt_unwrap_error(err, ...) ((err) >> (DEFAULT_ARG1(RT_ERROR_BITS, __VA_ARGS__)))
+#define rt_get_error(err, ...) ((err) & ((1 << (DEFAULT_ARG1(RT_ERROR_BITS, __VA_ARGS__))) - 1))
+
+#define rt_create_error__err(err, code, ...) err
+#define rt_create_error__code(err, code, ...) code
+#define rt_create_error__errno(err, code, ...) errno
+#define rt_create_error__wrap_err(err, code, ...) rt_wrap_error(err, code __VA_OPT__(, ) __VA_ARGS__)
+#define rt_create_error__wrap_errno(err, code, ...) rt_wrap_error(errno, code __VA_OPT__(, ) __VA_ARGS__)
+#define RT_DEFAULT_CREATE_ERROR_METHOD _code
+#ifndef RT_CREATE_ERROR_METHOD
+#  define RT_CREATE_ERROR_METHOD RT_DEFAULT_CREATE_ERROR_METHOD
+#endif
+#define rt_create_error(err, code, ...) CONCAT(rt_create_error_, DEFAULT_ARG2(RT_CREATE_ERROR_METHOD, __VA_ARGS__))(err, code __VA_OPT__(, ) __VA_ARGS__)
+
+#define DEFINE_RT_STORAGE(Type, name) [[maybe_unused]] static thread_local Type name = 0
+DEFINE_RT_STORAGE(int, rt_int);
+DEFINE_RT_STORAGE(ssize_t, rt_size);
+
+#define RT_STORAGE__INT rt_int
+#define RT_STORAGE__SIZE rt_size
+#define RT_DEFAULT_STORAGE RT_STORAGE__INT
+#ifndef RT_STORAGE
+#  define RT_STORAGE RT_DEFAULT_STORAGE
+#endif
+
+#define RT_CONDITION__NOT_0 RT_STORAGE != 0
+#define RT_CONDITION__LESS_THAN_0 RT_STORAGE < 0
+#define RT_DEFAULT_CONDITION RT_CONDITION__NOT_0
+#ifndef RT_CONDITION
+#  define RT_CONDITION RT_DEFAULT_CONDITION
+#endif
+
+#define RT_RTRN__RETURN return RT_STORAGE
+#define RT_RTRN__DEFER rt_defer_return(RT_STORAGE)
+#define RT_RTRN__EXIT _exit(RT_STORAGE)
+#define RT_DEFAULT_RTRN RT_RTRN__RETURN
+#ifndef RT_RTRN
+#  define RT_RTRN RT_DEFAULT_RTRN
+#endif
+
+#define rt_return_custom(value, rtrn, ...) (RT_STORAGE = (value), ({                                                              \
+                                              VA_OPT((RT_STORAGE) = (rt_create_error((RT_STORAGE), __VA_ARGS__)), , __VA_ARGS__); \
+                                              DEFAULT(RT_RTRN, rtrn);                                                             \
+                                            }))
+#define rt_return(value, ...) rt_return_custom(value, RT_RTRN __VA_OPT__(, ) __VA_ARGS__)
+
+#define rt_call_custom(call, condition, rtrn, ...) (RT_STORAGE = (call),                                                                    \
+                                                    ({                                                                                      \
+                                                      if (DEFAULT(RT_CONDITION, condition)) {                                               \
+                                                        VA_OPT((RT_STORAGE) = (rt_create_error((RT_STORAGE), __VA_ARGS__)), , __VA_ARGS__); \
+                                                        DEFAULT(RT_RTRN, rtrn);                                                             \
+                                                      }                                                                                     \
+                                                    }),                                                                                     \
+                                                    (RT_STORAGE))
+#define rt_call(call, ...) rt_call_custom(call, RT_CONDITION, RT_RTRN __VA_OPT__(, ) __VA_ARGS__)
+
+#endif // RETURN_H
+#endif // C_TOOLS_RETURN
+
+#if defined(C_TOOLS_RUN) && !defined(C_TOOLS_RUN_H)
+#define C_TOOLS_RUN_H
+#ifndef RUN_H
+#define RUN_H
+
+
+typedef int Fd;
+#define FD_INVALID (-1)
+
+Fd fd_open_to_read(Fs_Path path);
+Fd fd_open_to_write(Fs_Path path);
+int fd_close(Fd *fd);
+int fd_create_pipe(Fd *rd, Fd *wr);
+int fd_dup_to(Fd from, Fd to);
+
+typedef enum Run_Result : int {
+  RUN_RESULT_UNSET = 0,
+  RUN_RESULT_RUNNING,
+  RUN_RESULT_FINISHED,
+  RUN_RESULT_CMD_FAILED,
+  RUN_RESULT_SIGNALED,
+  RUN_RESULT_CMD_MALFORMED,
+  RUN_RESULT_STDIN_FAILED,
+  RUN_RESULT_STDOUT_FAILED,
+  RUN_RESULT_STDERR_FAILED,
+  RUN_RESULT_FORK_FAILED,
+  RUN_RESULT_WAIT_FAILED,
+} Run_Result;
+typedef enum Run_Exit_Status : int {
+  RUN_EXIT_STATUS_NOT_FOUND = 110, /* ENOENT, ENOTDIR, ENAMETOOLONG, ELOOP */
+  RUN_EXIT_STATUS_DENIED,          /* EACCES, EPERM, EISDIR, ENOEXEC, EINVAL */
+  RUN_EXIT_STATUS_RESOURCE,        /* E2BIG, ENOMEM, EMFILE, ENFILE, EAGAIN, EIO */
+  RUN_EXIT_STATUS_INVALID,         /* EFAULT */
+  RUN_EXIT_STATUS_UNKNOWN,
+  RUN_EXIT_STATUS_STDIN,
+  RUN_EXIT_STATUS_STDOUT,
+  RUN_EXIT_STATUS_STDERR,
+} Run_Exit_Status;
+#define run_exit_status_is_exec_failure(exit_status) ({                           \
+  int _resief_es = (exit_status);                                                 \
+  _resief_es >= RUN_EXIT_STATUS_NOT_FOUND &&_resief_es <= RUN_EXIT_STATUS_STDERR; \
+})
+
+typedef struct Run_IO {
+  Fd in_wr, out_rd, err_rd;
+  String_View sv_stdin;
+  String_Builder *sb_stdout, *sb_stderr;
+} Run_IO;
+typedef struct Run_Cmd {
+  struct Da_Fields(char *);
+  pid_t cpid;
+  Run_Result result;
+  union {
+    int exit_status;
+    int signal;
+  };
+  Run_IO io;
+} Run_Cmd;
+#define run_cmd_is_exec_failure(cmd) ({                                           \
+  Run_Cmd *_rcief_c = (cmd);                                                      \
+  _rcief_c->result == RUN_RESULT_CMD_FAILED &&                                    \
+                          run_exit_status_is_exec_failure(_rcief_c->exit_status); \
+})
+static inline void run_cmd_reset(Run_Cmd *cmd) {
+  ASSERT(cmd->result != RUN_RESULT_RUNNING);
+  cmd->cpid = 0;
+  cmd->exit_status = 0;
+  cmd->result = RUN_RESULT_UNSET;
+}
+static inline size_t run_cmd_append_many_n(Run_Cmd *cmd, char **argv, size_t argc) {
+  run_cmd_reset(cmd);
+  if (!argc) return 0;
+  da_reserve(cmd, cmd->count + argc + 1);
+  memcpy(cmd->data + cmd->count, argv, argc * sizeof(char *));
+  cmd->count += argc;
+  return argc;
+}
+#define run_cmd_append(cmd, ...) ({                    \
+  size_t _rca_argc = 0;                                \
+  __VA_OPT__(                                          \
+      char *items[] = {__VA_ARGS__};                   \
+      _rca_argc = sizeof(items) / sizeof(char *);      \
+      run_cmd_append_many_n((cmd), items, _rca_argc);) \
+  _rca_argc;                                           \
+})
+#define run_cmd_extend(target, source) ({                     \
+  auto _rca_s = (source);                                     \
+  run_cmd_append_many_n((target), _rca_s.data, _rca_s.count); \
+})
+#define run_cmd_free(cmd) da_free(cmd)
+
+typedef struct Run_Async {
+  struct Da_Fields(Run_Cmd);
+  size_t running_count;
+} Run_Async;
+#define run_async_free(async) da_free(async)
+#define run_async_reset(async) ({ \
+  Run_Async *_rar_a = (async);    \
+  _rar_a->count = 0;              \
+  _rar_a->running_count = 0;      \
+})
+
+typedef struct Run_Cmd_Opt {
+  bool do_not_reset;
+  Run_Async *async;
+  size_t max_async;
+  Fd *fdin;
+  Fs_Path *file_stdin;
+  String_View sv_stdin;
+  Fd *fdout;
+  Fs_Path *file_stdout;
+  String_Builder *sb_stdout;
+  Fd *fderr;
+  Fs_Path *file_stderr;
+  String_Builder *sb_stderr;
+} Run_Cmd_Opt;
+Run_Result run__cmd(Run_Cmd *cmd, Run_Cmd_Opt opt);
+#define run_cmd(cmd, ...) run__cmd((cmd), ((Run_Cmd_Opt){__VA_ARGS__}))
+Run_Result run_cmd__wait(Run_Cmd *cmd, int flags);
+#define run_cmd_wait(cmd, ...) run_cmd__wait((cmd), DEFAULT_ARG1(0, __VA_ARGS__))
+
+Run_Cmd *run_async_move(Run_Async *async, Run_Cmd *cmd, bool copy_source);
+void run_async_poll(Run_Async *async);
+int run_async_wait(Run_Async *async);
+int run_async_wait_if_max_reached(Run_Async *async, size_t max_count);
+
+#endif // RUN_H
+
+#if defined(RUN_IMPL) && !defined(RUN_IMPL_C)
+#define RUN_IMPL_C
+
+#include <errno.h>
+#include <fcntl.h>
+#include <limits.h>
+#include <poll.h>
+#include <signal.h>
+#include <sys/stat.h>
+#include <sys/types.h>
+#include <sys/wait.h>
+#include <time.h>
+#include <unistd.h>
+
+Fd fd_open_to_read(Fs_Path path) {
+  return open(path.cstr.data, O_RDONLY | O_CLOEXEC);
+}
+
+Fd fd_open_to_write(Fs_Path path) {
+  return open(path.cstr.data, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH);
+}
+
+int fd_close(Fd *fd) {
+  if (!fd || *fd == FD_INVALID) return 0;
+  Fd _fd = *fd;
+  *fd = FD_INVALID;
+  return close(_fd);
+}
+
+int fd_create_pipe(Fd *rd, Fd *wr) {
+  int pipefd[2];
+#if defined(__linux__) && defined(_GNU_SOURCE)
+  if (pipe2(pipefd, O_CLOEXEC) < 0) return 1;
+#else
+  if (pipe(pipefd) < 0) return 1;
+  if (fcntl(pipefd[0], F_SETFD, FD_CLOEXEC) < 0 || fcntl(pipefd[1], F_SETFD, FD_CLOEXEC) < 0) {
+    int saved_errno = errno;
+    fd_close(pipefd + 0);
+    fd_close(pipefd + 1);
+    errno = saved_errno;
+    return 2;
+  }
+#endif
+  *rd = pipefd[0];
+  *wr = pipefd[1];
+  return 0;
+}
+
+int fd_dup_to(Fd from, Fd to) {
+  if (from == FD_INVALID || to == FD_INVALID) return -1;
+  if (from == to) {
+    int flags = fcntl(from, F_GETFD);
+    if (flags < 0) return -1;
+    return fcntl(from, F_SETFD, flags & ~FD_CLOEXEC);
+  }
+  if (dup2(from, to) < 0) return -1;
+  return 0;
+}
+
+static bool run__poll_input(Fd fd, String_View *sv, short revents) {
+  if (fd == FD_INVALID) return true;
+  if (revents & (POLLERR | POLLHUP | POLLNVAL)) {
+    return false;
+  } else if (revents & POLLOUT) {
+    ssize_t n = write(fd, sv->data, MIN(sv->count, PIPE_BUF));
+    if (n < 0) {
+      if (errno != EINTR) return false;
+    } else {
+      sv_chop_left(sv, n);
+      if (!sv->count) return false;
+    }
+  }
+  return true;
+}
+
+static bool run__poll_output(Fd fd, char buf[PIPE_BUF], String_Builder *sb, short revents) {
+  if (fd == FD_INVALID) return true;
+  if (revents & POLLNVAL) {
+    return false;
+  } else if (revents & (POLLIN | POLLHUP | POLLERR)) {
+    ssize_t n = read(fd, buf, sizeof(char[PIPE_BUF]));
+    if (n < 0) {
+      if (errno != EINTR) return false;
+    } else if (n == 0) {
+      return false;
+    } else {
+      sb_append_buf(sb, buf, (size_t)n);
+    }
+  }
+  return true;
+}
+
+static void run__poll(
+    size_t poll_fds_count,
+    struct pollfd poll_fds[poll_fds_count],
+    void *data[poll_fds_count]) {
+  bool sigpipe_ignore = true;
+  for (size_t index = 0; index < poll_fds_count; index += 1) {
+    if (poll_fds[index].events != POLLOUT) continue;
+    sigpipe_ignore = false;
+    break;
+  }
+
+  struct sigaction ign = {0}, old = {0};
+  if (sigpipe_ignore) {
+    ign.sa_handler = SIG_IGN;
+    sigemptyset(&ign.sa_mask);
+    if (sigaction(SIGPIPE, &ign, &old) < 0) {
+      sigaction(SIGPIPE, &old, NULL);
+      sigpipe_ignore = false;
+    }
+  }
+
+  char buf[PIPE_BUF];
+  for (;;) {
+    bool done = true;
+    for (size_t index = 0; index < poll_fds_count; index += 1) {
+      if (poll_fds[index].fd == FD_INVALID) continue;
+      done = false;
+      break;
+    }
+    if (done) break;
+    if (poll(poll_fds, poll_fds_count, -1) < 0) {
+      if (errno == EINTR) continue;
+      break;
+    }
+    for (size_t index = 0; index < poll_fds_count; index += 1) {
+      struct pollfd *poll_fd = poll_fds + index;
+      if (poll_fd->fd == FD_INVALID) continue;
+      if (poll_fd->events == POLLOUT) {
+        String_View *input = data[index];
+        if (!run__poll_input(poll_fd->fd, input, poll_fd->revents)) fd_close(&poll_fd->fd);
+      } else if (poll_fd->events == POLLIN) {
+        String_Builder *output = data[index];
+        if (!run__poll_output(poll_fd->fd, buf, output, poll_fd->revents)) fd_close(&poll_fd->fd);
+      }
+    }
+  }
+  for (size_t index = 0; index < poll_fds_count; index += 1) {
+    fd_close(&poll_fds[index].fd);
+  }
+
+  if (sigpipe_ignore) sigaction(SIGPIPE, &old, NULL);
+}
+
+static void run__io_poll(Run_IO *io) {
+  if (io->in_wr == FD_INVALID && io->out_rd == FD_INVALID && io->err_rd == FD_INVALID) return;
+  run__poll(
+      3,
+      (struct pollfd[3]){
+          {.fd = io->in_wr, .events = POLLOUT},
+          {.fd = io->out_rd, .events = POLLIN},
+          {.fd = io->err_rd, .events = POLLIN}},
+      (void *[3]){&io->sv_stdin, io->sb_stdout, io->sb_stderr});
+  io->in_wr = FD_INVALID;
+  io->out_rd = FD_INVALID;
+  io->err_rd = FD_INVALID;
+}
+
+static int run__exec_failure_code(int e) {
+  switch (e) {
+    case ENOENT:
+    case ENOTDIR:
+    case ENAMETOOLONG:
+    case ELOOP:
+      return RUN_EXIT_STATUS_NOT_FOUND;
+    case EACCES:
+    case EPERM:
+    case EISDIR:
+    case ENOEXEC:
+#ifdef ELIBBAD
+    case ELIBBAD:
+#endif
+    case ETXTBSY:
+    case EINVAL:
+      return RUN_EXIT_STATUS_DENIED;
+    case E2BIG:
+    case ENOMEM:
+    case EMFILE:
+    case ENFILE:
+    case EAGAIN:
+    case EIO:
+      return RUN_EXIT_STATUS_RESOURCE;
+    case EFAULT:
+      return RUN_EXIT_STATUS_INVALID;
+    default:
+      return RUN_EXIT_STATUS_UNKNOWN;
+  }
+}
+
+#pragma push_macro("RT_RTRN")
+#undef RT_RTRN
+#define RT_RTRN RT_RTRN__DEFER
+Run_Result run__cmd(Run_Cmd *cmd, Run_Cmd_Opt opt) {
+  cmd->io = (Run_IO){.in_wr = FD_INVALID, .out_rd = FD_INVALID, .err_rd = FD_INVALID, .sv_stdin = opt.sv_stdin, .sb_stdout = opt.sb_stdout, .sb_stderr = opt.sb_stderr};
+  Fd in_rd = FD_INVALID;
+  Fd out_wr = FD_INVALID;
+  Fd err_wr = FD_INVALID;
+  rt_defer_init(Run_Result, RUN_RESULT_RUNNING);
+  if (!cmd->count) rt_defer_return(RUN_RESULT_CMD_MALFORMED);
+  if (!(cmd->capacity > cmd->count)) rt_defer_return(RUN_RESULT_CMD_MALFORMED);
+  cmd->data[cmd->count] = NULL;
+  cmd->result = RUN_RESULT_RUNNING;
+
+  if (opt.async) run_async_wait_if_max_reached(opt.async, opt.max_async);
+
+  Fd *_fdin = NULL;
+  Fd *_fdout = NULL;
+  Fd *_fderr = NULL;
+  if (opt.fdin) {
+    _fdin = opt.fdin;
+  } else if (opt.file_stdin) {
+    in_rd = rt_call_custom(fd_open_to_read(*opt.file_stdin), RT_CONDITION__LESS_THAN_0, , RUN_RESULT_STDIN_FAILED);
+    _fdin = &in_rd;
+  } else if (opt.sv_stdin.count) {
+    rt_call(fd_create_pipe(&in_rd, &cmd->io.in_wr), RUN_RESULT_STDIN_FAILED);
+    _fdin = &in_rd;
+  }
+  if (opt.fdout) {
+    _fdout = opt.fdout;
+  } else if (opt.file_stdout) {
+    out_wr = rt_call_custom(fd_open_to_write(*opt.file_stdout), RT_CONDITION__LESS_THAN_0, , RUN_RESULT_STDOUT_FAILED);
+    _fdout = &out_wr;
+  } else if (opt.sb_stdout) {
+    rt_call(fd_create_pipe(&cmd->io.out_rd, &out_wr), RUN_RESULT_STDOUT_FAILED);
+    _fdout = &out_wr;
+  }
+  if (opt.fderr) {
+    _fderr = opt.fderr;
+  } else if (opt.file_stderr) {
+    err_wr = rt_call_custom(fd_open_to_write(*opt.file_stderr), RT_CONDITION__LESS_THAN_0, , RUN_RESULT_STDERR_FAILED);
+    _fderr = &err_wr;
+  } else if (opt.sb_stderr) {
+    rt_call(fd_create_pipe(&cmd->io.err_rd, &err_wr), RUN_RESULT_STDERR_FAILED);
+    _fderr = &err_wr;
+  }
+
+  cmd->cpid = fork();
+  if (cmd->cpid < 0) rt_return(RUN_RESULT_FORK_FAILED);
+  if (cmd->cpid == 0) {
+    if (_fdin && fd_dup_to(*_fdin, STDIN_FILENO) != 0) _exit(RUN_EXIT_STATUS_STDIN);
+    if (_fdout && fd_dup_to(*_fdout, STDOUT_FILENO) != 0) _exit(RUN_EXIT_STATUS_STDOUT);
+    if (_fderr && fd_dup_to(*_fderr, STDERR_FILENO) != 0) _exit(RUN_EXIT_STATUS_STDERR);
+    execvp(cmd->data[0], (char *const *)cmd->data);
+    _exit(run__exec_failure_code(errno));
+  }
+  fd_close(&in_rd);
+  fd_close(&out_wr);
+  fd_close(&err_wr);
+
+  if (opt.async) {
+    cmd = run_async_move(opt.async, cmd, opt.do_not_reset);
+  } else {
+    run__io_poll(&cmd->io);
+    rt_deferred_storage = run_cmd_wait(cmd);
+  }
+
+rt_defer_label:
+  int saved_errno = errno;
+  cmd->result = rt_deferred_storage;
+  if (!opt.do_not_reset) cmd->count = 0;
+  fd_close(&in_rd);
+  fd_close(&out_wr);
+  fd_close(&err_wr);
+  errno = saved_errno;
+  return cmd->result;
+}
+#pragma pop_macro("RT_RTRN")
+
+Run_Result run_cmd__wait(Run_Cmd *cmd, int flags) {
+  if (cmd->result != RUN_RESULT_RUNNING) return cmd->result;
+  for (;;) {
+    int wstatus = 0;
+    for (;;) {
+      int ret = waitpid(cmd->cpid, &wstatus, flags);
+      if (ret == 0) return RUN_RESULT_RUNNING;
+      if (ret > 0) break;
+      if (errno == EINTR) continue;
+      cmd->result = RUN_RESULT_WAIT_FAILED;
+      return cmd->result;
+    }
+    if (WIFSIGNALED(wstatus)) {
+      cmd->result = RUN_RESULT_SIGNALED;
+      cmd->signal = WTERMSIG(wstatus);
+      break;
+    }
+    if (WIFEXITED(wstatus)) {
+      cmd->exit_status = WEXITSTATUS(wstatus);
+      cmd->result = cmd->exit_status == 0 ? RUN_RESULT_FINISHED : RUN_RESULT_CMD_FAILED;
+      break;
+    }
+  }
+  fd_close(&cmd->io.in_wr);
+  fd_close(&cmd->io.out_rd);
+  fd_close(&cmd->io.err_rd);
+  return cmd->result;
+}
+
+Run_Cmd *run_async_move(Run_Async *async, Run_Cmd *cmd, bool copy_source) {
+  da_append(async, *cmd);
+  async->running_count += 1;
+  run_cmd_reset(cmd);
+  *da__reassign(cmd) = NULL;
+  cmd->capacity = 0;
+  cmd->count = 0;
+  Run_Cmd *async_cmd = async->data + (async->count - 1);
+  if (copy_source) run_cmd_append_many_n(cmd, async_cmd->data, async_cmd->count);
+  return async_cmd;
+}
+
+void run_async_poll(Run_Async *async) {
+  bool skip = true;
+  da_foreach(*async, cmd) {
+    if (cmd->io.in_wr != FD_INVALID || cmd->io.out_rd != FD_INVALID || cmd->io.err_rd != FD_INVALID) {
+      skip = false;
+      break;
+    }
+  }
+  if (skip) return;
+  size_t count = async->count * 3;
+  struct pollfd poll_fds[count];
+  void *data[count];
+  da_foreach(*async, cmd) {
+    size_t offset = cmd_index * 3;
+    poll_fds[offset + 0] = (struct pollfd){.fd = cmd->io.in_wr, .events = POLLOUT};
+    data[offset + 0] = &cmd->io.sv_stdin;
+    poll_fds[offset + 1] = (struct pollfd){.fd = cmd->io.out_rd, .events = POLLIN};
+    data[offset + 1] = cmd->io.sb_stdout;
+    poll_fds[offset + 2] = (struct pollfd){.fd = cmd->io.err_rd, .events = POLLIN};
+    data[offset + 2] = cmd->io.sb_stderr;
+  }
+  run__poll(count, poll_fds, data);
+  da_foreach(*async, cmd) {
+    cmd->io.in_wr = FD_INVALID;
+    cmd->io.out_rd = FD_INVALID;
+    cmd->io.err_rd = FD_INVALID;
+  }
+}
+
+static Run_Cmd *run_async__wait_next(Run_Async *async) {
+  if (!async->running_count) return NULL;
+
+  bool polling = false, sigpipe_ignore = false;
+  size_t poll_fds_count = async->count * 3;
+  struct pollfd poll_fds[poll_fds_count];
+  Fd *poll_fds_ptrs[poll_fds_count];
+  void *poll_fds_data[poll_fds_count];
+  da_foreach(*async, cmd) {
+    size_t offset = cmd_index * 3;
+    if (!polling) polling = cmd->io.in_wr != FD_INVALID || cmd->io.out_rd != FD_INVALID || cmd->io.err_rd != FD_INVALID;
+    if (!sigpipe_ignore) sigpipe_ignore = cmd->io.in_wr != FD_INVALID;
+    poll_fds_ptrs[offset + 0] = &cmd->io.in_wr;
+    poll_fds[offset + 0] = (struct pollfd){.fd = cmd->io.in_wr, .events = POLLOUT};
+    poll_fds_data[offset + 0] = &cmd->io.sv_stdin;
+
+    poll_fds_ptrs[offset + 1] = &cmd->io.out_rd;
+    poll_fds[offset + 1] = (struct pollfd){.fd = cmd->io.out_rd, .events = POLLIN};
+    poll_fds_data[offset + 1] = cmd->io.sb_stdout;
+
+    poll_fds_ptrs[offset + 2] = &cmd->io.err_rd;
+    poll_fds[offset + 2] = (struct pollfd){.fd = cmd->io.err_rd, .events = POLLIN};
+    poll_fds_data[offset + 2] = cmd->io.sb_stderr;
+  }
+  char poll_buf[PIPE_BUF];
+  struct sigaction ign = {0}, old = {0};
+  if (sigpipe_ignore) {
+    ign.sa_handler = SIG_IGN;
+    sigemptyset(&ign.sa_mask);
+    if (sigaction(SIGPIPE, &ign, &old) < 0) {
+      sigpipe_ignore = false;
+    }
+  }
+
+  Run_Cmd *result = NULL;
+
+  for (;;) {
+    if (polling) {
+      if (poll(poll_fds, poll_fds_count, 0) < 0) {
+        if (errno != EINTR) polling = false;
+        goto poll_break;
+      }
+      for (size_t index = 0; index < poll_fds_count; index += 1) {
+        struct pollfd *poll_fd = poll_fds + index;
+        if (poll_fd->fd == FD_INVALID) continue;
+        if (poll_fd->events == POLLOUT) {
+          String_View *input = poll_fds_data[index];
+          if (!run__poll_input(poll_fd->fd, input, poll_fd->revents)) {
+            fd_close(poll_fds_ptrs[index]);
+            poll_fd->fd = FD_INVALID;
+          }
+        } else if (poll_fd->events == POLLIN) {
+          String_Builder *output = poll_fds_data[index];
+          if (!run__poll_output(poll_fd->fd, poll_buf, output, poll_fd->revents)) {
+            fd_close(poll_fds_ptrs[index]);
+            poll_fd->fd = FD_INVALID;
+          }
+        }
+      }
+      polling = false;
+      for (size_t index = 0; index < poll_fds_count; index += 1) {
+        if (poll_fds[index].fd == FD_INVALID) continue;
+        polling = true;
+        break;
+      }
+    poll_break:
+    }
+
+    size_t running = 0;
+    for (size_t index = 0; index < async->count; index += 1) {
+      Run_Cmd *cmd = async->data + index;
+      if (cmd->result != RUN_RESULT_RUNNING) continue;
+      if (cmd->io.in_wr != FD_INVALID || cmd->io.out_rd != FD_INVALID || cmd->io.err_rd != FD_INVALID) continue;
+      run_cmd_wait(cmd, WNOHANG);
+      if (cmd->result == RUN_RESULT_RUNNING) {
+        running += 1;
+        continue;
+      }
+      async->running_count -= 1;
+      result = cmd;
+      break;
+    }
+    if (result != NULL || !running) break;
+
+    nanosleep(&(struct timespec){.tv_nsec = 1000000}, NULL);
+  }
+
+  if (sigpipe_ignore) sigaction(SIGPIPE, &old, NULL);
+
+  return result;
+}
+
+int run_async_wait(Run_Async *async) {
+  int result = 0;
+  while (async->running_count) {
+    Run_Cmd *cmd = run_async__wait_next(async);
+    if (result != 0) continue;
+    if (!cmd) continue;
+    if (cmd->result != RUN_RESULT_FINISHED) result = -1;
+  }
+  run_async_reset(async);
+  return result;
+}
+
+static size_t run__nprocs(void) {
+  long cpus = sysconf(_SC_NPROCESSORS_ONLN);
+  return cpus > 0 ? cpus : 0;
+}
+
+int run_async_wait_if_max_reached(Run_Async *async, size_t max_count) {
+  if (max_count == 0) max_count = run__nprocs();
+  if (max_count == 0) max_count = 4;
+  int result = 0;
+  while (async->running_count >= max_count) {
+    Run_Cmd *cmd = run_async__wait_next(async);
+    if (result != 0) continue;
+    if (!cmd) continue;
+    if (cmd->result != RUN_RESULT_FINISHED) result = -1;
+  }
+  return result;
+}
+
+#endif // RUN_IMPL_C
+#endif // C_TOOLS_RUN
 
 #if defined(C_TOOLS_STR_INTEGERS) && !defined(C_TOOLS_STR_INTEGERS_H)
 #define C_TOOLS_STR_INTEGERS_H
@@ -2657,6 +5556,7 @@ size_t sb_append_u128_number_fmt(String_Builder *sb, __uint128_t value, Sb_Integ
 #if defined(STR_INTEGERS_IMPL) && !defined(STR_INTEGERS_IMPL_C)
 #define STR_INTEGERS_IMPL_C
 
+#define STR_IMPL
 
 
 void __string_reverse(char *string, size_t width) {
@@ -2842,7 +5742,6 @@ size_t sb_append_u128_number_fmt(String_Builder *sb, __uint128_t value, Sb_Integ
 #endif // STR_INTEGERS_IMPL_C
 #endif // C_TOOLS_STR_INTEGERS
 
-
 #if defined(C_TOOLS_STR_FLOATS) && !defined(C_TOOLS_STR_FLOATS_H)
 #define C_TOOLS_STR_FLOATS_H
 #ifndef STR_FLOATS_H
@@ -2972,6 +5871,7 @@ size_t sb_append_f64pair_canonical_number_fmt(String_Builder *sb, f64pair_canoni
 #else
 #  define RYU_D2S_FULL_TABLE_INCL
 #endif
+#define RYU_D2S_IMPL
 #define RYU_F2S_INTRINSICS_INCL
 #if defined(RYU_FLOAT_FULL_TABLE)
 #  define RYU_F2S_FULL_TABLE_INCL
@@ -2980,6 +5880,12 @@ size_t sb_append_f64pair_canonical_number_fmt(String_Builder *sb, f64pair_canoni
 #else
 #  define RYU_D2S_FULL_TABLE_INCL
 #endif
+#define RYU_F2S_IMPL
+#define RYU_GENERIC_INTRINSICS_IMPL
+#define RYU_GENERIC_IMPL
+
+#define STR_IMPL
+#define FLOATS_IMPL
 
 
 #define sb___mantissa_type(binary_width) typeof((struct floating_decimal_f##binary_width){0}.mantissa)
@@ -5446,7 +8352,6 @@ floating_decimal_generic ryu_generic_parse(floating_ieee_generic ieee) {
 #endif // RYU_GENERIC_IMPL_C
 #endif // C_TOOLS_STR_FLOATS
 
-
 #if defined(C_TOOLS_STR_NUMBERS) && !defined(C_TOOLS_STR_NUMBERS_H)
 #define C_TOOLS_STR_NUMBERS_H
 #ifndef STR_NUMBERS_H
@@ -5498,11 +8403,12 @@ floating_decimal_generic ryu_generic_parse(floating_ieee_generic ieee) {
 #if defined(STR_NUMBERS_IMPL) && !defined(STR_NUMBERS_IMPL_C)
 #define STR_NUMBERS_IMPL_C
 
+#define STR_FLOATS_IMPL
+#define STR_INTEGERS_IMPL
 
 
 #endif // STR_NUMBERS_IMPL_C
 #endif // C_TOOLS_STR_NUMBERS
-
 
 #if defined(C_TOOLS_STR_UTF8_GRAPHEMES) && !defined(C_TOOLS_STR_UTF8_GRAPHEMES_H)
 #define C_TOOLS_STR_UTF8_GRAPHEMES_H
@@ -7723,7 +10629,6 @@ bool str_utf8_is_break_between(struct Str_UTF8_Grapheme_State *s) {
 #endif // STR_UTF8_GRAPHEMES_IMPL_C
 #endif // C_TOOLS_STR_UTF8_GRAPHEMES
 
-
 #if defined(C_TOOLS_STR_UTF) && !defined(C_TOOLS_STR_UTF_H)
 #define C_TOOLS_STR_UTF_H
 #ifndef STR_UTF_H
@@ -7774,6 +10679,7 @@ ssize_t sv_utf8_graphemes_length(String_View sv);
 #if defined(STR_UTF_IMPL) && !defined(STR_UTF_IMPL_C)
 #define STR_UTF_IMPL_C
 
+#define STR_IMPL
 
 
 // clang-format off
@@ -7890,2697 +10796,6 @@ ssize_t sv_utf8_graphemes_length(String_View sv) {
 
 #endif // STR_UTF_IMPL_C
 #endif // C_TOOLS_STR_UTF
-
-
-#if defined(C_TOOLS_FS_PATH) && !defined(C_TOOLS_FS_PATH_H)
-#define C_TOOLS_FS_PATH_H
-#ifndef FS_PATH_H
-#define FS_PATH_H
-
-#include <stdlib.h>
-
-typedef struct Fs_Path {
-  String_Builder cstr;
-  String_View *const data;
-  size_t count;
-  size_t capacity;
-} Fs_Path;
-
-#define fs_path_block(str, path_var)                              \
-  for (                                                           \
-      Fs_Path path_var = fs_path_parse(str), *_forb_ = &path_var; \
-      _forb_;                                                     \
-      ({                                                          \
-        _forb_ = NULL;                                            \
-        fs_path_free(&path_var);                                  \
-      }))
-#define fs_path_with_lvalue(Return_Type, block_header, block) ({ \
-  Return_Type result = {0};                                      \
-  block_header { result = block; };                              \
-  result;                                                        \
-})
-#define fs_path_with_path(block_header, block) ({   \
-  Fs_Path result = {0};                             \
-  block_header { fs_path_assign(&result, block); }; \
-  result;                                           \
-})
-
-#define fs_path_const(strlit, ...)                                            \
-  {                                                                           \
-      .data = ((String_View[]){__VA_ARGS__}),                                 \
-      .capacity = sizeof((String_View[]){__VA_ARGS__}) / sizeof(String_View), \
-      .count = sizeof((String_View[]){__VA_ARGS__}) / sizeof(String_View),    \
-      .cstr = {.data = strlit, .capacity = sizeof(strlit) - 1, .count = sizeof(strlit) - 1}}
-Fs_Path fs_path_clone(Fs_Path path);
-#define fs_path_free(path) ({    \
-  typeof(*path) *_fpt_ = (path); \
-  sb_free(&_fpt_->cstr);         \
-  da_free(_fpt_);                \
-})
-void fs_path_assign(Fs_Path *dst, Fs_Path src);
-void fs_path_copy(Fs_Path *dst, Fs_Path src);
-void fs_path_move(Fs_Path *dst, Fs_Path *src);
-void fs_path_destructor(void *data);
-void fs_path_trim(Fs_Path *path);
-
-#define fs_path_is_absolute(path) ({     \
-  typeof(path) _fpia_ = (path);          \
-  _fpia_.count && !_fpia_.data[0].count; \
-})
-#define fs_path_is_relative(path) ({     \
-  typeof(path) _fpir_ = (path);          \
-  !_fpir_.count || _fpir_.data[0].count; \
-})
-#define fs_path_is_root(path) ({              \
-  typeof(path) _fpir_ = (path);               \
-  _fpir_.count == 1 && !_fpir_.data[0].count; \
-})
-
-static const Fs_Path fs_path_absolute_root;
-static const Fs_Path fs_path_relative_root;
-
-void fs__path_append(Fs_Path *path, String_View file);
-#define fs_path_append(path, file) fs__path_append((path), sv_from(file))
-
-void fs_path_pop(Fs_Path *path);
-void fs_path_append_root(Fs_Path *path);
-void fs_path_append_many_n(Fs_Path *path, String_View *files, size_t n);
-#define fs_path_append_many(path, ...) VA_OPT(                                                                               \
-    fs_path_append_many_n((path), (String_View[]){__VA_ARGS__}, sizeof((String_View[]){__VA_ARGS__}) / sizeof(String_View)), \
-    NOOP(),                                                                                                                  \
-    __VA_ARGS__)
-void fs_path_append_path(Fs_Path *path, Fs_Path other);
-
-Fs_Path fs__path_parse(String_View str);
-#define fs_path_parse(str) fs__path_parse(sv_from(str))
-#define _fs_path_from_p0(x) (x)             /* not parenthesized */
-#define _fs_path_from_p1(x) fs_path_parse x /* parenthesized     */
-#define fs_path_from(x) CONCAT(_fs_path_from_p, IS_PAREN(x))(x)
-
-Fs_Path fs_path__join(Fs_Path *paths, size_t count);
-#define fs_path_join(base, ...) ({                                                             \
-  bool created[] = {IS_PAREN(base), FOR_EACH(IS_PAREN, __VA_ARGS__)};                          \
-  Fs_Path paths[] = {fs_path_from(base), FOR_EACH(fs_path_from, __VA_ARGS__)};                 \
-  Fs_Path result = fs_path__join(paths, sizeof(paths) / sizeof(Fs_Path));                      \
-  for (size_t index = 0, count = sizeof(paths) / sizeof(Fs_Path); index < count; index += 1) { \
-    if (created[index]) fs_path_free(&paths[index]);                                           \
-  }                                                                                            \
-  result;                                                                                      \
-})
-
-String_View fs_path_file_name(Fs_Path path);
-String_View fs_path_file_ext(Fs_Path path);
-Fs_Path fs_path_dir_name(Fs_Path path);
-
-#endif // FS_PATH_H
-
-#if defined(FS_PATH_IMPL) && !defined(FS_PATH_IMPL_C)
-#define FS_PATH_IMPL_C
-
-
-
-static const Fs_Path fs_path_absolute_root = fs_path_const("/", sv_from_parts(NULL, 0));
-static const Fs_Path fs_path_relative_root = fs_path_const(".");
-
-constexpr String fs__path_current_dir = string_from_strlit(".");
-constexpr String fs__path_parent_dir = string_from_strlit("..");
-
-#define fs__path_with_sync(_path)                                         \
-  for (                                                                   \
-      Fs_Path *_fpws_ = (_path), **_forp_ = &_fpws_;                      \
-      _forp_;                                                             \
-      _forp_ = NULL)                                                      \
-    for (                                                                 \
-        const char *orig_cstr = _fpws_->cstr.data, **_forc_ = &orig_cstr; \
-        _forc_;                                                           \
-        ({                                                                \
-          _forc_ = NULL;                                                  \
-          sb_append_null(&_fpws_->cstr);                                  \
-          fs__path_resync(_fpws_, orig_cstr);                             \
-        }))
-
-void fs__path_resync(Fs_Path *path, const char *orig_cstr) {
-  if (path->cstr.data == orig_cstr) return;
-  for (size_t index = 0; index < path->count; index += 1) {
-    String_View *sv = path->data + index;
-    if (!sv->data) continue;
-    sv->data = path->cstr.data + (sv->data - orig_cstr);
-  }
-}
-
-Fs_Path fs_path_clone(Fs_Path path) {
-  Fs_Path result = {0};
-  fs_path_append_path(&result, path);
-  return result;
-}
-
-void fs_path_assign(Fs_Path *dst, Fs_Path src) {
-  ASSERT(dst && !dst->data);
-  memcpy(dst, &src, sizeof(Fs_Path));
-}
-
-void fs_path_copy(Fs_Path *dst, Fs_Path src) {
-  fs_path_assign(dst, fs_path_clone(src));
-}
-
-void fs_path_move(Fs_Path *dst, Fs_Path *src) {
-  ASSERT(dst && !dst->data);
-  memcpy(dst, src, sizeof(Fs_Path));
-  *da__reassign(src) = NULL;
-  src->count = 0;
-  src->capacity = 0;
-  *da__reassign(&src->cstr) = NULL;
-  src->cstr.count = 0;
-  src->cstr.capacity = 0;
-}
-
-void fs_path_destructor(void *data) {
-  Fs_Path *path = data;
-  fs_path_free(path);
-}
-
-void fs_path_trim(Fs_Path *path) {
-  fs__path_with_sync(path) NOOP();
-  da_trim_realloc(path);
-}
-
-void fs__path_append(Fs_Path *path, String_View file) {
-  if (!file.count) return;
-  ASSERT(sv_find_right_char(file, '/') == 0, "use fs_path_append_many to append multiple levels of dirictories");
-  if (sv_eq(file, fs__path_current_dir)) return;
-  if (sv_eq(file, fs__path_parent_dir) && path->count) {
-    if (fs_path_is_root(*path)) return;
-    String_View last = da_last(*path);
-    if (!sv_eq(last, fs__path_parent_dir)) {
-      path->cstr.count -= last.count;
-      path->count -= 1;
-      if (path->count && !fs_path_is_root(*path)) path->cstr.count -= 1;
-      path->cstr.data[path->cstr.count] = '\0';
-      return;
-    }
-  }
-  size_t start;
-  fs__path_with_sync(path) {
-    if (path->count && !fs_path_is_root(*path)) sb_append(&path->cstr, '/');
-    start = path->cstr.count;
-    sb_append_sv(&path->cstr, file);
-  }
-  da_append(path, sv_from_parts(path->cstr.data + start, file.count));
-}
-
-void fs_path_pop(Fs_Path *path) {
-  fs__path_append(path, sv_from_like(fs__path_parent_dir));
-}
-
-void fs_path_append_root(Fs_Path *path) {
-  path->count = 0;
-  path->cstr.count = 0;
-  sb_append(&path->cstr, '/');
-  sb_append_null(&path->cstr);
-  da_append(path, sv_from_parts(path->cstr.data, 0));
-}
-
-void fs_path_append_many_n(Fs_Path *path, String_View *files, size_t n) {
-  for (size_t index = 0; index < n; index += 1) {
-    if (!files[index].count) continue;
-    fs__path_append(path, files[index]);
-  }
-}
-
-void fs_path_append_path(Fs_Path *path, Fs_Path other) {
-  if (fs_path_is_absolute(other)) fs_path_append_root(path);
-  fs_path_append_many_n(path, other.data, other.count);
-}
-
-Fs_Path fs__path_parse(String_View str) {
-  Fs_Path path = {0};
-  if (str.count && *str.data == '/') fs_path_append_root(&path);
-  String_View start = sv_from_like(str);
-  for (String_View it = sv_from_like(str); it.count; sv_chop_left(&it)) {
-    if (*it.data != '/') continue;
-    size_t count = it.data - start.data;
-    if (count) fs__path_append(&path, sv_from_parts(start.data, count));
-    start = sv_from_parts(it.data + 1, it.count - 1);
-  }
-  if (start.count) fs__path_append(&path, start);
-  return path;
-}
-
-Fs_Path fs_path__join(Fs_Path *paths, size_t count) {
-  for (size_t _index = count; _index > 0; _index -= 1) {
-    size_t index = _index - 1;
-    if (fs_path_is_absolute(paths[index])) {
-      paths += index;
-      count -= index;
-      break;
-    }
-  }
-  Fs_Path result = {0};
-  for (size_t index = 0; index < count; index += 1) {
-    fs_path_append_path(&result, paths[index]);
-  }
-  return result;
-}
-
-String_View fs_path_file_name(Fs_Path path) {
-  if (!path.count || fs_path_is_root(path)) return sv_from_parts(NULL, 0);
-  return path.data[path.count - 1];
-}
-
-String_View fs_path_file_ext(Fs_Path path) {
-  String_View file_name = fs_path_file_name(path);
-  if (!file_name.count) return sv_from_parts(NULL, 0);
-  String_View ext = sv_chop_right_by_char_delim(&file_name, '.');
-  if (ext.data == NULL) return sv_from_parts(NULL, 0);
-  if (ext.data - file_name.data == 1) return sv_from_parts(NULL, 0);
-  return ext;
-}
-
-Fs_Path fs_path_dir_name(Fs_Path path) {
-  if (!path.count) return fs_path_relative_root;
-  if (fs_path_is_root(path)) {
-    Fs_Path result = {0};
-    fs_path_append_root(&result);
-    return result;
-  }
-  Fs_Path result = fs_path_clone(path);
-  fs_path_pop(&result);
-  return result;
-}
-
-#endif // FS_PATH_IMPL_C
-#endif // C_TOOLS_FS_PATH
-
-
-#if defined(C_TOOLS_FS) && !defined(C_TOOLS_FS_H)
-#define C_TOOLS_FS_H
-#ifndef FS_H
-#define FS_H
-
-#include <dirent.h>
-#include <stdio.h>
-
-#define fs_file_exists(path) (access((path).cstr.data, F_OK) == 0)
-
-typedef enum Fs_File_Kind {
-  FS_FILE_KIND_ERROR = -1,
-  FS_FILE_KIND_REGULAR = 0,
-  FS_FILE_KIND_DIRECTORY,
-  FS_FILE_KIND_CURRENT_DIRECTORY,
-  FS_FILE_KIND_PARENT_DIRECTORY,
-  FS_FILE_KIND_SYMLINK,
-  FS_FILE_KIND_OTHER,
-} Fs_File_Kind;
-Fs_File_Kind fs_file_kind(Fs_Path path);
-
-#define fs_open(path, mode) (fopen((path).cstr.data, mode))
-
-ssize_t fs___read_unknown_size(String_Builder *sb, FILE *f, size_t buffer_size);
-#define fs__read_unknown_size(sb, f, ...) fs___read_unknown_size((sb), (f), DEFAULT_ARG1(64 * 1024, __VA_ARGS__))
-ssize_t fs_file_size(FILE *f);
-ssize_t fs__read_seek_size(String_Builder *sb, FILE *f, size_t count);
-#define fs_read_from_file(sb, path, ...) fs__read_seek_size((sb), fs_open(path, "rb"), DEFAULT_ARG1(0, __VA_ARGS__))
-#define fs_read_from_stdin(sb) fs__read_unknown_size((sb), stdin)
-
-ssize_t fs__write_sv(FILE *f, String_View sv);
-#define fs_write_sv(f, sv) fs__write_sv((f), sv_from(sv))
-#define fs_write_sb(f, some_sb_append, ...) ({                                  \
-  String_Builder _fw_sb = sb_copy(some_sb_append __VA_OPT__(, ) __VA_ARGS__);   \
-  ssize_t result = fs__write_sv((f), sv_from_parts(_fw_sb.data, _fw_sb.count)); \
-  sb_free(&_fw_sb);                                                             \
-  result;                                                                       \
-})
-#define _fs__write_to_file_p0(path, x, mode) fs__write_sv(fs_open(path, mode), sv_from(x)) /* not parenthesized */
-#define _fs__write_to_file_p1(path, x, mode) fs_write_sb(fs_open(path, mode), EXPAND x)    /* parenthesized     */
-#define fs__write_to_file(path, x, mode) CONCAT(_fs__write_to_file_p, IS_PAREN(x))(path, x, mode)
-#define fs_write_to_file(path, x) fs__write_to_file((path), x, "wb")
-#define fs_append_to_file(path, x) fs__write_to_file((path), x, "ab")
-
-/** Defined a `String_View` literal from a compile-time string literal. */
-#define svlit_from_strlit(str) {.data = (str), .count = sizeof(str) - 1}
-/** Defined a `String_View` literal from a parts. */
-#define svlit_from_parts(data_, count_) {.data = data_, .count = count_}
-#define _svlit_from_p0(x) svlit_from_strlit(x) /* not parenthesized */
-#define _svlit_from_p1(x) svlit_from_parts x   /* parenthesized     */
-/** Defined a `String_View` literal. */
-#define svlit_from(x) CONCAT(_svlit_from_p, IS_PAREN(x))(x)
-
-Fs_Path fs_read_link(Fs_Path path);
-Fs_Path fs_real_path(Fs_Path path);
-
-#define fs_rename_file(old_path, new_path) (rename(old_path.cstr.data, new_path.cstr.data) == 0)
-int fs_copy_file(Fs_Path src_path, Fs_Path dst_path);
-int fs_delete_file(Fs_Path path);
-
-Fs_Path fs_get_cwd();
-#define fs_set_cwd(path) (chdir(path.cstr.data))
-
-Fs_Path fs_executable_path();
-
-int fs_make_dir(Fs_Path path);
-int fs_make_dir_recursive(Fs_Path path);
-
-typedef struct Fs_Dir_Iterator {
-  Fs_Path dir_path;
-  DIR *dir;
-  struct dirent *dirent;
-  String_View dir_name;
-  Fs_Path absolute_path;
-  Fs_File_Kind kind;
-} Fs_Dir_Iterator;
-int fs_dir_iterator_open(Fs_Path path, Fs_Dir_Iterator *it);
-int fs_dir_iterator_next(Fs_Dir_Iterator *it);
-int fs_dir_iterator_close(Fs_Dir_Iterator *it);
-
-typedef struct Fs_Dir_Entry {
-  String dir_name;
-  Fs_Path path;
-  Fs_File_Kind kind;
-} Fs_Dir_Entry;
-typedef Da(Fs_Dir_Entry, Fs_Dir_Entries) Fs_Dir_Entries;
-#define fs_dir_entries_free(entries) ({  \
-  Fs_Dir_Entries *_entries_ = (entries); \
-  da_foreach(*_entries_, entry) {        \
-    string_free(&entry->dir_name);       \
-    fs_path_free(&entry->path);          \
-  }                                      \
-  da_free(_entries_);                    \
-})
-ssize_t fs_read_dir(Fs_Path path, Fs_Dir_Entries *children);
-
-typedef struct Fs_Walk_Dir_Entry {
-  Fs_Path absolute_path;
-  Fs_Path relative_path;
-  Fs_File_Kind kind;
-  void *data;
-} Fs_Walk_Dir_Entry;
-typedef enum Fs_Walk_Kind : int {
-  FS_WALK_KIND_CONTINUE = 0,
-  FS_WALK_KIND_STOP = 1,
-  FS_WALK_KIND_SKIP = 2,
-  FS_WALK_KIND_ERROR = -1,
-} Fs_Walk_Kind;
-typedef Fs_Walk_Kind (*Fs_Walk_Dir_Pred)(Fs_Walk_Dir_Entry entry);
-typedef struct Fs_Walk_Dir_Opt {
-  Fs_Walk_Dir_Pred predicate;
-  void *data;
-  bool post_order;
-  Fs_Path relative_path;
-} Fs_Walk_Dir_Opt;
-Fs_Walk_Kind fs__walk_dir_opt(Fs_Path path, Fs_File_Kind kind, Fs_Walk_Dir_Opt opt);
-#define fs_walk_dir(_path, _predicate, ...) ({                                \
-  Fs_Path _pathwd_ = (_path);                                                 \
-  fs_walk_dir_opt(                                                            \
-      _pathwd_,                                                               \
-      fs_file_kind(_pathwd_),                                                 \
-      (Fs_Walk_Dir_Opt){.predicate = _predicate __VA_OPT__(, ) __VA_ARGS__}); \
-})
-
-int fs_copy_dir(Fs_Path src_path, Fs_Path dst_path);
-int fs_delete_dir(Fs_Path path);
-
-#endif // FS_H
-
-#if defined(FS_IMPL) && !defined(FS_IMPL_C)
-#define FS_IMPL_C
-
-
-#include <errno.h>
-#include <fcntl.h>
-#include <limits.h>
-#include <mach-o/dyld.h>
-#include <sys/stat.h>
-#include <unistd.h>
-
-Fs_File_Kind fs_file_kind(Fs_Path path) {
-  struct stat statbuf;
-  if (lstat(path.cstr.data, &statbuf) < 0) return FS_FILE_KIND_ERROR;
-  if (S_ISREG(statbuf.st_mode)) return FS_FILE_KIND_REGULAR;
-  if (S_ISDIR(statbuf.st_mode)) return FS_FILE_KIND_DIRECTORY;
-  if (S_ISLNK(statbuf.st_mode)) return FS_FILE_KIND_SYMLINK;
-  return FS_FILE_KIND_OTHER;
-}
-
-ssize_t fs___read_unknown_size(String_Builder *sb, FILE *f, size_t buffer_size) {
-  if (f == NULL) return -1;
-  char buffer[buffer_size];
-  size_t start = sb->count;
-  while (true) {
-    size_t readed_count = fread(buffer, sizeof(char), buffer_size, f);
-    if (!readed_count) break;
-    da_append_many_n(sb, buffer, readed_count);
-  }
-  if (ferror(f)) return -2;
-  return sb->count - start;
-}
-
-#define defer_return(value) ({ result = value; goto defer; })
-ssize_t fs_file_size(FILE *f) {
-  ssize_t result = 0;
-  if (f == NULL) defer_return(-1);
-  long start_pos = ftell(f);
-  if (fseek(f, 0, SEEK_END) < 0) defer_return(-2);
-  long count = ftell(f);
-  if (fseek(f, start_pos, SEEK_SET) < 0) defer_return(-2);
-  if (count < 0) defer_return(-3);
-  return count;
-defer:
-  return result;
-}
-#undef defer_return
-
-#define defer_return(value) ({ result = value; goto defer; })
-ssize_t fs__read_seek_size(String_Builder *sb, FILE *f, size_t count) {
-  ssize_t result = 0;
-  if (f == NULL) defer_return(-1);
-  if (!count) {
-    result = fs_file_size(f);
-    if (result < 0) defer_return(result);
-    count = result;
-    result = 0;
-  }
-  da_reserve(sb, sb->count + count);
-  result = fread(sb->data + sb->count, sizeof(char), count, f);
-  if (result != (ssize_t)count) defer_return(-4);
-  sb->count += result;
-  if (ferror(f)) defer_return(-5);
-defer:
-  if (f && fclose(f) && !result) return -10;
-  return result;
-}
-#undef defer_return
-
-#define defer_return(value) ({ result = value; goto defer; })
-ssize_t fs__write_sv(FILE *f, String_View sv) {
-  ssize_t result = 0;
-  if (f == NULL) defer_return(-1);
-  String_View it = sv;
-  while (it.count > 0) {
-    size_t count = fwrite(it.data, sizeof(char), it.count, f);
-    if (ferror(f)) defer_return(-2);
-    it.data += count;
-    it.count -= count;
-  }
-defer:
-  if (f && fclose(f) && !result) return -10;
-  return result;
-}
-#undef defer_return
-
-Fs_Path fs_read_link(Fs_Path path) {
-  char buf[PATH_MAX + 1];
-  ssize_t count = readlink(path.cstr.data, buf, PATH_MAX);
-  if (count < 0) return fs_path_relative_root;
-  buf[count] = '\0';
-  return fs_path_parse((buf, count));
-}
-
-Fs_Path fs_real_path(Fs_Path path) {
-  char buf[PATH_MAX + 1];
-  char *result = realpath(path.cstr.data, buf);
-  if (!result) return fs_path_relative_root;
-  return fs_path_parse((buf, strlen(buf)));
-}
-
-#define defer_return(value) ({ result = value; goto defer; })
-int fs_copy_file(Fs_Path src_path, Fs_Path dst_path) {
-  int result = 0;
-  int src_fd = -1;
-  int dst_fd = -1;
-  char *read_buf = NULL;
-  src_fd = open(src_path.cstr.data, O_RDONLY);
-  if (src_fd < 0) defer_return(-1);
-  struct stat src_stat;
-  if (fstat(src_fd, &src_stat) < 0) defer_return(-2);
-  dst_fd = open(dst_path.cstr.data, O_CREAT | O_TRUNC | O_WRONLY, src_stat.st_mode);
-  if (dst_fd < 0) defer_return(-3);
-  size_t buf_size = src_stat.st_blksize * sizeof(char);
-  read_buf = malloc(buf_size);
-  if (!read_buf) defer_return(-4);
-  while (true) {
-    ssize_t readed_count = read(src_fd, read_buf, buf_size);
-    if (readed_count == 0) break;
-    if (readed_count < 0) defer_return(-5);
-    char *write_buf = read_buf;
-    while (readed_count > 0) {
-      ssize_t written_count = write(dst_fd, write_buf, readed_count);
-      if (written_count < 0) defer_return(-6);
-      readed_count -= written_count;
-      write_buf += written_count;
-    }
-  }
-defer:
-  if (read_buf) free(read_buf);
-  if (src_fd >= 0 && close(src_fd) && !result) result = -10;
-  if (dst_fd >= 0 && close(dst_fd) && !result) result = -11;
-  return result;
-}
-#undef defer_return
-
-int fs_delete_file(Fs_Path path) {
-  int res = remove(path.cstr.data);
-  if (res == 0) return 0;
-  if (errno == ENOENT) return 0;
-  return res;
-}
-
-Fs_Path fs_get_cwd() {
-  char buffer[PATH_MAX];
-  getcwd(buffer, PATH_MAX);
-  return fs_path_parse(buffer);
-}
-
-Fs_Path fs_executable_path() {
-  char buf[PATH_MAX + 1];
-  String_View sv;
-#if defined(__linux__)
-  ssize_t count = readlink("/proc/self/exe", buf, PATH_MAX);
-  ASSERT(count > 0, "failed to get executable path");
-  buf[count] = '\0';
-  sv = sv_from_parts(buf, count);
-#elif defined(_WIN32)
-  DWORD count = GetModuleFileNameA(NULL, buf, PATH_MAX + 1);
-  ASSERT(count > 0, "failed to get executable path");
-  sv = sv_from_parts(buf, count);
-#elif defined(__APPLE__)
-  uint32_t size = PATH_MAX + 1;
-  int ns_result = _NSGetExecutablePath(buf, &size);
-  ASSERT(ns_result == 0, "failed to get executable path");
-  sv = sv_from_cstr(buf);
-#else
-  TODO("fs_executable_path is not implemented for this platform\n");
-#endif
-  return fs_path_with_path(fs_path_block(sv, path), fs_real_path(path));
-}
-
-int fs_make_dir(Fs_Path path) {
-  if (mkdir(path.cstr.data, 0755) == 0) return 0;
-  if (errno != EEXIST) return -1;
-  struct stat statbuf;
-  if (lstat(path.cstr.data, &statbuf) < 0) return -2;
-  if (!S_ISDIR(statbuf.st_mode)) return -3;
-  return 0;
-}
-
-int fs_make_dir_recursive(Fs_Path path) {
-  for (size_t index = 0; index < path.count; index += 1) {
-    String_View part = path.data[index];
-    if (index == 0 && !part.count) continue;
-    char value = part.data[part.count];
-    part.data[part.count] = '\0';
-    int result = fs_make_dir(path);
-    part.data[part.count] = value;
-    if (result < 0) return result;
-  }
-  return 0;
-}
-
-int fs_dir_iterator_open(Fs_Path path, Fs_Dir_Iterator *it) {
-  memset(it, 0, sizeof(Fs_Dir_Iterator));
-  fs_path_copy(&it->dir_path, path);
-  it->dir = opendir(path.cstr.data);
-  it->dirent = NULL;
-  if (it->dir == NULL) return -1;
-  return 0;
-}
-
-int fs_dir_iterator_next(Fs_Dir_Iterator *it) {
-  if (!it->dir) return -1;
-  errno = 0;
-  it->dirent = readdir(it->dir);
-  if (it->dirent == NULL) return -2;
-#if defined(__APPLE__) || defined(_DIRENT_HAVE_D_NAMLEN)
-  String_View dir_name = sv_from_parts(it->dirent->d_name, it->dirent->d_namlen);
-#else
-  String_View dir_name = sv_from_cstr(it->dirent->d_name);
-#endif
-  if (sv_eq(dir_name, fs__path_current_dir)) {
-    it->dir_name = sv_from_like(fs__path_current_dir);
-    Fs_Path parent_path = fs_path_clone(it->dir_path);
-    fs_path_free(&it->absolute_path);
-    fs_path_move(&it->absolute_path, &parent_path);
-    it->kind = FS_FILE_KIND_CURRENT_DIRECTORY;
-    return 0;
-  }
-  if (sv_eq(dir_name, fs__path_parent_dir)) {
-    it->dir_name = sv_from_like(fs__path_parent_dir);
-    Fs_Path parent_path = fs_path_clone(it->dir_path);
-    fs_path_pop(&parent_path);
-    fs_path_free(&it->absolute_path);
-    fs_path_move(&it->absolute_path, &parent_path);
-    it->kind = FS_FILE_KIND_PARENT_DIRECTORY;
-    return 0;
-  }
-  it->dir_name = dir_name;
-  Fs_Path absolute_path = {0};
-  fs_path_append_path(&absolute_path, it->dir_path);
-  fs_path_append(&absolute_path, dir_name);
-  fs_path_free(&it->absolute_path);
-  fs_path_move(&it->absolute_path, &absolute_path);
-  switch (it->dirent->d_type) {
-    case DT_REG: it->kind = FS_FILE_KIND_REGULAR; break;
-    case DT_DIR: it->kind = FS_FILE_KIND_DIRECTORY; break;
-    case DT_LNK: it->kind = FS_FILE_KIND_SYMLINK; break;
-    case DT_UNKNOWN: it->kind = fs_file_kind(it->absolute_path); break;
-    default: it->kind = FS_FILE_KIND_OTHER;
-  }
-  return 0;
-}
-
-int fs_dir_iterator_close(Fs_Dir_Iterator *it) {
-  if (it->dir_path.data) fs_path_free(&it->dir_path);
-  if (!it->dir) return -1;
-  int result = 0;
-  if (closedir(it->dir) < 0) result = -2;
-  it->dir = NULL;
-  it->dirent = NULL;
-  fs_path_free(&it->absolute_path);
-  memset(it, 0, sizeof(Fs_Dir_Iterator));
-  return result;
-}
-
-#define defer_return(value) ({ result = value; goto defer; })
-ssize_t fs_read_dir(Fs_Path path, Fs_Dir_Entries *children) {
-  ssize_t result = 0;
-  Fs_Dir_Iterator it = {0};
-  if (fs_dir_iterator_open(path, &it) < 0) defer_return(-1);
-  while (fs_dir_iterator_next(&it)) {
-    Fs_Dir_Entry entry = {
-        .dir_name = string_from(sb_append_sv, it.dir_name),
-        .path = fs_path_clone(it.absolute_path),
-        .kind = it.kind};
-    da_append(children, entry);
-  }
-  if (errno != 0) defer_return(-2);
-defer:
-  if (!fs_dir_iterator_close(&it) && !result) return -3;
-  return result;
-}
-#undef defer_return
-
-Fs_Walk_Kind fs_walk_dir_opt(Fs_Path path, Fs_File_Kind kind, Fs_Walk_Dir_Opt opt) {
-  if (kind == FS_FILE_KIND_ERROR) return FS_WALK_KIND_ERROR;
-  if (!opt.post_order) {
-    switch (opt.predicate((Fs_Walk_Dir_Entry){.absolute_path = path, .relative_path = opt.relative_path, .data = opt.data, .kind = kind})) {
-      case FS_WALK_KIND_CONTINUE: break;
-      case FS_WALK_KIND_STOP: return FS_WALK_KIND_STOP;
-      case FS_WALK_KIND_SKIP: return FS_WALK_KIND_CONTINUE;
-      case FS_WALK_KIND_ERROR: return FS_WALK_KIND_ERROR;
-      default: break;
-    }
-  }
-  if (kind == FS_FILE_KIND_DIRECTORY) {
-    Fs_Dir_Entries children = {0};
-    if (fs_read_dir(path, &children) < 0) {
-      fs_dir_entries_free(&children);
-      return FS_WALK_KIND_ERROR;
-    }
-    Fs_Path relative_path = fs_path_clone(opt.relative_path);
-    da_foreach(children, child) {
-      fs_path_append(&relative_path, sv_from_like(child->dir_name));
-      Fs_Walk_Dir_Opt child_opt = {
-          .predicate = opt.predicate,
-          .data = opt.data,
-          .post_order = opt.post_order,
-          .relative_path = relative_path,
-      };
-      Fs_Walk_Kind walk = fs_walk_dir_opt(child->path, child->kind, child_opt);
-      relative_path.count -= 1;
-      switch (walk) {
-        case FS_WALK_KIND_CONTINUE: break;
-        case FS_WALK_KIND_STOP: {
-          fs_path_free(&relative_path);
-          fs_dir_entries_free(&children);
-          return FS_WALK_KIND_STOP;
-        } break;
-        case FS_WALK_KIND_SKIP: break;
-        case FS_WALK_KIND_ERROR: {
-          fs_path_free(&relative_path);
-          fs_dir_entries_free(&children);
-          return FS_WALK_KIND_ERROR;
-        } break;
-        default: break;
-      }
-    }
-    fs_path_free(&relative_path);
-    fs_dir_entries_free(&children);
-  }
-  if (opt.post_order) {
-    switch (opt.predicate((Fs_Walk_Dir_Entry){.absolute_path = path, .relative_path = opt.relative_path, .data = opt.data, .kind = kind})) {
-      case FS_WALK_KIND_CONTINUE: break;
-      case FS_WALK_KIND_STOP: return FS_WALK_KIND_STOP;
-      case FS_WALK_KIND_SKIP: break;
-      case FS_WALK_KIND_ERROR: return FS_WALK_KIND_ERROR;
-      default: break;
-    }
-  }
-  return FS_WALK_KIND_CONTINUE;
-}
-
-Fs_Walk_Kind fs_copy_directory_predicate(Fs_Walk_Dir_Entry entry) {
-  switch (entry.kind) {
-    case FS_FILE_KIND_ERROR: UNREACHABLE();
-    case FS_FILE_KIND_REGULAR: break;
-    case FS_FILE_KIND_DIRECTORY: break;
-    case FS_FILE_KIND_CURRENT_DIRECTORY: return FS_WALK_KIND_CONTINUE;
-    case FS_FILE_KIND_PARENT_DIRECTORY: return FS_WALK_KIND_CONTINUE;
-    case FS_FILE_KIND_SYMLINK: TODO("fs_copy_dir symlinks are not implemented yet");
-    case FS_FILE_KIND_OTHER: TODO("fs_copy_dir non regular files are not implemented yet");
-  }
-  Fs_Path *dst_base_path = entry.data;
-  Fs_Path dst_path = fs_path_join(*dst_base_path, entry.relative_path);
-  Fs_Walk_Kind result = FS_WALK_KIND_CONTINUE;
-  if (entry.kind == FS_FILE_KIND_DIRECTORY) {
-    if (fs_make_dir(dst_path) < 0) result = FS_WALK_KIND_ERROR;
-  } else {
-    if (fs_copy_file(entry.absolute_path, dst_path) < 0) result = FS_WALK_KIND_ERROR;
-  }
-  fs_path_free(&dst_path);
-  return result;
-}
-int fs_copy_dir(Fs_Path src_path, Fs_Path dst_path) {
-  return fs_walk_dir(src_path, fs_copy_directory_predicate, .data = &dst_path);
-}
-
-Fs_Walk_Kind fs_delete_directory_predicate(Fs_Walk_Dir_Entry entry) {
-  switch (entry.kind) {
-    case FS_FILE_KIND_ERROR: UNREACHABLE();
-    case FS_FILE_KIND_CURRENT_DIRECTORY: return FS_WALK_KIND_CONTINUE;
-    case FS_FILE_KIND_PARENT_DIRECTORY: return FS_WALK_KIND_CONTINUE;
-    default:
-  }
-  if (fs_delete_file(entry.absolute_path) < 0) return FS_WALK_KIND_ERROR;
-  return FS_WALK_KIND_CONTINUE;
-}
-int fs_delete_dir(Fs_Path path) {
-  return fs_walk_dir(path, fs_delete_directory_predicate, .post_order = true);
-}
-
-#endif // FS_IMPL_C
-#endif // C_TOOLS_FS
-
-
-#if defined(C_TOOLS_NANOID) && !defined(C_TOOLS_NANOID_H)
-#define C_TOOLS_NANOID_H
-#ifndef NANOID_H
-#define NANOID_H
-
-#include <stdio.h>
-
-char *nanoid_alph(String_View alphabet, const char *prefix, size_t size);
-char *nanoid(const char *prefix, size_t size);
-
-#endif // NANOID_H
-
-#if defined(NANOID_IMPL) && !defined(NANOID_IMPL_C)
-#define NANOID_IMPL_C
-
-
-#include <stdlib.h>
-
-char *nanoid_alph(String_View alphabet, const char *prefix, size_t size) {
-  size_t prefix_size = prefix ? strlen(prefix) : 0;
-  char *buf = malloc((prefix_size + size + 1) * sizeof(char));
-  buf[prefix_size + size] = 0;
-  if (prefix) memcpy(buf, prefix, prefix_size);
-  for (size_t index = 0; index < size; index += 1) {
-    buf[prefix_size + index] = alphabet.data[rand() % alphabet.count];
-  }
-  return buf;
-}
-
-String_View NANOID_ALPHABET = {0};
-
-char *nanoid(const char *prefix, size_t size) {
-  if (!NANOID_ALPHABET.data) NANOID_ALPHABET = sv_from_cstr("useandom-26T198340PX75pxJACKVERYMINDBUSHWOLF_GQZbfghjklqvwyzrict");
-  return nanoid_alph(NANOID_ALPHABET, prefix, size);
-}
-
-#endif // NANOID_IMPL
-#endif // C_TOOLS_NANOID
-
-
-#if defined(C_TOOLS_CLI) && !defined(C_TOOLS_CLI_H)
-#define C_TOOLS_CLI_H
-#ifndef CLI_H
-#define CLI_H
-
-#include <stdlib.h>
-
-#define CLI_ESC "\x1b["
-
-#define CLI_RESET CLI_ESC "0m"
-#define CLI_BOLD CLI_ESC "1m"
-#define CLI_DIM CLI_ESC "2m"
-
-#define CLI_FG_RED CLI_ESC "31m"
-#define CLI_FG_GREEN CLI_ESC "32m"
-#define CLI_FG_YELLOW CLI_ESC "33m"
-#define CLI_FG_BLACK CLI_ESC "38;2;0;0;0m"
-#define CLI_FG_WHITE CLI_ESC "37m"
-
-#define CLI_BG_RED CLI_ESC "41m"
-#define CLI_BG_GREEN CLI_ESC "42m"
-#define CLI_BG_YELLOW CLI_ESC "43m"
-#define CLI_BG_BLUE CLI_ESC "44m"
-#define CLI_BG_MAGENTA CLI_ESC "45m"
-#define CLI_BG_CYAN CLI_ESC "46m"
-
-#define CLI_MOVE_CURSOR_UP(lines) CLI_ESC STRINGIFY(lines) "A"
-
-typedef struct cli_term_size {
-  size_t cols;
-  size_t rows;
-} cli_term_size;
-
-cli_term_size cli_get_window_size();
-
-#endif // CLI_H
-#if defined(CLI_IMPL) && !defined(CLI_IMPL_C)
-#define CLI_IMPL_C
-
-#ifdef _WIN32
-#  include <windows.h>
-#else
-#  include <sys/ioctl.h>
-#  include <unistd.h>
-#endif
-
-cli_term_size cli_get_window_size() {
-#ifdef _WIN32
-  CONSOLE_SCREEN_BUFFER_INFO csbi;
-  GetConsoleScreenBufferInfo(GetStdHandle(STD_OUTPUT_HANDLE), &csbi);
-  return (cli_term_size){
-      csbi.srWindow.Right - csbi.srWindow.Left + 1,
-      csbi.srWindow.Bottom - csbi.srWindow.Top + 1};
-#else
-  struct winsize size;
-  if (ioctl(STDOUT_FILENO, TIOCGWINSZ, &size) != 0) return (cli_term_size){80, 40};
-  return (cli_term_size){size.ws_col, size.ws_row};
-#endif
-}
-
-#endif // CLI_IMPL
-#endif // C_TOOLS_CLI
-
-
-#if defined(C_TOOLS_CLI_ARGS) && !defined(C_TOOLS_CLI_ARGS_H)
-#define C_TOOLS_CLI_ARGS_H
-#ifndef CLI_ARGS_H
-#define CLI_ARGS_H
-
-
-typedef enum CA_Kind {
-  CA_KIND_OPTIONS,
-  CA_KIND_COMMANDS,
-  CA_KIND_SEQUENCE,
-} CA_Kind;
-
-typedef enum CA_Error_Number {
-  CA_GENERIC_ERROR_NO_ERROR,
-  CA_GENERIC_ERROR_NESTED,
-  CA_FLAGS_ERROR_HELP,
-  CA_FLAGS_ERROR_UNKNOWN_OPTION,
-  CA_FLAGS_ERROR_NO_VALUE,
-  CA_FLAGS_ERROR_UNSUPPORTED_VALUE,
-  CA_FLAGS_ERROR_INVALID_VALUE,
-  CA_COMMANDS_ERROR_NO_COMMAND,
-  CA_COMMANDS_ERROR_UNKNOWN_COMMAND,
-} CA_Error_Number;
-String_View ca_error_message(CA_Error_Number error);
-
-typedef struct CA_Parser_Context {
-  CA_Kind kind;
-  struct CA_Parser_Context *parent;
-  struct CA_Parser_Context *nested;
-  CA_Error_Number error;
-  String_View error_desc;
-  String_View program_name;
-  int rest_argc;
-  char **rest_argv;
-} CA_Parser_Context;
-void ca_parser_prepare(CA_Parser_Context *ctx, int argc, char **argv);
-bool ca_parse(CA_Parser_Context *ctx, int argc, char **argv);
-void ca_print_info(CA_Parser_Context *ctx, FILE *stream, size_t indent);
-void ca_print__report(CA_Parser_Context *ctx, FILE *stream, const char *breadcrumbs);
-#define ca_print_report(ctx, stream, ...) ca_print__report((ctx), (stream), DEFAULT_ARG1(NULL, __VA_ARGS__))
-void ca_print_subusage(CA_Parser_Context *ctx, FILE *stream);
-void ca__print_usage(CA_Parser_Context *ctx, FILE *stream, const char *breadcrumbs, bool print_subusage);
-#define ca_print_usage(ctx, stream, ...) ca__print_usage((ctx), (stream), DEFAULT_ARG1(NULL, __VA_ARGS__), DEFAULT_ARG2(true, __VA_ARGS__))
-void ca__print_help(CA_Parser_Context *ctx, FILE *stream, const char *breadcrumbs);
-#define ca_print_help(ctx, stream, ...) ca__print_help((ctx), (stream), DEFAULT_ARG1(NULL, __VA_ARGS__))
-void ca_print_affected_help(CA_Parser_Context *ctx, FILE *stream);
-
-typedef struct CA_Sequence_Item CA_Sequence_Item;
-typedef struct CA_Option CA_Option;
-typedef struct CA_Command CA_Command;
-typedef enum CA_Find_Result_Kind {
-  CA_FIND_RESULT_KIND_CTX,
-  CA_FIND_RESULT_KIND_SEQUENCE_ITEM,
-  CA_FIND_RESULT_KIND_OPTION,
-  CA_FIND_RESULT_KIND_COMMAND,
-} CA_Find_Result_Kind;
-typedef struct CA_Find_Result {
-  CA_Find_Result_Kind kind;
-  String_Builder breadcrumbs;
-  union {
-    CA_Parser_Context *as_ctx;
-    CA_Sequence_Item *as_sequence_item;
-    CA_Option *as_option;
-    CA_Command *as_command;
-  };
-} CA_Find_Result;
-typedef Da(CA_Find_Result, CA_Find_Results) CA_Find_Results;
-void ca__find_nested(CA_Parser_Context *ctx, CA_Find_Results *results, String_View name, const char *breadcrumbs);
-#define ca_find_nested(ctx, results, name, ...) ca__find_nested((ctx), (results), (name), DEFAULT_ARG1(NULL, __VA_ARGS__))
-
-typedef enum CA_Flag_State {
-  CA_FLAG_STATE_UNSET,
-  CA_FLAG_STATE_RAISED,
-  CA_FLAG_STATE_LOWERED,
-} CA_Flag_State;
-static inline String_View ca_flag_state_name(CA_Flag_State state) {
-  switch (state) {
-    case CA_FLAG_STATE_UNSET: return sv_from_strlit("unset");
-    case CA_FLAG_STATE_RAISED: return sv_from_strlit("raised");
-    case CA_FLAG_STATE_LOWERED: return sv_from_strlit("lowered");
-    default: return sv_from_strlit("unknown");
-  }
-}
-
-typedef Da(String_View, CA_Values_List) CA_Values_List;
-
-typedef struct CA_Enum_Pair {
-  String_View name;
-  intmax_t value;
-} CA_Enum_Pair;
-typedef Da(CA_Enum_Pair, CA_Enum_Values_Mut) CA_Enum_Values_Mut;
-typedef Da_Slice(CA_Enum_Pair, CA_Enum_Values) CA_Enum_Values;
-#define CA_ENUM_AUTO INTMAX_MIN
-#define make_ca_enum_values_lit(...) {.data = ((CA_Enum_Pair[]){__VA_ARGS__}), .count = sizeof((CA_Enum_Pair[]){__VA_ARGS__}) / sizeof(CA_Enum_Pair)}
-#define make_ca_enum_values(...) ((CA_Enum_Values)make_ca_enum_values_lit(__VA_ARGS__))
-#define _ca_enum_values_arg_p0(x) x                     /* not parenthesized */
-#define _ca_enum_values_arg_p1(x) make_ca_enum_values x /* parenthesized     */
-#define ca_enum_values_arg(x) CONCAT(_ca_enum_values_arg_p, IS_PAREN(x))(x)
-static inline void ca_prepare_enum_values(CA_Enum_Values *values) {
-  intmax_t counter = 0;
-  da_foreach(*values, pair) {
-    if (pair->value == CA_ENUM_AUTO) pair->value = ++counter;
-    else counter = pair->value;
-  }
-}
-static inline CA_Enum_Values ca_enum_values_from_mut(CA_Enum_Values_Mut mut) {
-  CA_Enum_Values values = {.data = mut.data, .count = mut.count};
-  ca_prepare_enum_values(&values);
-  return values;
-}
-CA_Enum_Pair *ca_enum_find_pair_by_value(const CA_Enum_Values *values, intmax_t value);
-static inline String_View ca_enum_find_name_by_value(const CA_Enum_Values *values, intmax_t value) {
-  CA_Enum_Pair *pair = ca_enum_find_pair_by_value(values, value);
-  if (!pair) return sv_from_strlit("unknown");
-  return pair->name;
-}
-CA_Enum_Pair *ca_enum_find_pair_by_name(const CA_Enum_Values *values, String_View name);
-static inline intmax_t ca_enum_find_value_by_name(const CA_Enum_Values *values, String_View name, intmax_t default_value) {
-  CA_Enum_Pair *pair = ca_enum_find_pair_by_name(values, name);
-  if (!pair) return default_value;
-  return pair->value;
-}
-
-typedef struct CA_Options_Closure_Data {
-  CA_Parser_Context *ctx;
-  String_View value;
-  void *data;
-} CA_Options_Closure_Data;
-typedef CA_Error_Number (*CA_Options_Closure_Fn)(CA_Options_Closure_Data data);
-
-typedef enum CA_Option_Kind {
-  CA_OPTION_KIND_UNSET,
-  CA_OPTION_KIND_FLAG,
-  CA_OPTION_KIND_FLAG_REF,
-  CA_OPTION_KIND_BOOL,
-  CA_OPTION_KIND_BOOL_REF,
-  CA_OPTION_KIND_SINT,
-  CA_OPTION_KIND_SINT_REF,
-  CA_OPTION_KIND_UINT,
-  CA_OPTION_KIND_UINT_REF,
-  CA_OPTION_KIND_DOUBLE,
-  CA_OPTION_KIND_DOUBLE_REF,
-  CA_OPTION_KIND_STRING,
-  CA_OPTION_KIND_STRING_REF,
-  CA_OPTION_KIND_LIST,
-  CA_OPTION_KIND_LIST_REF,
-  CA_OPTION_KIND_ENUM,
-  CA_OPTION_KIND_ENUM_REF,
-  CA_OPTION_KIND_CLOSURE_WITH_ARG,
-  CA_OPTION_KIND_CLOSURE,
-} CA_Option_Kind;
-#define _VALUE_REF(Type) \
-  {                      \
-    Type value;          \
-    Type *ref;           \
-  }
-#define _VALUE_REF_DEF(Type) \
-  {                          \
-    Type default_value;      \
-    union _VALUE_REF(Type);  \
-  }
-typedef struct CA_Option {
-  String_View name;
-  String_View desc;
-  CA_Option_Kind kind;
-  union {
-    union _VALUE_REF(CA_Flag_State) as_flag;
-    struct _VALUE_REF_DEF(bool) as_bool;
-    struct _VALUE_REF_DEF(intmax_t) as_sint;
-    struct _VALUE_REF_DEF(uintmax_t) as_uint;
-    struct _VALUE_REF_DEF(double) as_double;
-    struct _VALUE_REF_DEF(String_View) as_string;
-    union _VALUE_REF(CA_Values_List) as_list;
-    struct {
-      CA_Enum_Values values;
-      intmax_t default_value;
-      union _VALUE_REF(intmax_t);
-    } as_enum;
-    struct {
-      CA_Options_Closure_Fn fn;
-      void *data;
-    } as_closure;
-  };
-} CA_Option;
-#undef _VALUE_REF
-#undef _VALUE_REF_DEF
-Da(CA_Option, CA_Options);
-typedef struct CA_Options_Context {
-  struct CA_Parser_Context parser;
-  struct CA_Options da;
-} CA_Options_Context;
-#define make_ca_options() ((CA_Options_Context){.parser = {.kind = CA_KIND_OPTIONS}})
-#define ca_options_free(ctx) da_free(&(ctx)->da)
-
-CA_Option *ca_options__append(CA_Options_Context *ctx, String_View name, String_View desc, CA_Option_Kind kind);
-#define ca_options_append(ctx, name, desc, ...) ca_options__append((ctx), sv_from(name), sv_from(desc), DEFAULT_ARG1(CA_OPTION_KIND_UNSET, __VA_ARGS__))
-static inline void _ca_option_assert_kind(CA_Option *option, CA_Option_Kind kind) {
-  if (option->kind == CA_OPTION_KIND_UNSET) option->kind = kind;
-  ASSERT(option->kind == kind);
-}
-
-static inline CA_Flag_State *ca_option_get_flag_state(CA_Option *option) {
-  _ca_option_assert_kind(option, CA_OPTION_KIND_FLAG);
-  option->as_flag.value = CA_FLAG_STATE_UNSET;
-  return &option->as_flag.value;
-}
-#define ca_options_append_flag_state(ctx, name, desc) ca_option_get_flag_state(ca_options_append(ctx, name, desc))
-static inline void ca_option_set_flag_state_ref(CA_Option *option, CA_Flag_State *var) {
-  _ca_option_assert_kind(option, CA_OPTION_KIND_FLAG_REF);
-  option->as_flag.ref = var;
-  *option->as_flag.ref = CA_FLAG_STATE_UNSET;
-}
-#define ca_options_append_flag_state_ref(ctx, name, desc, var) ca_option_set_flag_state_ref(ca_options_append(ctx, name, desc), (var))
-
-#define _GETTERS(name, KIND, type)                                                                  \
-  static inline type *ca_option_get_##name(CA_Option *option, type default_value) {                 \
-    _ca_option_assert_kind(option, CA_OPTION_KIND_##KIND);                                          \
-    option->as_##name.default_value = (default_value);                                              \
-    option->as_##name.value = (default_value);                                                      \
-    return &option->as_##name.value;                                                                \
-  }                                                                                                 \
-  static inline void ca_option_set_##name##_ref(CA_Option *option, type *var, type default_value) { \
-    _ca_option_assert_kind(option, CA_OPTION_KIND_##KIND##_REF);                                    \
-    option->as_##name.default_value = default_value;                                                \
-    option->as_##name.ref = var;                                                                    \
-    *option->as_##name.ref = (default_value);                                                       \
-  }
-_GETTERS(bool, BOOL, bool)
-#define ca_options_append_bool(ctx, name, desc, ...) ca_option_get_bool(ca_options_append(ctx, name, desc), DEFAULT_ARG1(false, __VA_ARGS__))
-#define ca_options_append_bool_ref(ctx, name, desc, var, ...) ca_option_set_bool_ref(ca_options_append(ctx, name, desc), (var), DEFAULT_ARG1(false, __VA_ARGS__))
-_GETTERS(sint, SINT, intmax_t)
-#define ca_options_append_sint(ctx, name, desc, ...) ca_option_get_sint(ca_options_append(ctx, name, desc), DEFAULT_ARG1(0, __VA_ARGS__))
-#define ca_options_append_sint_ref(ctx, name, desc, var, ...) ca_option_set_sint_ref(ca_options_append(ctx, name, desc), (var), DEFAULT_ARG1(0, __VA_ARGS__))
-_GETTERS(uint, UINT, uintmax_t)
-#define ca_options_append_uint(ctx, name, desc, ...) ca_option_get_uint(ca_options_append(ctx, name, desc), DEFAULT_ARG1(0, __VA_ARGS__))
-#define ca_options_append_uint_ref(ctx, name, desc, var, ...) ca_option_set_uint_ref(ca_options_append(ctx, name, desc), (var), DEFAULT_ARG1(0, __VA_ARGS__))
-_GETTERS(double, DOUBLE, double)
-#define ca_options_append_double(ctx, name, desc, ...) ca_option_get_double(ca_options_append(ctx, name, desc), DEFAULT_ARG1(0.0, __VA_ARGS__))
-#define ca_options_append_double_ref(ctx, name, desc, var, ...) ca_option_set_double_ref(ca_options_append(ctx, name, desc), (var), DEFAULT_ARG1(0.0, __VA_ARGS__))
-_GETTERS(string, STRING, String_View)
-#define ca_options_append_string(ctx, name, desc, ...) ca_option_get_string(ca_options_append(ctx, name, desc), DEFAULT_ARG1((String_View){0}, __VA_ARGS__))
-#define ca_options_append_string_ref(ctx, name, desc, var, ...) ca_option_set_string_ref(ca_options_append(ctx, name, desc), (var), DEFAULT_ARG1((String_View){0}, __VA_ARGS__))
-#undef _GETTERS
-
-static inline CA_Option *ca_option__set_enum_values(CA_Option *option, CA_Enum_Values values) {
-  ca_prepare_enum_values(&values);
-  da_const_assign(&option->as_enum.values, values);
-  option->as_enum.default_value = CA_ENUM_AUTO;
-  return option;
-}
-#define ca_option_set_enum_values(option, values) ca_option__set_enum_values((option), ca_enum_values_arg(values))
-static inline intmax_t *ca_option_get_enum_value(CA_Option *option, String_View default_name) {
-  _ca_option_assert_kind(option, CA_OPTION_KIND_ENUM);
-  if (default_name.data) {
-    option->as_enum.default_value = ca_enum_find_value_by_name(&option->as_enum.values, default_name, CA_ENUM_AUTO);
-    ASSERT(option->as_enum.default_value != CA_ENUM_AUTO);
-    option->as_enum.value = option->as_enum.default_value;
-  } else {
-    option->as_enum.default_value = CA_ENUM_AUTO;
-    option->as_enum.value = CA_ENUM_AUTO;
-  }
-  return &option->as_enum.value;
-}
-static inline void ca_option_set_enum_value_ref(CA_Option *option, intmax_t *var, String_View default_name) {
-  _ca_option_assert_kind(option, CA_OPTION_KIND_ENUM_REF);
-  option->as_enum.ref = var;
-  if (default_name.data) {
-    option->as_enum.default_value = ca_enum_find_value_by_name(&option->as_enum.values, default_name, CA_ENUM_AUTO);
-    ASSERT(option->as_enum.default_value != CA_ENUM_AUTO);
-    *option->as_enum.ref = option->as_enum.default_value;
-  } else {
-    option->as_enum.default_value = CA_ENUM_AUTO;
-    *option->as_enum.ref = CA_ENUM_AUTO;
-  }
-}
-#define ca_options__append_enum(ctx, _name, desc, values) ca_option__set_enum_values( \
-    ca_options_append(ctx, _name, desc),                                              \
-    ca_enum_values_arg(values))
-#define ca_options__default_value_name(values, ...) VA_OPT(sv_from(ARG1(__VA_ARGS__)), ((String_View){0}), __VA_ARGS__)
-#define ca_options_append_enum(ctx, name, desc, values, ...) ca_option_get_enum_value(ca_options__append_enum(ctx, name, desc, values), ca_options__default_value_name(values, __VA_ARGS__))
-#define ca_options_append_enum_ref(ctx, name, desc, values, var, ...) ca_option_set_enum_value_ref(ca_options__append_enum(ctx, name, desc, values), (var), ca_options__default_value_name(values, __VA_ARGS__))
-
-static inline CA_Values_List *ca_option_get_list(CA_Option *option) {
-  _ca_option_assert_kind(option, CA_OPTION_KIND_LIST);
-  return &option->as_list.value;
-}
-#define ca_options_append_list(ctx, name, desc) ca_option_get_list(ca_options_append(ctx, name, desc))
-static inline void ca_option_set_list_ref(CA_Option *option, CA_Values_List *var) {
-  _ca_option_assert_kind(option, CA_OPTION_KIND_LIST_REF);
-  option->as_list.ref = var;
-}
-#define ca_options_append_list_ref(ctx, name, desc, var) ca_option_set_list_ref(ca_options_append(ctx, name, desc), (var))
-
-static inline void ca_option_closure__define(CA_Option *option, CA_Option_Kind kind, CA_Options_Closure_Fn fn, void *data) {
-  ASSERT(kind == CA_OPTION_KIND_CLOSURE_WITH_ARG || kind == CA_OPTION_KIND_CLOSURE);
-  _ca_option_assert_kind(option, kind);
-  option->as_closure.fn = fn;
-  option->as_closure.data = data;
-}
-#define ca_option_closure_with_arg_define(option, fn, ...) ca_option_closure__define((option), CA_OPTION_KIND_CLOSURE_WITH_ARG, (fn), DEFAULT_ARG1(NULL, __VA_ARGS__))
-#define ca_option_append_closure_with_arg(ctx, name, desc, fn, ...) ca_option_closure_with_arg_define(ca_options_append(ctx, name, desc), (fn)__VA_OPT__(, ) __VA_ARGS__)
-#define ca_option_closure_define(option, fn, ...) ca_option_closure__define((option), CA_OPTION_KIND_CLOSURE, (fn), DEFAULT_ARG1(NULL, __VA_ARGS__))
-#define ca_option_append_closure(ctx, name, desc, fn, ...) ca_option_closure_define(ca_options_append(ctx, name, desc), (fn)__VA_OPT__(, ) __VA_ARGS__)
-
-void ca_options_help__define(CA_Option *option, CA_Parser_Context *target);
-#define ca_options_help_define(option, ...) ca_options_help__define((option), DEFAULT_ARG1(NULL, __VA_ARGS__))
-#define ca_options_append_help(ctx, ...) ({                                        \
-  CA_Options_Context *_ctx = (ctx);                                                \
-  ca_options_help__define(                                                         \
-      ca_options_append(_ctx,                                                      \
-                        sv_from(DEFAULT_ARG2("help", __VA_ARGS__)),                \
-                        sv_from(DEFAULT_ARG3("Print help message", __VA_ARGS__))), \
-      DEFAULT_ARG1(&_ctx->parser, __VA_ARGS__));                                   \
-})
-
-bool ca_options_parse(CA_Options_Context *ctx, int argc, char **argv);
-void ca_option_print_info(CA_Option *option, FILE *stream, size_t indent);
-void ca_options_print_info(CA_Options_Context *ctx, FILE *stream, size_t indent);
-static inline void ca_options_print__report(CA_Options_Context *ctx, FILE *stream, const char *breadcrumbs) {
-  ca_print__report(&ctx->parser, stream, breadcrumbs);
-}
-#define ca_options_print_report(ctx, stream, ...) ca_options_print__report((ctx), (stream), DEFAULT_ARG1(NULL, __VA_ARGS__))
-void ca_options_print_subusage(CA_Options_Context *ctx, FILE *stream);
-void ca_options__find_nested(CA_Options_Context *ctx, CA_Find_Results *results, String_View name, const char *breadcrumbs);
-#define ca_options_find_nested(ctx, results, name, ...) ca_options__find_nested((ctx), (results), sv_from(name), DEFAULT_ARG1(NULL, __VA_ARGS__))
-
-typedef struct CA_Commands_Context CA_Commands_Context;
-typedef enum CA_Command_Kind {
-  CA_COMMAND_KIND_REGULAR,
-  CA_COMMAND_KIND_NESTED,
-  CA_COMMAND_KIND_CLOSURE,
-} CA_Command_Kind;
-typedef CA_Error_Number (*CA_Command_Fn)(CA_Parser_Context *ctx, void *data);
-typedef struct CA_Command {
-  CA_Commands_Context *ctx;
-  String_View name;
-  String_View desc;
-  CA_Command_Kind kind;
-  union {
-    CA_Parser_Context *as_nested;
-    struct {
-      String_View usage;
-      CA_Command_Fn fn;
-      void *data;
-    } as_closure;
-  };
-} CA_Command;
-Da(CA_Command, CA_Commands);
-typedef struct CA_Commands_Context {
-  CA_Parser_Context parser;
-  struct CA_Commands da;
-  CA_Command *default_command;
-  CA_Command *result_command;
-} CA_Commands_Context;
-#define make_ca_commands() ((CA_Commands_Context){.parser = {.kind = CA_KIND_COMMANDS}})
-#define ca_commands_free(ctx) da_free(&(ctx)->da)
-
-CA_Command *ca_commands__append(CA_Commands_Context *ctx, String_View name, String_View desc, CA_Command_Kind kind);
-#define ca_commands_append(ctx, name, desc, ...) ca_commands__append((ctx), sv_from(name), sv_from(desc), DEFAULT_ARG1(CA_COMMAND_KIND_REGULAR, __VA_ARGS__))
-#define ca_commands_append_regular(ctx, name, desc) ca_commands_append(ctx, name, desc)
-static inline CA_Command *ca_command_set_nested(CA_Command *command, CA_Parser_Context *nested) {
-  if (command->kind == CA_COMMAND_KIND_REGULAR) command->kind = CA_COMMAND_KIND_NESTED;
-  ASSERT(command->kind == CA_COMMAND_KIND_NESTED);
-  command->as_nested = nested;
-  nested->parent = &command->ctx->parser;
-  return command;
-}
-#define ca_command_get_nested(command, nested) ((typeof(nested))(((command)->kind == CA_COMMAND_KIND_NESTED && (command)->as_nested) ? ((command)->as_nested) : ca_command_set_nested((command), (CA_Parser_Context *)(nested))->as_nested))
-static inline CA_Command *ca_command__define_closure(CA_Command *command, String_View usage, CA_Command_Fn fn, void *data) {
-  if (command->kind == CA_COMMAND_KIND_REGULAR) command->kind = CA_COMMAND_KIND_CLOSURE;
-  ASSERT(command->kind == CA_COMMAND_KIND_CLOSURE);
-  command->as_closure.usage = usage;
-  command->as_closure.fn = fn;
-  command->as_closure.data = data;
-  return command;
-}
-#define ca_command_define_closure(command, usage, fn, ...) ca_command__define_closure((command), sv_from(usage), (fn), DEFAULT_ARG1(NULL, __VA_ARGS__))
-#define ca_commands_append_closure(ctx, name, desc, fn, ...) ca_command_define_closure(ca_commands_append(ctx, name, desc, CA_COMMAND_KIND_CLOSURE), (fn)__VA_OPT__(, ) __VA_ARGS__)
-CA_Command *ca_command__define_help(CA_Command *command);
-#define ca_commands_append_help(ctx, ...) ca_command__define_help( \
-    ca_commands_append(                                            \
-        (ctx),                                                     \
-        sv_from(DEFAULT_ARG1("help", __VA_ARGS__)),                \
-        sv_from(DEFAULT_ARG2("Print help message", __VA_ARGS__)),  \
-        CA_COMMAND_KIND_CLOSURE))
-
-CA_Command *ca_commands_parse(CA_Commands_Context *ctx, int argc, char **argv);
-void ca_command_print_info(CA_Command *command, FILE *stream, size_t indent);
-void ca_commands_print_info(CA_Commands_Context *ctx, FILE *stream, size_t indent);
-static inline void ca_commands_print__report(CA_Commands_Context *ctx, FILE *stream, const char *breadcrumbs) {
-  ca_print__report(&ctx->parser, stream, breadcrumbs);
-}
-#define ca_commands_print_report(ctx, stream, ...) ca_commands_print__report((ctx), (stream), DEFAULT_ARG1(NULL, __VA_ARGS__))
-void ca_commands_print_subusage(CA_Commands_Context *ctx, FILE *stream);
-void ca_commands__find_nested(CA_Commands_Context *ctx, CA_Find_Results *results, String_View name, const char *breadcrumbs);
-#define ca_commands_find_nested(ctx, results, name, ...) ca_commands__find_nested((ctx), (results), sv_from(name), DEFAULT_ARG1(NULL, __VA_ARGS__))
-
-typedef struct CA_Sequence_Item {
-  String_View name;
-  CA_Parser_Context *ctx;
-} CA_Sequence_Item;
-Da(CA_Sequence_Item, CA_Sequence);
-typedef struct CA_Sequence_Context {
-  CA_Parser_Context parser;
-  struct CA_Sequence da;
-} CA_Sequence_Context;
-#define make_ca_sequence() ((CA_Sequence_Context){.parser = {.kind = CA_KIND_SEQUENCE}})
-#define ca_sequence_free(ctx) da_free(&(ctx)->da)
-CA_Parser_Context *ca_sequence__append(CA_Sequence_Context *ctx, String_View name, CA_Parser_Context *nested);
-#define ca_sequence_append(ctx, name, nested) ((typeof(nested))ca_sequence__append((ctx), sv_from(name), (CA_Parser_Context *)(nested)))
-
-bool ca_sequence_parse(CA_Sequence_Context *ctx, int argc, char **argv);
-void ca_sequence_print_info(CA_Sequence_Context *ctx, FILE *stream, size_t indent);
-static inline void ca_sequence_print__report(CA_Sequence_Context *ctx, FILE *stream, const char *breadcrumbs) {
-  ca_print__report(&ctx->parser, stream, breadcrumbs);
-}
-#define ca_sequence_print_report(ctx, stream, ...) ca_sequence_print__report((ctx), (stream), DEFAULT_ARG1(NULL, __VA_ARGS__))
-void ca_sequence_print_subusage(CA_Sequence_Context *ctx, FILE *stream);
-void ca_sequence__find_nested(CA_Sequence_Context *ctx, CA_Find_Results *results, String_View name, const char *breadcrumbs);
-#define ca_sequence_find_nested(ctx, results, name, ...) ca_sequence__find_nested((ctx), (results), sv_from(name), DEFAULT_ARG1(NULL, __VA_ARGS__))
-
-#endif // CLI_ARGS_H
-
-#if defined(CLI_ARGS_IMPL) && !defined(CLI_ARGS_IMPL_C)
-#define CLI_ARGS_IMPL_C
-
-
-#include <errno.h>
-#include <inttypes.h>
-
-static String_View ca_args_shift(CA_Parser_Context *ctx) {
-  ASSERT(ctx->rest_argc > 0, "no arguments left");
-  char *result = *ctx->rest_argv;
-  ctx->rest_argv += 1;
-  ctx->rest_argc -= 1;
-  return sv_from_cstr(result);
-}
-
-static FILE *ca__pad(FILE *stream, size_t indent) {
-  if (indent > 0) fprintf(stream, "%*s", (int)indent, "");
-  return stream;
-}
-
-#define ca_with_breadcrumbs(ctx, id, ...)                                                                   \
-  for (CA_Parser_Context *id##_ctx = (ctx); id##_ctx; id##_ctx = NULL)                                      \
-    for (String_Builder id = {0}, *_cwb_##id = ({                                                           \
-           const char *_bcp = DEFAULT_ARG1(NULL, __VA_ARGS__);                                              \
-           sb_append_cstr(&id, _bcp);                                                                       \
-           while (EXPAND_PARENS(DEFAULT_ARG2((id##_ctx->error == CA_GENERIC_ERROR_NESTED), __VA_ARGS__))) { \
-             sb_append_separator(&id, " ");                                                                 \
-             sb_append_sv(&id, id##_ctx->error_desc);                                                       \
-             ASSERT(id##_ctx->nested, "nested expected");                                                   \
-             id##_ctx = id##_ctx->nested;                                                                   \
-           }                                                                                                \
-           sb_append_null(&id);                                                                             \
-           &id;                                                                                             \
-         });                                                                                                \
-         _cwb_##id; ({                                                                                      \
-           _cwb_##id = NULL;                                                                                \
-           sb_free(&id);                                                                                    \
-         }))
-
-String_View ca_error_message(CA_Error_Number error) {
-  switch (error) {
-    case CA_GENERIC_ERROR_NO_ERROR: UNREACHABLE("failed successfully");
-    case CA_GENERIC_ERROR_NESTED: UNREACHABLE("nested error");
-    case CA_FLAGS_ERROR_HELP: UNREACHABLE("help print not implemented");
-    case CA_FLAGS_ERROR_UNKNOWN_OPTION: return sv_from_strlit("unknown option");
-    case CA_FLAGS_ERROR_NO_VALUE: return sv_from_strlit("no value provided");
-    case CA_FLAGS_ERROR_UNSUPPORTED_VALUE: return sv_from_strlit("unsupported value provided");
-    case CA_FLAGS_ERROR_INVALID_VALUE: return sv_from_strlit("invalid value provided");
-    case CA_COMMANDS_ERROR_NO_COMMAND: return sv_from_strlit("no command provided");
-    case CA_COMMANDS_ERROR_UNKNOWN_COMMAND: return sv_from_strlit("unknown command");
-  }
-  UNREACHABLE();
-}
-
-void ca_parser_prepare(CA_Parser_Context *ctx, int argc, char **argv) {
-  ctx->rest_argc = argc;
-  ctx->rest_argv = argv;
-  if (ctx->program_name.data == NULL) ctx->program_name = ca_args_shift(ctx);
-  ctx->error = CA_GENERIC_ERROR_NO_ERROR;
-  ctx->error_desc = (String_View){0};
-  ctx->nested = NULL;
-}
-
-bool ca_parse(CA_Parser_Context *ctx, int argc, char **argv) {
-  switch (ctx->kind) {
-    case CA_KIND_OPTIONS: return ca_options_parse((CA_Options_Context *)ctx, argc, argv);
-    case CA_KIND_COMMANDS: return ca_commands_parse((CA_Commands_Context *)ctx, argc, argv) != NULL;
-    case CA_KIND_SEQUENCE: return ca_sequence_parse((CA_Sequence_Context *)ctx, argc, argv);
-  }
-  UNREACHABLE();
-}
-
-void ca_print_info(CA_Parser_Context *ctx, FILE *stream, size_t indent) {
-  switch (ctx->kind) {
-    case CA_KIND_OPTIONS: ca_options_print_info((CA_Options_Context *)ctx, stream, indent); return;
-    case CA_KIND_COMMANDS: ca_commands_print_info((CA_Commands_Context *)ctx, stream, indent); return;
-    case CA_KIND_SEQUENCE: ca_sequence_print_info((CA_Sequence_Context *)ctx, stream, indent); return;
-  }
-  UNREACHABLE();
-}
-
-void ca_print__report(CA_Parser_Context *ctx, FILE *stream, const char *breadcrumbs) {
-  if (ctx->error == CA_GENERIC_ERROR_NESTED) {
-    const char *breadcrumbs_parent = breadcrumbs;
-    ca_with_breadcrumbs(ctx, breadcrumbs, breadcrumbs_parent) {
-      ca_print__report(breadcrumbs_ctx, stream, breadcrumbs.data);
-    }
-    return;
-  }
-  fprintf(stream, "ERROR: ");
-  if (breadcrumbs && breadcrumbs[0]) fprintf(stream, "%s: ", breadcrumbs);
-  if (ctx->error == CA_GENERIC_ERROR_NO_ERROR) {
-    fprintf(stream, "invalid CLI arguments library setup\n");
-    return;
-  }
-  String_View message = ca_error_message(ctx->error);
-  fprintf(stream, SV_FMT ": " SV_FMT "\n", sv_fmt_arg(ctx->error_desc), sv_fmt_arg(message));
-}
-
-void ca_print_subusage(CA_Parser_Context *ctx, FILE *stream) {
-  switch (ctx->kind) {
-    case CA_KIND_OPTIONS: ca_options_print_subusage((CA_Options_Context *)ctx, stream); return;
-    case CA_KIND_COMMANDS: ca_commands_print_subusage((CA_Commands_Context *)ctx, stream); return;
-    case CA_KIND_SEQUENCE: ca_sequence_print_subusage((CA_Sequence_Context *)ctx, stream); return;
-  }
-  UNREACHABLE();
-}
-
-void ca__print_usage(CA_Parser_Context *ctx, FILE *stream, const char *breadcrumbs, bool print_subusage) {
-  String_View program_name = ({
-    CA_Parser_Context *current = ctx;
-    while (!current->program_name.count && current->parent) current = current->parent;
-    current->program_name;
-  });
-  fprintf(stream, "usage: " SV_FMT " ", sv_fmt_arg(program_name));
-  if (breadcrumbs && breadcrumbs[0]) fprintf(stream, "%s ", breadcrumbs);
-  if (print_subusage) ca_print_subusage(ctx, stream);
-  fprintf(stream, "\n");
-}
-
-void ca__print_help(CA_Parser_Context *ctx, FILE *stream, const char *breadcrumbs) {
-  ca__print_usage(ctx, stream, breadcrumbs, true);
-  ca_print_info(ctx, stream, 2);
-}
-
-void ca_print_affected_help(CA_Parser_Context *ctx, FILE *stream) {
-  if (ctx->error != CA_GENERIC_ERROR_NESTED) {
-    ca__print_help(ctx, stream, NULL);
-    return;
-  }
-  ca_with_breadcrumbs(ctx, breadcrumbs) {
-    ca__print_help(breadcrumbs_ctx, stream, breadcrumbs.data);
-  }
-}
-
-void ca__find_nested(CA_Parser_Context *ctx, CA_Find_Results *results, String_View name, const char *breadcrumbs) {
-  switch (ctx->kind) {
-    case CA_KIND_OPTIONS: ca_options__find_nested((CA_Options_Context *)ctx, results, name, breadcrumbs); return;
-    case CA_KIND_COMMANDS: ca_commands__find_nested((CA_Commands_Context *)ctx, results, name, breadcrumbs); return;
-    case CA_KIND_SEQUENCE: ca_sequence__find_nested((CA_Sequence_Context *)ctx, results, name, breadcrumbs); return;
-  }
-  UNREACHABLE();
-}
-
-CA_Option *ca_options__append(CA_Options_Context *ctx, String_View name, String_View desc, CA_Option_Kind kind) {
-  CA_Option *option = da_emplace(&ctx->da);
-  option->kind = kind;
-  option->name = name;
-  option->desc = desc;
-  return option;
-}
-
-CA_Enum_Pair *ca_enum_find_pair_by_name(const CA_Enum_Values *values, String_View name) {
-  return da_find_expr(*values, pair, sv_ieq(name, pair->name));
-}
-CA_Enum_Pair *ca_enum_find_pair_by_value(const CA_Enum_Values *values, intmax_t value) {
-  return da_find_expr(*values, pair, pair->value == value);
-}
-
-CA_Error_Number ca_options_help_closure(CA_Options_Closure_Data data) {
-  CA_Parser_Context *target = data.data;
-  CA_Parser_Context *root = data.ctx;
-  while (root->parent) root = root->parent;
-  ca_with_breadcrumbs(root, breadcrumbs, NULL, (breadcrumbs_ctx->nested && breadcrumbs_ctx != target)) {
-    ca__print_help(breadcrumbs_ctx, stdout, breadcrumbs.data);
-  }
-  exit(0);
-}
-void ca_options_help__define(CA_Option *option, CA_Parser_Context *target) {
-  _ca_option_assert_kind(option, CA_OPTION_KIND_CLOSURE);
-  option->as_closure.fn = ca_options_help_closure;
-  option->as_closure.data = target;
-}
-
-static const CA_Enum_Values CA_BOOL_VALUES = make_ca_enum_values_lit(
-    {svlit_from_strlit("true"), 1},
-    {svlit_from_strlit("false"), 0},
-    {svlit_from_strlit("on"), 1},
-    {svlit_from_strlit("off"), 0},
-    {svlit_from_strlit("high"), 1},
-    {svlit_from_strlit("low"), 0},
-    {svlit_from_strlit("yes"), 1},
-    {svlit_from_strlit("no"), 0});
-static struct CA__Parse_Result_Arg {
-  String_View name;
-  String_View no_name;
-  String_View error_description;
-  String_View equals;
-  bool ignore;
-  bool negative;
-} ca__options_parse_arg(String_View arg) {
-  struct CA__Parse_Result_Arg result = {0};
-  String_View tmp = arg;
-  result.name = sv_chop_by_char_delim(&tmp, '=');
-  if (result.name.data) result.equals = tmp;
-  else result.name = arg;
-  result.error_description = result.name;
-  sv_chop_left(&result.name, 1);
-  if (sv_starts_with(result.name, "/")) {
-    sv_chop_left(&result.name, 1);
-    result.ignore = true;
-  }
-  result.no_name = result.name;
-  if (sv_starts_with_i(result.name, "no-")) {
-    sv_chop_left(&result.name, 3);
-    result.negative = true;
-  }
-  return result;
-}
-#define fail_with_error(_error) ({ \
-  ctx->parser.error = (_error);    \
-  return false;                    \
-})
-bool ca_options_parse(CA_Options_Context *ctx, int argc, char **argv) {
-  ca_parser_prepare(&ctx->parser, argc, argv);
-  while (ctx->parser.rest_argc) {
-    if (ctx->parser.rest_argv[0][0] != '-') return true;
-    String_View arg = ca_args_shift(&ctx->parser);
-    if (sv_eq(arg, "--")) return true;
-    auto parsed = ca__options_parse_arg(arg);
-    ctx->parser.error_desc = parsed.error_description;
-    CA_Option *option = da_find_expr(ctx->da, flag, sv_ieq(flag->name, parsed.name));
-    if (parsed.negative && !option) {
-      option = da_find_expr(ctx->da, flag, sv_ieq(flag->name, parsed.no_name));
-      parsed.negative = false;
-    }
-    if (!option) fail_with_error(CA_FLAGS_ERROR_UNKNOWN_OPTION);
-    if (parsed.negative && parsed.equals.count) fail_with_error(CA_FLAGS_ERROR_INVALID_VALUE);
-#define get_value() ({                                                      \
-  if (parsed.negative) fail_with_error(CA_FLAGS_ERROR_UNKNOWN_OPTION);      \
-  String_View value = {0};                                                  \
-  if (parsed.equals.data) {                                                 \
-    value = parsed.equals;                                                  \
-  } else if (ctx->parser.rest_argc && ctx->parser.rest_argv[0][0] != '-') { \
-    value = ca_args_shift(&ctx->parser);                                    \
-  }                                                                         \
-  if (!value.data) fail_with_error(CA_FLAGS_ERROR_NO_VALUE);                \
-  value;                                                                    \
-})
-#define parse_bool() ({                                                             \
-  bool value = true;                                                                \
-  if (parsed.equals.count) {                                                        \
-    CA_Enum_Pair *pair = ca_enum_find_pair_by_name(&CA_BOOL_VALUES, parsed.equals); \
-    if (!pair) fail_with_error(CA_FLAGS_ERROR_UNSUPPORTED_VALUE);                   \
-    value = pair->value;                                                            \
-  }                                                                                 \
-  if (parsed.negative) value = !value;                                              \
-  value;                                                                            \
-})
-#define parse_number(str, Type, parser, ...) ({                                              \
-  String_View _str = (str);                                                                  \
-  if (isspace((unsigned char)_str.data[0])) fail_with_error(CA_FLAGS_ERROR_INVALID_VALUE);   \
-  Type value = 0;                                                                            \
-  char *endptr;                                                                              \
-  errno = 0;                                                                                 \
-  value = parser(_str.data, &endptr __VA_OPT__(, ) __VA_ARGS__);                             \
-  if (endptr == _str.data || *endptr != '\0') fail_with_error(CA_FLAGS_ERROR_INVALID_VALUE); \
-  if (errno != 0) fail_with_error(CA_FLAGS_ERROR_INVALID_VALUE);                             \
-  value;                                                                                     \
-})
-#define parse_enum(str) ({                                                                       \
-  if (parsed.negative) fail_with_error(CA_FLAGS_ERROR_UNKNOWN_OPTION);                           \
-  String_View value_str = {0};                                                                   \
-  if (parsed.equals.data) {                                                                      \
-    value_str = parsed.equals;                                                                   \
-  } else if (ctx->parser.rest_argc && ctx->parser.rest_argv[0][0] != '-') {                      \
-    value_str = ca_args_shift(&ctx->parser);                                                     \
-  }                                                                                              \
-  if (option->as_enum.default_value == CA_ENUM_AUTO) {                                           \
-    if (!value_str.data) fail_with_error(CA_FLAGS_ERROR_NO_VALUE);                               \
-  }                                                                                              \
-  CA_Enum_Pair *pair = NULL;                                                                     \
-  pair = ca_enum_find_pair_by_name(&option->as_enum.values, value_str);                          \
-  if (!pair) {                                                                                   \
-    if (value_str.data) {                                                                        \
-      char *endptr;                                                                              \
-      errno = 0;                                                                                 \
-      intmax_t value = strtoimax(value_str.data, &endptr, 10);                                   \
-      if (endptr == value_str.data || *endptr != '\0') pair = NULL;                              \
-      else if (errno != 0) pair = NULL;                                                          \
-      else pair = ca_enum_find_pair_by_value(&option->as_enum.values, value);                    \
-    } else {                                                                                     \
-      pair = ca_enum_find_pair_by_value(&option->as_enum.values, option->as_enum.default_value); \
-    }                                                                                            \
-  }                                                                                              \
-  if (!pair) fail_with_error(CA_FLAGS_ERROR_UNSUPPORTED_VALUE);                                  \
-  pair;                                                                                          \
-})
-    switch (option->kind) {
-      case CA_OPTION_KIND_UNSET: UNREACHABLE("option kind is still unset");
-      case CA_OPTION_KIND_FLAG: {
-        bool value = parse_bool();
-        if (parsed.ignore) continue;
-        option->as_flag.value = value ? CA_FLAG_STATE_RAISED : CA_FLAG_STATE_LOWERED;
-      } break;
-      case CA_OPTION_KIND_FLAG_REF: {
-        bool value = parse_bool();
-        if (parsed.ignore) continue;
-        *option->as_flag.ref = value ? CA_FLAG_STATE_RAISED : CA_FLAG_STATE_LOWERED;
-      } break;
-      case CA_OPTION_KIND_BOOL: {
-        bool value = parse_bool();
-        if (parsed.ignore) continue;
-        option->as_bool.value = value;
-      } break;
-      case CA_OPTION_KIND_BOOL_REF: {
-        bool value = parse_bool();
-        if (parsed.ignore) continue;
-        *option->as_bool.ref = value;
-      } break;
-      case CA_OPTION_KIND_SINT: {
-        String_View value_str = get_value();
-        intmax_t value = parse_number(value_str, intmax_t, strtoimax, 10);
-        if (parsed.ignore) continue;
-        option->as_sint.value = value;
-      } break;
-      case CA_OPTION_KIND_SINT_REF: {
-        String_View value_str = get_value();
-        intmax_t value = parse_number(value_str, intmax_t, strtoimax, 10);
-        if (parsed.ignore) continue;
-        *option->as_sint.ref = value;
-      } break;
-      case CA_OPTION_KIND_UINT: {
-        String_View value_str = get_value();
-        uintmax_t value = parse_number(value_str, uintmax_t, strtoumax, 10);
-        if (parsed.ignore) continue;
-        option->as_uint.value = value;
-      } break;
-      case CA_OPTION_KIND_UINT_REF: {
-        String_View value_str = get_value();
-        uintmax_t value = parse_number(value_str, uintmax_t, strtoumax, 10);
-        if (parsed.ignore) continue;
-        *option->as_uint.ref = value;
-      } break;
-      case CA_OPTION_KIND_DOUBLE: {
-        String_View value_str = get_value();
-        double value = parse_number(value_str, double, strtod);
-        if (parsed.ignore) continue;
-        option->as_double.value = value;
-      } break;
-      case CA_OPTION_KIND_DOUBLE_REF: {
-        String_View value_str = get_value();
-        double value = parse_number(value_str, double, strtod);
-        if (parsed.ignore) continue;
-        *option->as_double.ref = value;
-      } break;
-      case CA_OPTION_KIND_STRING: {
-        String_View value = get_value();
-        if (parsed.ignore) continue;
-        option->as_string.value = value;
-      } break;
-      case CA_OPTION_KIND_STRING_REF: {
-        String_View value = get_value();
-        if (parsed.ignore) continue;
-        *option->as_string.ref = value;
-      } break;
-      case CA_OPTION_KIND_LIST: {
-        String_View value = get_value();
-        if (parsed.ignore) continue;
-        da_append(&option->as_list.value, value);
-      } break;
-      case CA_OPTION_KIND_LIST_REF: {
-        String_View value = get_value();
-        if (parsed.ignore) continue;
-        da_append(option->as_list.ref, value);
-      } break;
-      case CA_OPTION_KIND_ENUM: {
-        CA_Enum_Pair *pair = parse_enum();
-        if (parsed.ignore) continue;
-        option->as_enum.value = pair->value;
-      } break;
-      case CA_OPTION_KIND_ENUM_REF: {
-        CA_Enum_Pair *pair = parse_enum();
-        if (parsed.ignore) continue;
-        *option->as_enum.ref = pair->value;
-      } break;
-      case CA_OPTION_KIND_CLOSURE_WITH_ARG: {
-        String_View value = get_value();
-        if (parsed.ignore) continue;
-        ctx->parser.error = option->as_closure.fn((CA_Options_Closure_Data){.ctx = &ctx->parser, .value = value, .data = option->as_closure.data});
-        if (ctx->parser.error != CA_GENERIC_ERROR_NO_ERROR) return false;
-      } break;
-      case CA_OPTION_KIND_CLOSURE: {
-        if (parsed.negative) fail_with_error(CA_FLAGS_ERROR_UNKNOWN_OPTION);
-        String_View value = parsed.equals;
-        if (parsed.ignore) continue;
-        ctx->parser.error = option->as_closure.fn((CA_Options_Closure_Data){.ctx = &ctx->parser, .value = value, .data = option->as_closure.data});
-        if (ctx->parser.error != CA_GENERIC_ERROR_NO_ERROR) return false;
-      } break;
-    }
-#undef get_value
-#undef parse_bool
-#undef parse_number
-#undef parse_enum
-  }
-  return true;
-}
-#undef fail_with_error
-
-void ca_option_print_info(CA_Option *option, FILE *stream, size_t indent) {
-  switch (option->kind) {
-    case CA_OPTION_KIND_UNSET: UNREACHABLE();
-    case CA_OPTION_KIND_FLAG: {
-      fprintf(ca__pad(stream, indent), "-[no-]" SV_FMT "[=<bool>]\n", sv_fmt_arg(option->name));
-      fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
-    } break;
-    case CA_OPTION_KIND_FLAG_REF: {
-      fprintf(ca__pad(stream, indent), "-[no-]" SV_FMT "[=<bool>]\n", sv_fmt_arg(option->name));
-      fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
-    } break;
-    case CA_OPTION_KIND_BOOL: {
-      fprintf(ca__pad(stream, indent), "-[no-]" SV_FMT "[=<bool>]\n", sv_fmt_arg(option->name));
-      fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
-      if (option->as_bool.default_value) fprintf(ca__pad(stream, indent), "  Default: true\n");
-    } break;
-    case CA_OPTION_KIND_BOOL_REF: {
-      fprintf(ca__pad(stream, indent), "-[no-]" SV_FMT "[=<bool>]\n", sv_fmt_arg(option->name));
-      fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
-      if (option->as_bool.default_value) fprintf(ca__pad(stream, indent), "  Default: true\n");
-    } break;
-    case CA_OPTION_KIND_SINT: {
-      fprintf(ca__pad(stream, indent), "-" SV_FMT "( |=)<signed int>\n", sv_fmt_arg(option->name));
-      fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
-      fprintf(ca__pad(stream, indent), "  Default: %" PRIiMAX "\n", option->as_sint.default_value);
-    } break;
-    case CA_OPTION_KIND_SINT_REF: {
-      fprintf(ca__pad(stream, indent), "-" SV_FMT "( |=)<signed int>\n", sv_fmt_arg(option->name));
-      fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
-      fprintf(ca__pad(stream, indent), "  Default: %" PRIiMAX "\n", option->as_sint.default_value);
-    } break;
-    case CA_OPTION_KIND_UINT: {
-      fprintf(ca__pad(stream, indent), "-" SV_FMT "( |=)<unsigned int>\n", sv_fmt_arg(option->name));
-      fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
-      fprintf(ca__pad(stream, indent), "  Default: %" PRIuMAX "\n", option->as_uint.default_value);
-    } break;
-    case CA_OPTION_KIND_UINT_REF: {
-      fprintf(ca__pad(stream, indent), "-" SV_FMT "( |=)<unsigned int>\n", sv_fmt_arg(option->name));
-      fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
-      fprintf(ca__pad(stream, indent), "  Default: %" PRIuMAX "\n", option->as_uint.default_value);
-    } break;
-    case CA_OPTION_KIND_DOUBLE: {
-      fprintf(ca__pad(stream, indent), "-" SV_FMT "( |=)<double>\n", sv_fmt_arg(option->name));
-      fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
-      fprintf(ca__pad(stream, indent), "  Default: %lf\n", option->as_double.default_value);
-    } break;
-    case CA_OPTION_KIND_DOUBLE_REF: {
-      fprintf(ca__pad(stream, indent), "-" SV_FMT "( |=)<double>\n", sv_fmt_arg(option->name));
-      fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
-      fprintf(ca__pad(stream, indent), "  Default: %lf\n", option->as_double.default_value);
-    } break;
-    case CA_OPTION_KIND_STRING: {
-      fprintf(ca__pad(stream, indent), "-" SV_FMT "( |=)<value>\n", sv_fmt_arg(option->name));
-      fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
-      if (option->as_string.default_value.count) {
-        fprintf(ca__pad(stream, indent), "  Default: '" SV_FMT "'\n", sv_fmt_arg(option->as_string.default_value));
-      }
-    } break;
-    case CA_OPTION_KIND_STRING_REF: {
-      fprintf(ca__pad(stream, indent), "-" SV_FMT "( |=)<value>\n", sv_fmt_arg(option->name));
-      fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
-      if (option->as_string.default_value.count) {
-        fprintf(ca__pad(stream, indent), "  Default: '" SV_FMT "'\n", sv_fmt_arg(option->as_string.default_value));
-      }
-    } break;
-    case CA_OPTION_KIND_LIST: {
-      fprintf(ca__pad(stream, indent), "-" SV_FMT "( |=)<value>\n", sv_fmt_arg(option->name));
-      fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
-    } break;
-    case CA_OPTION_KIND_LIST_REF: {
-      fprintf(ca__pad(stream, indent), "-" SV_FMT "( |=)<value>\n", sv_fmt_arg(option->name));
-      fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
-    } break;
-#define print_enum() ({                                                    \
-  if (option->as_enum.default_value != CA_ENUM_AUTO) fprintf(stream, "["); \
-  fprintf(stream, "( |=)");                                                \
-  da_foreach(option->as_enum.values, pair) {                               \
-    if (pair_index) fprintf(stream, "|");                                  \
-    fprintf(stream, SV_FMT, sv_fmt_arg(pair->name));                       \
-  }                                                                        \
-  if (option->as_enum.default_value != CA_ENUM_AUTO) fprintf(stream, "]"); \
-})
-    case CA_OPTION_KIND_ENUM: {
-      fprintf(ca__pad(stream, indent), "-" SV_FMT, sv_fmt_arg(option->name));
-      print_enum();
-      fprintf(stream, "\n");
-      fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
-      CA_Enum_Pair *pair = ca_enum_find_pair_by_value(&option->as_enum.values, option->as_enum.default_value);
-      if (pair) fprintf(ca__pad(stream, indent), "  Default: '" SV_FMT "'\n", sv_fmt_arg(pair->name));
-    } break;
-    case CA_OPTION_KIND_ENUM_REF: {
-      fprintf(ca__pad(stream, indent), "-" SV_FMT, sv_fmt_arg(option->name));
-      print_enum();
-      fprintf(stream, "\n");
-      fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
-      CA_Enum_Pair *pair = ca_enum_find_pair_by_value(&option->as_enum.values, option->as_enum.default_value);
-      if (pair) fprintf(ca__pad(stream, indent), "  Default: '" SV_FMT "'\n", sv_fmt_arg(pair->name));
-    } break;
-#undef print_enum
-    case CA_OPTION_KIND_CLOSURE_WITH_ARG: {
-      fprintf(ca__pad(stream, indent), "-" SV_FMT "( |=)<value>\n", sv_fmt_arg(option->name));
-      fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
-    } break;
-    case CA_OPTION_KIND_CLOSURE: {
-      fprintf(ca__pad(stream, indent), "-" SV_FMT "[=<value>]\n", sv_fmt_arg(option->name));
-      fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(option->desc));
-    } break;
-  }
-}
-
-void ca_options_print_info(CA_Options_Context *ctx, FILE *stream, size_t indent) {
-  da_foreach(ctx->da, option) {
-    ca_option_print_info(option, stream, indent);
-  }
-}
-
-void ca_options_print_subusage(CA_Options_Context *ctx, FILE *stream) {
-  UNUSED(ctx);
-  fprintf(stream, "[OPTIONS] ");
-}
-
-void ca_options__find_nested(CA_Options_Context *ctx, CA_Find_Results *results, String_View name, const char *breadcrumbs) {
-  if (!name.count) return;
-  if (name.data[0] == '-') sv_chop_left(&name, 1);
-  da_foreach(ctx->da, option) {
-    if (!sv_ieq(option->name, name)) continue;
-    String_Builder bc = {0};
-    sb_append_cstr(&bc, breadcrumbs);
-    sb_append_separator(&bc, " ");
-    sb_append(&bc, '-');
-    sb_append_sv(&bc, option->name);
-    sb_append_null(&bc);
-    da_append(results, ((CA_Find_Result){.kind = CA_FIND_RESULT_KIND_OPTION, .breadcrumbs = bc, .as_option = option}));
-  }
-}
-
-CA_Command *ca_commands__append(CA_Commands_Context *ctx, String_View name, String_View desc, CA_Command_Kind kind) {
-  CA_Command *command = da_emplace(&ctx->da);
-  command->ctx = ctx;
-  command->name = name;
-  command->desc = desc;
-  command->kind = kind;
-  return command;
-}
-
-CA_Error_Number ca_commands_help_closure(CA_Parser_Context *ctx, void *data) {
-  UNUSED(data);
-  CA_Parser_Context *root = ctx;
-  while (root->parent) root = root->parent;
-  if (!ctx->rest_argc) {
-    ca__print_help(root, stdout, NULL);
-    exit(0);
-  }
-  CA_Find_Results results = {0};
-  da_append(&results, ((CA_Find_Result){.kind = CA_FIND_RESULT_KIND_CTX, .as_ctx = root}));
-  int argc = ctx->rest_argc;
-  char **argv = ctx->rest_argv;
-  while (ctx->rest_argc) {
-    String_View arg = ca_args_shift(ctx);
-    size_t prev_count = results.count;
-    for (size_t index = 0; index < prev_count; index += 1) {
-      CA_Find_Result result = results.data[index];
-      CA_Parser_Context *result_ctx = NULL;
-      switch (result.kind) {
-        case CA_FIND_RESULT_KIND_CTX: result_ctx = result.as_ctx; break;
-        case CA_FIND_RESULT_KIND_SEQUENCE_ITEM: result_ctx = result.as_sequence_item->ctx; break;
-        case CA_FIND_RESULT_KIND_OPTION: break;
-        case CA_FIND_RESULT_KIND_COMMAND: {
-          switch (result.as_command->kind) {
-            case CA_COMMAND_KIND_REGULAR: break;
-            case CA_COMMAND_KIND_NESTED: result_ctx = result.as_command->as_nested; break;
-            case CA_COMMAND_KIND_CLOSURE: break;
-          }
-        } break;
-      }
-      if (result_ctx) ca__find_nested(result_ctx, &results, arg, result.breadcrumbs.data);
-      sb_free(&result.breadcrumbs);
-    }
-    if (!prev_count) continue;
-    results.count -= prev_count;
-    memmove(results.data, results.data + prev_count, results.count * sizeof(CA_Find_Result));
-  }
-  da_foreach(results, result) {
-    if (result_index) fprintf(stdout, "\n");
-    fprintf(stdout, SV_FMT " ", sv_fmt_arg(root->program_name));
-    if (result->breadcrumbs.count) fprintf(stdout, SV_FMT " ", sv_fmt_arg(result->breadcrumbs));
-    switch (result->kind) {
-      case CA_FIND_RESULT_KIND_CTX: ca_print_subusage(result->as_ctx, stdout); break;
-      case CA_FIND_RESULT_KIND_SEQUENCE_ITEM: ca_print_subusage(result->as_sequence_item->ctx, stdout); break;
-      case CA_FIND_RESULT_KIND_OPTION: break;
-      case CA_FIND_RESULT_KIND_COMMAND: {
-        switch (result->as_command->kind) {
-          case CA_COMMAND_KIND_REGULAR: break;
-          case CA_COMMAND_KIND_NESTED: ca_print_subusage(result->as_command->as_nested, stdout); break;
-          case CA_COMMAND_KIND_CLOSURE: fprintf(stdout, SV_FMT, sv_fmt_arg(result->as_command->as_closure.usage)); break;
-        }
-      } break;
-    }
-    fprintf(stdout, "\n");
-    switch (result->kind) {
-      case CA_FIND_RESULT_KIND_CTX: ca_print_info(result->as_ctx, stdout, 2); break;
-      case CA_FIND_RESULT_KIND_SEQUENCE_ITEM: ca_print_info(result->as_sequence_item->ctx, stdout, 2); break;
-      case CA_FIND_RESULT_KIND_OPTION: ca_option_print_info(result->as_option, stdout, 2); break;
-      case CA_FIND_RESULT_KIND_COMMAND: ca_command_print_info(result->as_command, stdout, 2); break;
-    }
-    sb_free(&result->breadcrumbs);
-  }
-  if (!results.count) {
-    fprintf(stdout, "no help entry corresponds to this query: '");
-    for (int index = 0; index < argc; index += 1) {
-      if (index) fprintf(stdout, " ");
-      fprintf(stdout, "%s", argv[index]);
-    }
-    fprintf(stdout, "'\n");
-    ca__print_help(root, stdout, NULL);
-  }
-  da_free(&results);
-  exit(0);
-}
-
-CA_Command *ca_command__define_help(CA_Command *command) {
-  command->as_closure.fn = ca_commands_help_closure;
-  command->as_closure.data = NULL;
-  command->as_closure.usage = sv_from_strlit("[query...]");
-  return command;
-}
-
-#define fail_with_error(_error) ({ \
-  ctx->parser.error = (_error);    \
-  return NULL;                     \
-})
-CA_Command *ca_commands_parse(CA_Commands_Context *ctx, int argc, char **argv) {
-  ca_parser_prepare(&ctx->parser, argc, argv);
-  ctx->result_command = ctx->default_command;
-  if (!ctx->parser.rest_argc) goto parse_flags;
-  String_View arg = ca_args_shift(&ctx->parser);
-  if (arg.data[0] == '-') {
-    if (arg.count != 2 || arg.data[1] != '-') {
-      ctx->parser.rest_argc += 1;
-      ctx->parser.rest_argv -= 1;
-    }
-    goto parse_flags;
-  }
-  ctx->parser.error_desc = arg;
-  ctx->result_command = da_find_expr(ctx->da, command, sv_eq(command->name, arg));
-  if (!ctx->result_command) fail_with_error(CA_COMMANDS_ERROR_UNKNOWN_COMMAND);
-parse_flags:
-  if (!ctx->result_command) fail_with_error(CA_COMMANDS_ERROR_NO_COMMAND);
-  switch (ctx->result_command->kind) {
-    case CA_COMMAND_KIND_REGULAR: break;
-    case CA_COMMAND_KIND_NESTED: {
-      CA_Parser_Context *parser = ctx->result_command->as_nested;
-      ASSERT(parser, "nested expected");
-      parser->program_name = ctx->parser.program_name;
-      ctx->parser.nested = parser;
-      bool result = ca_parse(parser, ctx->parser.rest_argc, ctx->parser.rest_argv);
-      ctx->parser.rest_argc = parser->rest_argc;
-      ctx->parser.rest_argv = parser->rest_argv;
-      if (!result) fail_with_error(CA_GENERIC_ERROR_NESTED);
-    } break;
-    case CA_COMMAND_KIND_CLOSURE: {
-      auto closure = &ctx->result_command->as_closure;
-      ctx->parser.error = closure->fn(&ctx->parser, closure->data);
-      if (ctx->parser.error != CA_GENERIC_ERROR_NO_ERROR) return NULL;
-    } break;
-  }
-  return ctx->result_command;
-}
-#undef fail_with_error
-
-void ca_command_print_info(CA_Command *command, FILE *stream, size_t indent) {
-  fprintf(ca__pad(stream, indent), SV_FMT " ", sv_fmt_arg(command->name));
-  switch (command->kind) {
-    case CA_COMMAND_KIND_REGULAR: break;
-    case CA_COMMAND_KIND_NESTED: ca_print_subusage(command->as_nested, stream); break;
-    case CA_COMMAND_KIND_CLOSURE: fprintf(stream, SV_FMT " ", sv_fmt_arg(command->as_closure.usage)); break;
-  }
-  fprintf(stream, "\n");
-  if (command == command->ctx->default_command) fprintf(ca__pad(stream, indent), "  [default]\n");
-  fprintf(ca__pad(stream, indent), "  " SV_FMT "\n", sv_fmt_arg(command->desc));
-  switch (command->kind) {
-    case CA_COMMAND_KIND_REGULAR: break;
-    case CA_COMMAND_KIND_NESTED: ca_print_info(command->as_nested, stream, indent + 4); break;
-    case CA_COMMAND_KIND_CLOSURE: break;
-  }
-}
-
-void ca_commands_print_info(CA_Commands_Context *ctx, FILE *stream, size_t indent) {
-  da_foreach(ctx->da, command) {
-    ca_command_print_info(command, stream, indent);
-  }
-}
-
-void ca_commands_print_subusage(CA_Commands_Context *ctx, FILE *stream) {
-  if (!ctx->da.count) return;
-  if (ctx->default_command) fprintf(stream, "[");
-  da_foreach(ctx->da, command) {
-    if (command_index) fprintf(stream, "|");
-    fprintf(stream, SV_FMT, sv_fmt_arg(command->name));
-  }
-  if (ctx->default_command) fprintf(stream, "]");
-  fprintf(stream, " ");
-}
-
-void ca_commands__find_nested(CA_Commands_Context *ctx, CA_Find_Results *results, String_View name, const char *breadcrumbs) {
-  if (!name.count) return;
-  da_foreach(ctx->da, command) {
-    if (!sv_ieq(command->name, name)) {
-      String_Builder bc = {0};
-      sb_append_cstr(&bc, breadcrumbs);
-      sb_append_separator(&bc, " ");
-      sb_append_sv(&bc, command->name);
-      sb_append_null(&bc);
-      switch (command->kind) {
-        case CA_COMMAND_KIND_REGULAR: break;
-        case CA_COMMAND_KIND_NESTED: ca__find_nested(command->as_nested, results, name, bc.data); break;
-        case CA_COMMAND_KIND_CLOSURE: break;
-      }
-      sb_free(&bc);
-      continue;
-    }
-    String_Builder bc = {0};
-    sb_append_cstr(&bc, breadcrumbs);
-    sb_append_separator(&bc, " ");
-    sb_append_sv(&bc, command->name);
-    sb_append_null(&bc);
-    da_append(results, ((CA_Find_Result){.kind = CA_FIND_RESULT_KIND_COMMAND, .breadcrumbs = bc, .as_command = command}));
-  }
-}
-
-CA_Parser_Context *ca_sequence__append(CA_Sequence_Context *ctx, String_View name, CA_Parser_Context *nested) {
-  CA_Sequence_Item *item = da_emplace(&ctx->da);
-  item->name = name;
-  item->ctx = nested;
-  if (nested) nested->parent = &ctx->parser;
-  return nested;
-}
-
-bool ca_sequence_parse(CA_Sequence_Context *ctx, int argc, char **argv) {
-  ca_parser_prepare(&ctx->parser, argc, argv);
-  da_foreach(ctx->da, item) {
-    item->ctx->program_name = ctx->parser.program_name;
-    ctx->parser.nested = item->ctx;
-    bool result = ca_parse(item->ctx, ctx->parser.rest_argc, ctx->parser.rest_argv);
-    ctx->parser.rest_argc = item->ctx->rest_argc;
-    ctx->parser.rest_argv = item->ctx->rest_argv;
-    if (!result) {
-      ctx->parser.error = CA_GENERIC_ERROR_NESTED;
-      return false;
-    }
-  }
-  return true;
-}
-
-void ca_sequence_print_info(CA_Sequence_Context *ctx, FILE *stream, size_t indent) {
-  da_foreach(ctx->da, item) {
-    fprintf(ca__pad(stream, indent), SV_FMT ":\n", sv_fmt_arg(item->name));
-    ca_print_info(item->ctx, stream, indent + 2);
-  }
-}
-
-void ca_sequence_print_subusage(CA_Sequence_Context *ctx, FILE *stream) {
-  da_foreach(ctx->da, item) {
-    ca_print_subusage(item->ctx, stream);
-  }
-}
-
-void ca_sequence__find_nested(CA_Sequence_Context *ctx, CA_Find_Results *results, String_View name, const char *breadcrumbs) {
-  da_foreach(ctx->da, item) {
-    if (sv_ieq(name, item->name)) {
-      String_Builder bc = {0};
-      sb_append_cstr(&bc, breadcrumbs);
-      sb_append_null(&bc);
-      da_append(results, ((CA_Find_Result){.kind = CA_FIND_RESULT_KIND_SEQUENCE_ITEM, .breadcrumbs = bc, .as_sequence_item = item}));
-    }
-    ca__find_nested(item->ctx, results, name, breadcrumbs);
-  }
-}
-
-#endif // CLI_ARGS_IMPL_C
-#endif // C_TOOLS_CLI_ARGS
-
-
-#if defined(C_TOOLS_RUN) && !defined(C_TOOLS_RUN_H)
-#define C_TOOLS_RUN_H
-#ifndef RUN_H
-#define RUN_H
-
-
-typedef int Fd;
-#define FD_INVALID (-1)
-
-Fd fd_open_to_read(Fs_Path path);
-Fd fd_open_to_write(Fs_Path path);
-int fd_close(Fd *fd);
-int fd_create_pipe(Fd *rd, Fd *wr);
-int fd_dup_to(Fd from, Fd to);
-
-typedef enum Run_Result : int {
-  RUN_RESULT_UNSET = 0,
-  RUN_RESULT_RUNNING,
-  RUN_RESULT_FINISHED,
-  RUN_RESULT_CMD_FAILED,
-  RUN_RESULT_SIGNALED,
-  RUN_RESULT_CMD_MALFORMED,
-  RUN_RESULT_STDIN_FAILED,
-  RUN_RESULT_STDOUT_FAILED,
-  RUN_RESULT_STDERR_FAILED,
-  RUN_RESULT_FORK_FAILED,
-  RUN_RESULT_WAIT_FAILED,
-} Run_Result;
-typedef enum Run_Exit_Status : int {
-  RUN_EXIT_STATUS_NOT_FOUND = 110, /* ENOENT, ENOTDIR, ENAMETOOLONG, ELOOP */
-  RUN_EXIT_STATUS_DENIED,          /* EACCES, EPERM, EISDIR, ENOEXEC, EINVAL */
-  RUN_EXIT_STATUS_RESOURCE,        /* E2BIG, ENOMEM, EMFILE, ENFILE, EAGAIN, EIO */
-  RUN_EXIT_STATUS_INVALID,         /* EFAULT */
-  RUN_EXIT_STATUS_UNKNOWN,
-  RUN_EXIT_STATUS_STDIN,
-  RUN_EXIT_STATUS_STDOUT,
-  RUN_EXIT_STATUS_STDERR,
-} Run_Exit_Status;
-#define run_exit_status_is_exec_failure(exit_status) ({                           \
-  int _resief_es = (exit_status);                                                 \
-  _resief_es >= RUN_EXIT_STATUS_NOT_FOUND &&_resief_es <= RUN_EXIT_STATUS_STDERR; \
-})
-
-typedef struct Run_IO {
-  Fd in_wr, out_rd, err_rd;
-  String_View sv_stdin;
-  String_Builder *sb_stdout, *sb_stderr
-} Run_IO;
-typedef struct Run_Cmd {
-  struct Da_Fields(char *);
-  pid_t cpid;
-  Run_Result result;
-  union {
-    int exit_status;
-    int signal;
-  };
-  Run_IO io;
-} Run_Cmd;
-#define run_cmd_is_exec_failure(cmd) ({                                           \
-  Run_Cmd *_rcief_c = (cmd);                                                      \
-  _rcief_c->result == RUN_RESULT_CMD_FAILED &&                                    \
-                          run_exit_status_is_exec_failure(_rcief_c->exit_status); \
-})
-static inline void run_cmd_reset(Run_Cmd *cmd) {
-  ASSERT(cmd->result != RUN_RESULT_RUNNING);
-  cmd->cpid = 0;
-  cmd->exit_status = 0;
-  cmd->result = RUN_RESULT_UNSET;
-}
-static inline size_t run_cmd_append_many_n(Run_Cmd *cmd, char **argv, size_t argc) {
-  run_cmd_reset(cmd);
-  if (!argc) return 0;
-  da_reserve(cmd, cmd->count + argc + 1);
-  memcpy(cmd->data + cmd->count, argv, argc * sizeof(char *));
-  cmd->count += argc;
-  return argc;
-}
-#define run_cmd_append(cmd, ...) ({                    \
-  size_t _rca_argc = 0;                                \
-  __VA_OPT__(                                          \
-      char *items[] = {__VA_ARGS__};                   \
-      _rca_argc = sizeof(items) / sizeof(char *);      \
-      run_cmd_append_many_n((cmd), items, _rca_argc);) \
-  _rca_argc;                                           \
-})
-#define run_cmd_extend(target, source) ({                     \
-  auto _rca_s = (source);                                     \
-  run_cmd_append_many_n((target), _rca_s.data, _rca_s.count); \
-})
-#define run_cmd_free(cmd) da_free(cmd)
-
-typedef struct Run_Async {
-  struct Da_Fields(Run_Cmd);
-  size_t running_count;
-} Run_Async;
-#define run_async_free(async) da_free(async)
-#define run_async_reset(async) ({ \
-  Run_Async *_rar_a = (async);    \
-  _rar_a->count = 0;              \
-  _rar_a->running_count = 0;      \
-})
-
-typedef struct Run_Cmd_Opt {
-  bool do_not_reset;
-  Run_Async *async;
-  size_t max_async;
-  Fd *fdin;
-  Fs_Path *file_stdin;
-  String_View sv_stdin;
-  Fd *fdout;
-  Fs_Path *file_stdout;
-  String_Builder *sb_stdout;
-  Fd *fderr;
-  Fs_Path *file_stderr;
-  String_Builder *sb_stderr;
-} Run_Cmd_Opt;
-Run_Result run__cmd(Run_Cmd *cmd, Run_Cmd_Opt opt);
-#define run_cmd(cmd, ...) run__cmd((cmd), ((Run_Cmd_Opt){__VA_ARGS__}))
-Run_Result run_cmd__wait(Run_Cmd *cmd, int flags);
-#define run_cmd_wait(cmd, ...) run_cmd__wait((cmd), DEFAULT_ARG1(0, __VA_ARGS__))
-
-Run_Cmd *run_async_move(Run_Async *async, Run_Cmd *cmd, bool copy_source);
-void run_async_poll(Run_Async *async);
-int run_async_wait(Run_Async *async);
-int run_async_wait_if_max_reached(Run_Async *async, size_t max_count);
-
-#endif // RUN_H
-
-#if defined(RUN_IMPL) && !defined(RUN_IMPL_C)
-#define RUN_IMPL_C
-
-#include <errno.h>
-#include <fcntl.h>
-#include <limits.h>
-#include <poll.h>
-#include <signal.h>
-#include <sys/stat.h>
-#include <sys/types.h>
-#include <sys/wait.h>
-#include <time.h>
-#include <unistd.h>
-
-Fd fd_open_to_read(Fs_Path path) {
-  return open(path.cstr.data, O_RDONLY | O_CLOEXEC);
-}
-
-Fd fd_open_to_write(Fs_Path path) {
-  return open(path.cstr.data, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH);
-}
-
-int fd_close(Fd *fd) {
-  if (!fd || *fd == FD_INVALID) return 0;
-  Fd _fd = *fd;
-  *fd = FD_INVALID;
-  return close(_fd);
-}
-
-int fd_create_pipe(Fd *rd, Fd *wr) {
-  int pipefd[2];
-#if defined(__linux__) && defined(_GNU_SOURCE)
-  if (pipe2(pipefd, O_CLOEXEC) < 0) return 1;
-#else
-  if (pipe(pipefd) < 0) return 1;
-  if (fcntl(pipefd[0], F_SETFD, FD_CLOEXEC) < 0 || fcntl(pipefd[1], F_SETFD, FD_CLOEXEC) < 0) {
-    int saved_errno = errno;
-    fd_close(pipefd + 0);
-    fd_close(pipefd + 1);
-    errno = saved_errno;
-    return 2;
-  }
-#endif
-  *rd = pipefd[0];
-  *wr = pipefd[1];
-  return 0;
-}
-
-int fd_dup_to(Fd from, Fd to) {
-  if (from == FD_INVALID || to == FD_INVALID) return -1;
-  if (from == to) {
-    int flags = fcntl(from, F_GETFD);
-    if (flags < 0) return -1;
-    return fcntl(from, F_SETFD, flags & ~FD_CLOEXEC);
-  }
-  if (dup2(from, to) < 0) return -1;
-  return 0;
-}
-
-static bool run__poll_input(Fd fd, String_View *sv, short revents) {
-  if (fd == FD_INVALID) return true;
-  if (revents & (POLLERR | POLLHUP | POLLNVAL)) {
-    return false;
-  } else if (revents & POLLOUT) {
-    ssize_t n = write(fd, sv->data, MIN(sv->count, PIPE_BUF));
-    if (n < 0) {
-      if (errno != EINTR) return false;
-    } else {
-      sv_chop_left(sv, n);
-      if (!sv->count) return false;
-    }
-  }
-  return true;
-}
-
-static bool run__poll_output(Fd fd, char buf[PIPE_BUF], String_Builder *sb, short revents) {
-  if (fd == FD_INVALID) return true;
-  if (revents & POLLNVAL) {
-    return false;
-  } else if (revents & (POLLIN | POLLHUP | POLLERR)) {
-    ssize_t n = read(fd, buf, sizeof(char[PIPE_BUF]));
-    if (n < 0) {
-      if (errno != EINTR) return false;
-    } else if (n == 0) {
-      return false;
-    } else {
-      sb_append_buf(sb, buf, (size_t)n);
-    }
-  }
-  return true;
-}
-
-static void run__poll(
-    size_t poll_fds_count,
-    struct pollfd poll_fds[poll_fds_count],
-    void *data[poll_fds_count]) {
-  bool sigpipe_ignore = true;
-  for (size_t index = 0; index < poll_fds_count; index += 1) {
-    if (poll_fds[index].events != POLLOUT) continue;
-    sigpipe_ignore = false;
-    break;
-  }
-
-  struct sigaction ign = {0}, old = {0};
-  if (sigpipe_ignore) {
-    ign.sa_handler = SIG_IGN;
-    sigemptyset(&ign.sa_mask);
-    if (sigaction(SIGPIPE, &ign, &old) < 0) {
-      sigaction(SIGPIPE, &old, NULL);
-      sigpipe_ignore = false;
-    }
-  }
-
-  char buf[PIPE_BUF];
-  for (;;) {
-    bool done = true;
-    for (size_t index = 0; index < poll_fds_count; index += 1) {
-      if (poll_fds[index].fd == FD_INVALID) continue;
-      done = false;
-      break;
-    }
-    if (done) break;
-    if (poll(poll_fds, poll_fds_count, -1) < 0) {
-      if (errno == EINTR) continue;
-      break;
-    }
-    for (size_t index = 0; index < poll_fds_count; index += 1) {
-      struct pollfd *poll_fd = poll_fds + index;
-      if (poll_fd->fd == FD_INVALID) continue;
-      if (poll_fd->events == POLLOUT) {
-        String_View *input = data[index];
-        if (!run__poll_input(poll_fd->fd, input, poll_fd->revents)) fd_close(&poll_fd->fd);
-      } else if (poll_fd->events == POLLIN) {
-        String_Builder *output = data[index];
-        if (!run__poll_output(poll_fd->fd, buf, output, poll_fd->revents)) fd_close(&poll_fd->fd);
-      }
-    }
-  }
-  for (size_t index = 0; index < poll_fds_count; index += 1) {
-    fd_close(&poll_fds[index].fd);
-  }
-
-  if (sigpipe_ignore) sigaction(SIGPIPE, &old, NULL);
-}
-
-static void run__io_poll(Run_IO *io) {
-  if (io->in_wr == FD_INVALID && io->out_rd == FD_INVALID && io->err_rd == FD_INVALID) return;
-  run__poll(
-      3,
-      (struct pollfd[3]){
-          {.fd = io->in_wr, .events = POLLOUT},
-          {.fd = io->out_rd, .events = POLLIN},
-          {.fd = io->err_rd, .events = POLLIN}},
-      (void *[3]){&io->sv_stdin, io->sb_stdout, io->sb_stderr});
-  io->in_wr = FD_INVALID;
-  io->out_rd = FD_INVALID;
-  io->err_rd = FD_INVALID;
-}
-
-static int run__exec_failure_code(int e) {
-  switch (e) {
-    case ENOENT:
-    case ENOTDIR:
-    case ENAMETOOLONG:
-    case ELOOP:
-      return RUN_EXIT_STATUS_NOT_FOUND;
-    case EACCES:
-    case EPERM:
-    case EISDIR:
-    case ENOEXEC:
-#ifdef ELIBBAD
-    case ELIBBAD:
-#endif
-    case ETXTBSY:
-    case EINVAL:
-      return RUN_EXIT_STATUS_DENIED;
-    case E2BIG:
-    case ENOMEM:
-    case EMFILE:
-    case ENFILE:
-    case EAGAIN:
-    case EIO:
-      return RUN_EXIT_STATUS_RESOURCE;
-    case EFAULT:
-      return RUN_EXIT_STATUS_INVALID;
-    default:
-      return RUN_EXIT_STATUS_UNKNOWN;
-  }
-}
-
-#pragma push_macro("RT_RTRN")
-#undef RT_RTRN
-#define RT_RTRN RT_RTRN__DEFER
-Run_Result run__cmd(Run_Cmd *cmd, Run_Cmd_Opt opt) {
-  cmd->io = (Run_IO){.in_wr = FD_INVALID, .out_rd = FD_INVALID, .err_rd = FD_INVALID, .sv_stdin = opt.sv_stdin, .sb_stdout = opt.sb_stdout, .sb_stderr = opt.sb_stderr};
-  Fd in_rd = FD_INVALID;
-  Fd out_wr = FD_INVALID;
-  Fd err_wr = FD_INVALID;
-  rt_defer_init(Run_Result, RUN_RESULT_RUNNING);
-  if (!cmd->count) rt_defer_return(RUN_RESULT_CMD_MALFORMED);
-  if (!(cmd->capacity > cmd->count)) rt_defer_return(RUN_RESULT_CMD_MALFORMED);
-  cmd->data[cmd->count] = NULL;
-  cmd->result = RUN_RESULT_RUNNING;
-
-  if (opt.async) run_async_wait_if_max_reached(opt.async, opt.max_async);
-
-  Fd *_fdin = NULL;
-  Fd *_fdout = NULL;
-  Fd *_fderr = NULL;
-  if (opt.fdin) {
-    _fdin = opt.fdin;
-  } else if (opt.file_stdin) {
-    in_rd = rt_call_custom(fd_open_to_read(*opt.file_stdin), RT_CONDITION__LESS_THAN_0, , RUN_RESULT_STDIN_FAILED);
-    _fdin = &in_rd;
-  } else if (opt.sv_stdin.count) {
-    rt_call(fd_create_pipe(&in_rd, &cmd->io.in_wr), RUN_RESULT_STDIN_FAILED);
-    _fdin = &in_rd;
-  }
-  if (opt.fdout) {
-    _fdout = opt.fdout;
-  } else if (opt.file_stdout) {
-    out_wr = rt_call_custom(fd_open_to_write(*opt.file_stdout), RT_CONDITION__LESS_THAN_0, , RUN_RESULT_STDOUT_FAILED);
-    _fdout = &out_wr;
-  } else if (opt.sb_stdout) {
-    rt_call(fd_create_pipe(&cmd->io.out_rd, &out_wr), RUN_RESULT_STDOUT_FAILED);
-    _fdout = &out_wr;
-  }
-  if (opt.fderr) {
-    _fderr = opt.fderr;
-  } else if (opt.file_stderr) {
-    err_wr = rt_call_custom(fd_open_to_write(*opt.file_stderr), RT_CONDITION__LESS_THAN_0, , RUN_RESULT_STDERR_FAILED);
-    _fderr = &err_wr;
-  } else if (opt.sb_stderr) {
-    rt_call(fd_create_pipe(&cmd->io.err_rd, &err_wr), RUN_RESULT_STDERR_FAILED);
-    _fderr = &err_wr;
-  }
-
-  cmd->cpid = fork();
-  if (cmd->cpid < 0) rt_return(RUN_RESULT_FORK_FAILED);
-  if (cmd->cpid == 0) {
-    if (_fdin && fd_dup_to(*_fdin, STDIN_FILENO) != 0) _exit(RUN_EXIT_STATUS_STDIN);
-    if (_fdout && fd_dup_to(*_fdout, STDOUT_FILENO) != 0) _exit(RUN_EXIT_STATUS_STDOUT);
-    if (_fderr && fd_dup_to(*_fderr, STDERR_FILENO) != 0) _exit(RUN_EXIT_STATUS_STDERR);
-    execvp(cmd->data[0], (char *const *)cmd->data);
-    _exit(run__exec_failure_code(errno));
-  }
-  fd_close(&in_rd);
-  fd_close(&out_wr);
-  fd_close(&err_wr);
-
-  if (opt.async) {
-    cmd = run_async_move(opt.async, cmd, opt.do_not_reset);
-  } else {
-    run__io_poll(&cmd->io);
-    rt_deferred_storage = run_cmd_wait(cmd);
-  }
-
-rt_defer_label:
-  int saved_errno = errno;
-  cmd->result = rt_deferred_storage;
-  if (!opt.do_not_reset) cmd->count = 0;
-  fd_close(&in_rd);
-  fd_close(&out_wr);
-  fd_close(&err_wr);
-  errno = saved_errno;
-  return cmd->result;
-}
-#pragma pop_macro("RT_RTRN")
-
-Run_Result run_cmd__wait(Run_Cmd *cmd, int flags) {
-  if (cmd->result != RUN_RESULT_RUNNING) return cmd->result;
-  for (;;) {
-    int wstatus = 0;
-    for (;;) {
-      int ret = waitpid(cmd->cpid, &wstatus, flags);
-      if (ret == 0) return RUN_RESULT_RUNNING;
-      if (ret > 0) break;
-      if (errno == EINTR) continue;
-      cmd->result = RUN_RESULT_WAIT_FAILED;
-      return cmd->result;
-    }
-    if (WIFSIGNALED(wstatus)) {
-      cmd->result = RUN_RESULT_SIGNALED;
-      cmd->signal = WTERMSIG(wstatus);
-      break;
-    }
-    if (WIFEXITED(wstatus)) {
-      cmd->exit_status = WEXITSTATUS(wstatus);
-      cmd->result = cmd->exit_status == 0 ? RUN_RESULT_FINISHED : RUN_RESULT_CMD_FAILED;
-      break;
-    }
-  }
-  fd_close(&cmd->io.in_wr);
-  fd_close(&cmd->io.out_rd);
-  fd_close(&cmd->io.err_rd);
-  return cmd->result;
-}
-
-Run_Cmd *run_async_move(Run_Async *async, Run_Cmd *cmd, bool copy_source) {
-  da_append(async, *cmd);
-  async->running_count += 1;
-  run_cmd_reset(cmd);
-  *da__reassign(cmd) = NULL;
-  cmd->capacity = 0;
-  cmd->count = 0;
-  Run_Cmd *async_cmd = async->data + (async->count - 1);
-  if (copy_source) run_cmd_append_many_n(cmd, async_cmd->data, async_cmd->count);
-  return async_cmd;
-}
-
-void run_async_poll(Run_Async *async) {
-  bool skip = true;
-  da_foreach(*async, cmd) {
-    if (cmd->io.in_wr != FD_INVALID || cmd->io.out_rd != FD_INVALID || cmd->io.err_rd != FD_INVALID) {
-      skip = false;
-      break;
-    }
-  }
-  if (skip) return;
-  size_t count = async->count * 3;
-  struct pollfd poll_fds[count];
-  void *data[count];
-  da_foreach(*async, cmd) {
-    size_t offset = cmd_index * 3;
-    poll_fds[offset + 0] = (struct pollfd){.fd = cmd->io.in_wr, .events = POLLOUT};
-    data[offset + 0] = &cmd->io.sv_stdin;
-    poll_fds[offset + 1] = (struct pollfd){.fd = cmd->io.out_rd, .events = POLLIN};
-    data[offset + 1] = cmd->io.sb_stdout;
-    poll_fds[offset + 2] = (struct pollfd){.fd = cmd->io.err_rd, .events = POLLIN};
-    data[offset + 2] = cmd->io.sb_stderr;
-  }
-  run__poll(count, poll_fds, data);
-  da_foreach(*async, cmd) {
-    cmd->io.in_wr = FD_INVALID;
-    cmd->io.out_rd = FD_INVALID;
-    cmd->io.err_rd = FD_INVALID;
-  }
-}
-
-static Run_Cmd *run_async__wait_next(Run_Async *async) {
-  if (!async->running_count) return NULL;
-
-  bool polling = false, sigpipe_ignore = false;
-  size_t poll_fds_count = async->count * 3;
-  struct pollfd poll_fds[poll_fds_count];
-  Fd *poll_fds_ptrs[poll_fds_count];
-  void *poll_fds_data[poll_fds_count];
-  da_foreach(*async, cmd) {
-    size_t offset = cmd_index * 3;
-    if (!polling) polling = cmd->io.in_wr != FD_INVALID || cmd->io.out_rd != FD_INVALID || cmd->io.err_rd != FD_INVALID;
-    if (!sigpipe_ignore) sigpipe_ignore = cmd->io.in_wr != FD_INVALID;
-    poll_fds_ptrs[offset + 0] = &cmd->io.in_wr;
-    poll_fds[offset + 0] = (struct pollfd){.fd = cmd->io.in_wr, .events = POLLOUT};
-    poll_fds_data[offset + 0] = &cmd->io.sv_stdin;
-
-    poll_fds_ptrs[offset + 1] = &cmd->io.out_rd;
-    poll_fds[offset + 1] = (struct pollfd){.fd = cmd->io.out_rd, .events = POLLIN};
-    poll_fds_data[offset + 1] = cmd->io.sb_stdout;
-
-    poll_fds_ptrs[offset + 2] = &cmd->io.err_rd;
-    poll_fds[offset + 2] = (struct pollfd){.fd = cmd->io.err_rd, .events = POLLIN};
-    poll_fds_data[offset + 2] = cmd->io.sb_stderr;
-  }
-  char poll_buf[PIPE_BUF];
-  struct sigaction ign = {0}, old = {0};
-  if (sigpipe_ignore) {
-    ign.sa_handler = SIG_IGN;
-    sigemptyset(&ign.sa_mask);
-    if (sigaction(SIGPIPE, &ign, &old) < 0) {
-      sigpipe_ignore = false;
-    }
-  }
-
-  Run_Cmd *result = NULL;
-
-  for (;;) {
-    if (polling) {
-      if (poll(poll_fds, poll_fds_count, 0) < 0) {
-        if (errno != EINTR) polling = false;
-        goto poll_break;
-      }
-      for (size_t index = 0; index < poll_fds_count; index += 1) {
-        struct pollfd *poll_fd = poll_fds + index;
-        if (poll_fd->fd == FD_INVALID) continue;
-        if (poll_fd->events == POLLOUT) {
-          String_View *input = poll_fds_data[index];
-          if (!run__poll_input(poll_fd->fd, input, poll_fd->revents)) {
-            fd_close(poll_fds_ptrs[index]);
-            poll_fd->fd = FD_INVALID;
-          }
-        } else if (poll_fd->events == POLLIN) {
-          String_Builder *output = poll_fds_data[index];
-          if (!run__poll_output(poll_fd->fd, poll_buf, output, poll_fd->revents)) {
-            fd_close(poll_fds_ptrs[index]);
-            poll_fd->fd = FD_INVALID;
-          }
-        }
-      }
-      polling = false;
-      for (size_t index = 0; index < poll_fds_count; index += 1) {
-        if (poll_fds[index].fd == FD_INVALID) continue;
-        polling = true;
-        break;
-      }
-    poll_break:
-    }
-
-    size_t running = 0;
-    for (size_t index = 0; index < async->count; index += 1) {
-      Run_Cmd *cmd = async->data + index;
-      if (cmd->result != RUN_RESULT_RUNNING) continue;
-      if (cmd->io.in_wr != FD_INVALID || cmd->io.out_rd != FD_INVALID || cmd->io.err_rd != FD_INVALID) continue;
-      run_cmd_wait(cmd, WNOHANG);
-      if (cmd->result == RUN_RESULT_RUNNING) {
-        running += 1;
-        continue;
-      }
-      async->running_count -= 1;
-      result = cmd;
-      break;
-    }
-    if (result != NULL || !running) break;
-
-    nanosleep(&(struct timespec){.tv_nsec = 1000000}, NULL);
-  }
-
-  if (sigpipe_ignore) sigaction(SIGPIPE, &old, NULL);
-
-  return result;
-}
-
-int run_async_wait(Run_Async *async) {
-  int result = 0;
-  while (async->running_count) {
-    Run_Cmd *cmd = run_async__wait_next(async);
-    if (result != 0) continue;
-    if (!cmd) continue;
-    if (cmd->result != RUN_RESULT_FINISHED) result = -1;
-  }
-  run_async_reset(async);
-  return result;
-}
-
-static size_t run__nprocs(void) {
-  long cpus = sysconf(_SC_NPROCESSORS_ONLN);
-  return cpus > 0 ? cpus : 0;
-}
-
-int run_async_wait_if_max_reached(Run_Async *async, size_t max_count) {
-  if (max_count == 0) max_count = run__nprocs();
-  if (max_count == 0) max_count = 4;
-  int result = 0;
-  while (async->running_count >= max_count) {
-    Run_Cmd *cmd = run_async__wait_next(async);
-    if (result != 0) continue;
-    if (!cmd) continue;
-    if (cmd->result != RUN_RESULT_FINISHED) result = -1;
-  }
-  return result;
-}
-
-#endif // RUN_IMPL_C
-#endif // C_TOOLS_RUN
-
 
 /**
  * This is free and unencumbered software released into the public domain.

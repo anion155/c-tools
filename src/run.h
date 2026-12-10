@@ -45,7 +45,7 @@ typedef enum Run_Exit_Status : int {
 typedef struct Run_IO {
   Fd in_wr, out_rd, err_rd;
   String_View sv_stdin;
-  String_Builder *sb_stdout, *sb_stderr
+  String_Builder *sb_stdout, *sb_stderr;
 } Run_IO;
 typedef struct Run_Cmd {
   struct Da_Fields(char *);
