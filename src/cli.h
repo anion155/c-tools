@@ -30,31 +30,44 @@ typedef struct cli_term_size {
   size_t rows;
 } cli_term_size;
 
-cli_term_size cli_get_window_size();
+cli_term_size cli_get_term_size();
+
+int cli_prompt__confirm(const char *question, bool default_answer);
+#define cli_prompt_confirm(question, ...) cli_prompt__confirm((question), DEFAULT_ARG1(false, __VA_ARGS__))
+#define CLI_PROMPT_CONFIRM_NO -1
+#define CLI_PROMPT_CONFIRM_ERROR_IS_NOT_TTY -2
+#define CLI_PROMPT_CONFIRM_ERROR_INVALID_VALUE -3
 
 #endif // CLI_H
 #if defined(CLI_IMPL) && !defined(CLI_IMPL_C)
 #define CLI_IMPL_C
 
-#ifdef _WIN32
-#  include <windows.h>
-#else
-#  include <sys/ioctl.h>
-#  include <unistd.h>
-#endif
+#include <ctype.h>
+#include <stdio.h>
+#include <sys/ioctl.h>
+#include <unistd.h>
 
-cli_term_size cli_get_window_size() {
-#ifdef _WIN32
-  CONSOLE_SCREEN_BUFFER_INFO csbi;
-  GetConsoleScreenBufferInfo(GetStdHandle(STD_OUTPUT_HANDLE), &csbi);
-  return (cli_term_size){
-      csbi.srWindow.Right - csbi.srWindow.Left + 1,
-      csbi.srWindow.Bottom - csbi.srWindow.Top + 1};
-#else
+cli_term_size cli_get_term_size() {
   struct winsize size;
   if (ioctl(STDOUT_FILENO, TIOCGWINSZ, &size) != 0) return (cli_term_size){80, 40};
   return (cli_term_size){size.ws_col, size.ws_row};
-#endif
+}
+
+int cli_prompt__confirm(const char *question, bool default_answer) {
+  if (!isatty(STDIN_FILENO)) return CLI_PROMPT_CONFIRM_ERROR_IS_NOT_TTY;
+  fprintf(stderr, "%s ", question);
+  if (default_answer) fprintf(stderr, "[Y/n] ");
+  else fprintf(stderr, "[y/N] ");
+  fflush(stderr);
+  int character = getchar();
+  while (character != EOF && character != '\n' && isspace(character)) character = getchar();
+  int result;
+  if (character == EOF || character == '\n') result = default_answer ? 0 : CLI_PROMPT_CONFIRM_NO;
+  else if (character == 'y' || character == 'Y' || character == '1') result = 0;
+  else if (character == 'n' || character == 'N' || character == '0') result = CLI_PROMPT_CONFIRM_NO;
+  else result = CLI_PROMPT_CONFIRM_ERROR_INVALID_VALUE;
+  while (character != EOF && character != '\n') character = getchar();
+  return result;
 }
 
 #endif // CLI_IMPL
