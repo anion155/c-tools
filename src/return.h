@@ -5,19 +5,31 @@
 #include <errno.h>
 #include <unistd.h>
 
-#define RT_DEFAULT_ERROR_BITS 3
-#ifndef RT_ERROR_BITS
-#  define RT_ERROR_BITS RT_DEFAULT_ERROR_BITS
+#define RT_DEFAULT_WRAP_SHIFT_BITS 3
+#ifndef RT_WRAP_SHIFT_BITS
+#  define RT_WRAP_SHIFT_BITS RT_DEFAULT_WRAP_SHIFT_BITS
 #endif
+#define rt_wrap_error_shift_bits(err, code, ...) ((err) * (1 << (DEFAULT_ARG3(RT_WRAP_SHIFT_BITS, __VA_ARGS__))))
+#define rt_unwrap_error_shift_bits(err, code, ...) ((err) >> (DEFAULT_ARG1(RT_WRAP_SHIFT_BITS, __VA_ARGS__)))
+#define rt_get_error_shift_bits(err, code, ...) ((err) & ((1 << (DEFAULT_ARG1(RT_WRAP_SHIFT_BITS, __VA_ARGS__))) - 1))
+
+#define rt_wrap_error_shift_10(err, code) (((err) * 10) + (code))
+#define rt_unwrap_error_shift_10(err, ...) ((err) / 10)
+#define rt_get_error_shift_10(err, ...) ((err) % 10)
+
+#define RT_DEFAULT_WRAP_METHOD shift_10
+#ifndef RT_WRAP_METHOD
+#  define RT_WRAP_METHOD RT_DEFAULT_WRAP_METHOD
+#endif
+
+#define rt_wrap_error(err, code, ...) CONCAT(rt_wrap_error_, RT_WRAP_METHOD)(err, code __VA_OPT__(, ) __VA_ARGS__)
+#define rt_unwrap_error(err, ...) CONCAT(rt_unwrap_error_, RT_WRAP_METHOD)(err __VA_OPT__(, ) __VA_ARGS__)
+#define rt_get_error(err, ...) CONCAT(rt_get_error_, RT_WRAP_METHOD)(err __VA_OPT__(, ) __VA_ARGS__)
 
 #define rt_deferred_storage _result
 #define rt_defer_label _defer
 #define rt_defer_init(...) DEFAULT_ARG1(int, __VA_ARGS__) rt_deferred_storage = DEFAULT_ARG2({0}, __VA_ARGS__)
 #define rt_defer_return(code) ({ rt_deferred_storage = (code); goto rt_defer_label; })
-
-#define rt_wrap_error(err, code, ...) (((err) * (1 << (DEFAULT_ARG1(RT_ERROR_BITS, __VA_ARGS__)))) | (code))
-#define rt_unwrap_error(err, ...) ((err) >> (DEFAULT_ARG1(RT_ERROR_BITS, __VA_ARGS__)))
-#define rt_get_error(err, ...) ((err) & ((1 << (DEFAULT_ARG1(RT_ERROR_BITS, __VA_ARGS__))) - 1))
 
 #define rt_create_error__err(err, code, ...) err
 #define rt_create_error__code(err, code, ...) code
@@ -41,36 +53,39 @@ DEFINE_RT_STORAGE(ssize_t, rt_size);
 #  define RT_STORAGE RT_DEFAULT_STORAGE
 #endif
 
-#define RT_CONDITION__NOT_0 RT_STORAGE != 0
-#define RT_CONDITION__LESS_THAN_0 RT_STORAGE < 0
+#define RT_CONDITION__NOT_0(storage) storage != 0
+#define RT_CONDITION__LESS_THAN_0(storage) storage < 0
 #define RT_DEFAULT_CONDITION RT_CONDITION__NOT_0
 #ifndef RT_CONDITION
 #  define RT_CONDITION RT_DEFAULT_CONDITION
 #endif
 
-#define RT_RTRN__RETURN return RT_STORAGE
-#define RT_RTRN__DEFER rt_defer_return(RT_STORAGE)
-#define RT_RTRN__EXIT _exit(RT_STORAGE)
+#define RT_RTRN__RETURN(storage) return storage
+#define RT_RTRN__DEFER(storage) rt_defer_return(storage)
+#define RT_RTRN__EXIT(storage) _exit(storage)
 #define RT_DEFAULT_RTRN RT_RTRN__RETURN
 #ifndef RT_RTRN
 #  define RT_RTRN RT_DEFAULT_RTRN
 #endif
 
-#define rt_return_custom(value, rtrn, ...) (RT_STORAGE = (value), ({                                                              \
-                                              VA_OPT((RT_STORAGE) = (rt_create_error((RT_STORAGE), __VA_ARGS__)), , __VA_ARGS__); \
-                                              DEFAULT(RT_RTRN, rtrn);                                                             \
-                                            }))
-#define rt_return(value, ...) rt_return_custom(value, RT_RTRN __VA_OPT__(, ) __VA_ARGS__)
+#define rt_return_custom(value, storage, rtrn, ...) (DEFAULT(storage, RT_STORAGE) = (value), ({                                                                            \
+                                                       VA_OPT(DEFAULT(storage, RT_STORAGE) = (rt_create_error(DEFAULT(storage, RT_STORAGE), __VA_ARGS__)), , __VA_ARGS__); \
+                                                       DEFAULT(RT_RTRN, rtrn)(DEFAULT(storage, RT_STORAGE));                                                               \
+                                                     }))
+#define rt_return(value, ...) rt_return_custom(value, , __VA_OPT__(, ) __VA_ARGS__)
 
-#define rt_call_custom(call, condition, rtrn, ...) (RT_STORAGE = (call),                                                                    \
-                                                    ({                                                                                      \
-                                                      if (DEFAULT(RT_CONDITION, condition)) {                                               \
-                                                        VA_OPT((RT_STORAGE) = (rt_create_error((RT_STORAGE), __VA_ARGS__)), , __VA_ARGS__); \
-                                                        DEFAULT(RT_RTRN, rtrn);                                                             \
-                                                      }                                                                                     \
-                                                    }),                                                                                     \
-                                                    (RT_STORAGE))
-#define rt_call(call, ...) rt_call_custom(call, RT_CONDITION, RT_RTRN __VA_OPT__(, ) __VA_ARGS__)
+#define rt_call_custom(call, storage, condition, rtrn, ...) (DEFAULT(storage, RT_STORAGE) = (call),                                                                                  \
+                                                             ({                                                                                                                      \
+                                                               if (DEFAULT(RT_CONDITION, condition)(DEFAULT(storage, RT_STORAGE))) {                                                 \
+                                                                 VA_OPT(DEFAULT(storage, RT_STORAGE) = (rt_create_error(DEFAULT(storage, RT_STORAGE), __VA_ARGS__)), , __VA_ARGS__); \
+                                                                 DEFAULT(RT_RTRN, rtrn)(DEFAULT(storage, RT_STORAGE));                                                               \
+                                                               }                                                                                                                     \
+                                                             }),                                                                                                                     \
+                                                             DEFAULT(storage, RT_STORAGE))
+#define rt_call(call, ...) rt_call_custom(call, , , __VA_OPT__(, ) __VA_ARGS__)
+
+#define rt_cleanup_custom(call, storage, ...) (DEFAULT(storage, RT_STORAGE) = (call), __VA_ARGS__, DEFAULT(storage, RT_STORAGE))
+#define rt_cleanup(call, ...) rt_cleanup_custom(call, __VA_OPT__(, ) __VA_ARGS__)
 
 #endif // RETURN_H
 

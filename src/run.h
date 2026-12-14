@@ -15,18 +15,20 @@ int fd_create_pipe(Fd *rd, Fd *wr);
 int fd_dup_to(Fd from, Fd to);
 
 typedef enum Run_Result : int {
-  RUN_RESULT_UNSET = 0,
-  RUN_RESULT_RUNNING,
-  RUN_RESULT_FINISHED,
-  RUN_RESULT_CMD_FAILED,
-  RUN_RESULT_SIGNALED,
-  RUN_RESULT_CMD_MALFORMED,
-  RUN_RESULT_STDIN_FAILED,
-  RUN_RESULT_STDOUT_FAILED,
-  RUN_RESULT_STDERR_FAILED,
-  RUN_RESULT_FORK_FAILED,
-  RUN_RESULT_WAIT_FAILED,
+  RUN_RESULT_UNSET = 0b0,
+  RUN_RESULT_RUNNING = 0b1,
+  RUN_RESULT_FAILED = 0b001 << 1,
+  RUN_RESULT_SUCCESSFUL = 0b011 << 1,
+  RUN_RESULT_SIGNALED = 0b101 << 1,
+  RUN_RESULT_CMD_MALFORMED = 0b010 << 4,
+  RUN_RESULT_STDIN_FAILED = 0b011 << 4,
+  RUN_RESULT_STDOUT_FAILED = 0b100 << 4,
+  RUN_RESULT_STDERR_FAILED = 0b101 << 4,
+  RUN_RESULT_FORK_FAILED = 0b110 << 4,
+  RUN_RESULT_WAIT_FAILED = 0b111 << 4,
 } Run_Result;
+#define RUN_RESULT_EXITED_FLAG 0b10
+#define run_result_is_exited(result) (((result) & RUN_RESULT_EXITED_FLAG) != 0)
 typedef enum Run_Exit_Status : int {
   RUN_EXIT_STATUS_NOT_FOUND = 110, /* ENOENT, ENOTDIR, ENAMETOOLONG, ELOOP */
   RUN_EXIT_STATUS_DENIED,          /* EACCES, EPERM, EISDIR, ENOEXEC, EINVAL */
@@ -59,7 +61,7 @@ typedef struct Run_Cmd {
 } Run_Cmd;
 #define run_cmd_is_exec_failure(cmd) ({                                           \
   Run_Cmd *_rcief_c = (cmd);                                                      \
-  _rcief_c->result == RUN_RESULT_CMD_FAILED &&                                    \
+  _rcief_c->result == RUN_RESULT_FAILED &&                                        \
                           run_exit_status_is_exec_failure(_rcief_c->exit_status); \
 })
 static inline void run_cmd_reset(Run_Cmd *cmd) {
@@ -68,6 +70,21 @@ static inline void run_cmd_reset(Run_Cmd *cmd) {
   cmd->exit_status = 0;
   cmd->result = RUN_RESULT_UNSET;
 }
+
+static inline size_t run_cmd_append_one(Run_Cmd *cmd, char *arg) {
+  run_cmd_reset(cmd);
+  da_reserve(cmd, cmd->count + 1 + 1);
+  cmd->data[cmd->count] = arg;
+  cmd->count += 1;
+  return 1;
+}
+#define run_cmd_append_sb(cmd, some_sb_append, ...) ({ \
+  String_Builder sb = {0};                             \
+  some_sb_append(&sb __VA_OPT__(, ) __VA_ARGS__);      \
+  run_cmd_append_one((cmd), sb.data);                  \
+  sb;                                                  \
+})
+
 static inline size_t run_cmd_append_many_n(Run_Cmd *cmd, char **argv, size_t argc) {
   run_cmd_reset(cmd);
   if (!argc) return 0;
@@ -76,7 +93,7 @@ static inline size_t run_cmd_append_many_n(Run_Cmd *cmd, char **argv, size_t arg
   cmd->count += argc;
   return argc;
 }
-#define run_cmd_append(cmd, ...) ({                    \
+#define run_cmd_append_many(cmd, ...) ({               \
   size_t _rca_argc = 0;                                \
   __VA_OPT__(                                          \
       char *items[] = {__VA_ARGS__};                   \
@@ -84,10 +101,16 @@ static inline size_t run_cmd_append_many_n(Run_Cmd *cmd, char **argv, size_t arg
       run_cmd_append_many_n((cmd), items, _rca_argc);) \
   _rca_argc;                                           \
 })
+
+#define _run_cmd_append_p0(cmd, ...) run_cmd_append_many(cmd __VA_OPT__(, ) __VA_ARGS__)              /* not parenthesized */
+#define _run_cmd_append_p1(cmd, _sb_command) EXPAND_MACRO(run_cmd_append_sb, cmd, EXPAND _sb_command) /* parenthesized     */
+#define run_cmd_append(cmd, ...) CONCAT(_run_cmd_append_p, IS_PAREN(ARG1(__VA_ARGS__)))(cmd __VA_OPT__(, ) __VA_ARGS__)
+
 #define run_cmd_extend(target, source) ({                     \
   auto _rca_s = (source);                                     \
   run_cmd_append_many_n((target), _rca_s.data, _rca_s.count); \
 })
+
 #define run_cmd_free(cmd) da_free(cmd)
 
 typedef struct Run_Async {
@@ -318,6 +341,18 @@ static int run__exec_failure_code(int e) {
   }
 }
 
+#pragma push_macro("RT_WRAP_METHOD")
+#undef RT_WRAP_METHOD
+#define RT_WRAP_METHOD RT_DEFAULT_WRAP_METHOD
+#pragma push_macro("RT_CREATE_ERROR_METHOD")
+#undef RT_CREATE_ERROR_METHOD
+#define RT_CREATE_ERROR_METHOD RT_DEFAULT_CREATE_ERROR_METHOD
+#pragma push_macro("RT_STORAGE")
+#undef RT_STORAGE
+#define RT_STORAGE RT_DEFAULT_STORAGE
+#pragma push_macro("RT_CONDITION")
+#undef RT_CONDITION
+#define RT_CONDITION RT_DEFAULT_CONDITION
 #pragma push_macro("RT_RTRN")
 #undef RT_RTRN
 #define RT_RTRN RT_RTRN__DEFER
@@ -340,7 +375,7 @@ Run_Result run__cmd(Run_Cmd *cmd, Run_Cmd_Opt opt) {
   if (opt.fdin) {
     _fdin = opt.fdin;
   } else if (opt.file_stdin) {
-    in_rd = rt_call_custom(fd_open_to_read(*opt.file_stdin), RT_CONDITION__LESS_THAN_0, , RUN_RESULT_STDIN_FAILED);
+    in_rd = rt_call_custom(fd_open_to_read(*opt.file_stdin), , RT_CONDITION__LESS_THAN_0, , RUN_RESULT_STDIN_FAILED);
     _fdin = &in_rd;
   } else if (opt.sv_stdin.count) {
     rt_call(fd_create_pipe(&in_rd, &cmd->io.in_wr), RUN_RESULT_STDIN_FAILED);
@@ -349,7 +384,7 @@ Run_Result run__cmd(Run_Cmd *cmd, Run_Cmd_Opt opt) {
   if (opt.fdout) {
     _fdout = opt.fdout;
   } else if (opt.file_stdout) {
-    out_wr = rt_call_custom(fd_open_to_write(*opt.file_stdout), RT_CONDITION__LESS_THAN_0, , RUN_RESULT_STDOUT_FAILED);
+    out_wr = rt_call_custom(fd_open_to_write(*opt.file_stdout), , RT_CONDITION__LESS_THAN_0, , RUN_RESULT_STDOUT_FAILED);
     _fdout = &out_wr;
   } else if (opt.sb_stdout) {
     rt_call(fd_create_pipe(&cmd->io.out_rd, &out_wr), RUN_RESULT_STDOUT_FAILED);
@@ -358,7 +393,7 @@ Run_Result run__cmd(Run_Cmd *cmd, Run_Cmd_Opt opt) {
   if (opt.fderr) {
     _fderr = opt.fderr;
   } else if (opt.file_stderr) {
-    err_wr = rt_call_custom(fd_open_to_write(*opt.file_stderr), RT_CONDITION__LESS_THAN_0, , RUN_RESULT_STDERR_FAILED);
+    err_wr = rt_call_custom(fd_open_to_write(*opt.file_stderr), , RT_CONDITION__LESS_THAN_0, , RUN_RESULT_STDERR_FAILED);
     _fderr = &err_wr;
   } else if (opt.sb_stderr) {
     rt_call(fd_create_pipe(&cmd->io.err_rd, &err_wr), RUN_RESULT_STDERR_FAILED);
@@ -396,6 +431,10 @@ rt_defer_label:
   return cmd->result;
 }
 #pragma pop_macro("RT_RTRN")
+#pragma pop_macro("RT_CONDITION")
+#pragma pop_macro("RT_STORAGE")
+#pragma pop_macro("RT_CREATE_ERROR_METHOD")
+#pragma pop_macro("RT_WRAP_METHOD")
 
 Run_Result run_cmd__wait(Run_Cmd *cmd, int flags) {
   if (cmd->result != RUN_RESULT_RUNNING) return cmd->result;
@@ -416,7 +455,7 @@ Run_Result run_cmd__wait(Run_Cmd *cmd, int flags) {
     }
     if (WIFEXITED(wstatus)) {
       cmd->exit_status = WEXITSTATUS(wstatus);
-      cmd->result = cmd->exit_status == 0 ? RUN_RESULT_FINISHED : RUN_RESULT_CMD_FAILED;
+      cmd->result = cmd->exit_status == 0 ? RUN_RESULT_SUCCESSFUL : RUN_RESULT_FAILED;
       break;
     }
   }
@@ -565,7 +604,7 @@ int run_async_wait(Run_Async *async) {
     Run_Cmd *cmd = run_async__wait_next(async);
     if (result != 0) continue;
     if (!cmd) continue;
-    if (cmd->result != RUN_RESULT_FINISHED) result = -1;
+    if (cmd->result != RUN_RESULT_SUCCESSFUL) result = -1;
   }
   run_async_reset(async);
   return result;
@@ -584,7 +623,7 @@ int run_async_wait_if_max_reached(Run_Async *async, size_t max_count) {
     Run_Cmd *cmd = run_async__wait_next(async);
     if (result != 0) continue;
     if (!cmd) continue;
-    if (cmd->result != RUN_RESULT_FINISHED) result = -1;
+    if (cmd->result != RUN_RESULT_SUCCESSFUL) result = -1;
   }
   return result;
 }

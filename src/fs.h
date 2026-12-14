@@ -30,7 +30,7 @@ ssize_t fs__read_seek_size(String_Builder *sb, FILE *f, size_t count);
 ssize_t fs__write_sv(FILE *f, String_View sv);
 #define fs_write_sv(f, sv) fs__write_sv((f), sv_from(sv))
 #define fs_write_sb(f, some_sb_append, ...) ({                                  \
-  String_Builder _fw_sb = sb_copy(some_sb_append __VA_OPT__(, ) __VA_ARGS__);   \
+  String_Builder _fw_sb = sb_from(some_sb_append __VA_OPT__(, ) __VA_ARGS__);   \
   ssize_t result = fs__write_sv((f), sv_from_parts(_fw_sb.data, _fw_sb.count)); \
   sb_free(&_fw_sb);                                                             \
   result;                                                                       \
@@ -180,12 +180,11 @@ defer:
 ssize_t fs__read_seek_size(String_Builder *sb, FILE *f, size_t count) {
   ssize_t result = 0;
   if (f == NULL) defer_return(-1);
-  if (!count) {
-    result = fs_file_size(f);
-    if (result < 0) defer_return(result);
-    count = result;
-    result = 0;
-  }
+  result = fs_file_size(f);
+  if (result < 0) defer_return(result);
+  if (!count) count = result;
+  else if (count > (size_t)result) count = result;
+  result = 0;
   da_reserve(sb, sb->count + count);
   result = fread(sb->data + sb->count, sizeof(char), count, f);
   if (result != (ssize_t)count) defer_return(-4);
