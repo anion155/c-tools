@@ -411,31 +411,44 @@ typedef struct cli_term_size {
   size_t rows;
 } cli_term_size;
 
-cli_term_size cli_get_window_size();
+cli_term_size cli_get_term_size();
+
+int cli_prompt__confirm(const char *question, bool default_answer);
+#define cli_prompt_confirm(question, ...) cli_prompt__confirm((question), DEFAULT_ARG1(false, __VA_ARGS__))
+#define CLI_PROMPT_CONFIRM_NO -1
+#define CLI_PROMPT_CONFIRM_ERROR_IS_NOT_TTY -2
+#define CLI_PROMPT_CONFIRM_ERROR_INVALID_VALUE -3
 
 #endif // CLI_H
 #if defined(CLI_IMPL) && !defined(CLI_IMPL_C)
 #define CLI_IMPL_C
 
-#ifdef _WIN32
-#  include <windows.h>
-#else
-#  include <sys/ioctl.h>
-#  include <unistd.h>
-#endif
+#include <ctype.h>
+#include <stdio.h>
+#include <sys/ioctl.h>
+#include <unistd.h>
 
-cli_term_size cli_get_window_size() {
-#ifdef _WIN32
-  CONSOLE_SCREEN_BUFFER_INFO csbi;
-  GetConsoleScreenBufferInfo(GetStdHandle(STD_OUTPUT_HANDLE), &csbi);
-  return (cli_term_size){
-      csbi.srWindow.Right - csbi.srWindow.Left + 1,
-      csbi.srWindow.Bottom - csbi.srWindow.Top + 1};
-#else
+cli_term_size cli_get_term_size() {
   struct winsize size;
   if (ioctl(STDOUT_FILENO, TIOCGWINSZ, &size) != 0) return (cli_term_size){80, 40};
   return (cli_term_size){size.ws_col, size.ws_row};
-#endif
+}
+
+int cli_prompt__confirm(const char *question, bool default_answer) {
+  if (!isatty(STDIN_FILENO)) return CLI_PROMPT_CONFIRM_ERROR_IS_NOT_TTY;
+  fprintf(stderr, "%s ", question);
+  if (default_answer) fprintf(stderr, "[Y/n] ");
+  else fprintf(stderr, "[y/N] ");
+  fflush(stderr);
+  int character = getchar();
+  while (character != EOF && character != '\n' && isspace(character)) character = getchar();
+  int result;
+  if (character == EOF || character == '\n') result = default_answer ? 0 : CLI_PROMPT_CONFIRM_NO;
+  else if (character == 'y' || character == 'Y' || character == '1') result = 0;
+  else if (character == 'n' || character == 'N' || character == '0') result = CLI_PROMPT_CONFIRM_NO;
+  else result = CLI_PROMPT_CONFIRM_ERROR_INVALID_VALUE;
+  while (character != EOF && character != '\n') character = getchar();
+  return result;
 }
 
 #endif // CLI_IMPL
@@ -966,7 +979,6 @@ cli_term_size cli_get_window_size() {
  * - `id##_data` - pointer to start of the array,
  * - `id##_count` - count of the array.
  */
-// FIXME: Claude marked it as potential bug
 #define da_slice_chop_right_by_delim_expr(das, id, expr) ({                \
   typeof(*(das)) *_das_crde_ = (das);                                      \
   size_t _index_ = da_find_index_right_expr(*_das_crde_, id, (expr));      \
@@ -977,8 +989,7 @@ cli_term_size cli_get_window_size() {
     _das_crde_->count = 0;                                                 \
   } else {                                                                 \
     _tail_ = da_slice_chop_right(_das_crde_, _das_crde_->count - _index_); \
-    _tail_.data += 1;                                                      \
-    _tail_.count -= 1;                                                     \
+    _das_crde_->count -= 1;                                                \
   }                                                                        \
   _tail_;                                                                  \
 })
@@ -1182,10 +1193,10 @@ size_t sb__append_pad_align(String_Builder *sb, size_t size, char filler);
  *
  * Example of usage:
  * ```c
-  String_Builder sb = sb_copy(sb_append, 't');
+  String_Builder sb = sb_from(sb_append, 't');
  * ```
  */
-#define sb_copy(some_sb_append, ...) ({           \
+#define sb_from(some_sb_append, ...) ({           \
   String_Builder sb = {0};                        \
   some_sb_append(&sb __VA_OPT__(, ) __VA_ARGS__); \
   sb;                                             \
@@ -1276,7 +1287,7 @@ String string__dup(String_View sv);
 })
 /** Runs `some_sb_append` to populate a builder and returns an owning `String`. */
 #define string_from(some_sb_append, ...) ({                               \
-  String_Builder sb = sb_copy(some_sb_append __VA_OPT__(, ) __VA_ARGS__); \
+  String_Builder sb = sb_from(some_sb_append __VA_OPT__(, ) __VA_ARGS__); \
   string_from_sb(&sb);                                                    \
 })
 /** Initializes an immutable `String` wrapper pointing directly to `str`. */
@@ -3730,10 +3741,10 @@ typedef struct Fs_Path {
       .count = sizeof((String_View[]){__VA_ARGS__}) / sizeof(String_View),    \
       .cstr = {.data = strlit, .capacity = sizeof(strlit) - 1, .count = sizeof(strlit) - 1}}
 Fs_Path fs_path_clone(Fs_Path path);
-#define fs_path_free(path) ({    \
-  typeof(*path) *_fpt_ = (path); \
-  sb_free(&_fpt_->cstr);         \
-  da_free(_fpt_);                \
+#define fs_path_free(path) ({ \
+  Fs_Path *_fpt_ = (path);    \
+  sb_free(&_fpt_->cstr);      \
+  da_free(_fpt_);             \
 })
 void fs_path_assign(Fs_Path *dst, Fs_Path src);
 void fs_path_copy(Fs_Path *dst, Fs_Path src);
@@ -3742,15 +3753,15 @@ void fs_path_destructor(void *data);
 void fs_path_trim(Fs_Path *path);
 
 #define fs_path_is_absolute(path) ({     \
-  typeof(path) _fpia_ = (path);          \
+  Fs_Path _fpia_ = (path);               \
   _fpia_.count && !_fpia_.data[0].count; \
 })
 #define fs_path_is_relative(path) ({     \
-  typeof(path) _fpir_ = (path);          \
+  Fs_Path _fpir_ = (path);               \
   !_fpir_.count || _fpir_.data[0].count; \
 })
 #define fs_path_is_root(path) ({              \
-  typeof(path) _fpir_ = (path);               \
+  Fs_Path _fpir_ = (path);                    \
   _fpir_.count == 1 && !_fpir_.data[0].count; \
 })
 
@@ -3786,7 +3797,15 @@ Fs_Path fs_path__join(Fs_Path *paths, size_t count);
   result;                                                                                      \
 })
 
+typedef struct Fs_Parsed_File_Name {
+  String_View dir_name;
+  String_View file_name;
+  String_View file_stem;
+  String_View file_ext;
+} Fs_Parsed_File_Name;
+Fs_Parsed_File_Name fs_parse_file_name(Fs_Path path);
 String_View fs_path_file_name(Fs_Path path);
+String_View fs_file_name_chop_extension(String_View *file_name);
 String_View fs_path_file_ext(Fs_Path path);
 Fs_Path fs_path_dir_name(Fs_Path path);
 
@@ -3941,18 +3960,44 @@ Fs_Path fs_path__join(Fs_Path *paths, size_t count) {
   return result;
 }
 
+Fs_Parsed_File_Name fs_parse_file_name(Fs_Path path) {
+  Fs_Parsed_File_Name file = {0};
+  if (!path.count) {
+    file.dir_name = sv_from_strlit(".");
+  } else if (fs_path_is_root(path)) {
+    file.dir_name = sv_from_strlit("/");
+  } else {
+    file.file_name = path.data[path.count - 1];
+    file.dir_name = sv_from_parts(path.cstr.data, file.file_name.data - path.cstr.data);
+    file.file_stem = file.file_name;
+    file.file_ext = sv_chop_right_by_char_delim(&file.file_stem, '.');
+    if (file.file_ext.data == NULL) {
+      file.file_stem = file.file_name;
+      file.file_ext = sv_from_parts(NULL, 0);
+    } else if (file.file_ext.data - file.file_stem.data == 1) {
+      file.file_stem = file.file_name;
+      file.file_ext = sv_from_parts(NULL, 0);
+    }
+  }
+  return file;
+}
+
 String_View fs_path_file_name(Fs_Path path) {
   if (!path.count || fs_path_is_root(path)) return sv_from_parts(NULL, 0);
   return path.data[path.count - 1];
 }
 
+String_View fs_file_name_chop_extension(String_View *file_name) {
+  String_View ext = sv_chop_right_by_char_delim(file_name, '.');
+  if (ext.data == NULL) return sv_from_parts(NULL, 0);
+  if (ext.data - file_name->data == 1) return sv_from_parts(NULL, 0);
+  return ext;
+}
+
 String_View fs_path_file_ext(Fs_Path path) {
   String_View file_name = fs_path_file_name(path);
   if (!file_name.count) return sv_from_parts(NULL, 0);
-  String_View ext = sv_chop_right_by_char_delim(&file_name, '.');
-  if (ext.data == NULL) return sv_from_parts(NULL, 0);
-  if (ext.data - file_name.data == 1) return sv_from_parts(NULL, 0);
-  return ext;
+  return fs_file_name_chop_extension(&file_name);
 }
 
 Fs_Path fs_path_dir_name(Fs_Path path) {
@@ -4003,7 +4048,7 @@ ssize_t fs__read_seek_size(String_Builder *sb, FILE *f, size_t count);
 ssize_t fs__write_sv(FILE *f, String_View sv);
 #define fs_write_sv(f, sv) fs__write_sv((f), sv_from(sv))
 #define fs_write_sb(f, some_sb_append, ...) ({                                  \
-  String_Builder _fw_sb = sb_copy(some_sb_append __VA_OPT__(, ) __VA_ARGS__);   \
+  String_Builder _fw_sb = sb_from(some_sb_append __VA_OPT__(, ) __VA_ARGS__);   \
   ssize_t result = fs__write_sv((f), sv_from_parts(_fw_sb.data, _fw_sb.count)); \
   sb_free(&_fw_sb);                                                             \
   result;                                                                       \
@@ -4152,12 +4197,11 @@ defer:
 ssize_t fs__read_seek_size(String_Builder *sb, FILE *f, size_t count) {
   ssize_t result = 0;
   if (f == NULL) defer_return(-1);
-  if (!count) {
-    result = fs_file_size(f);
-    if (result < 0) defer_return(result);
-    count = result;
-    result = 0;
-  }
+  result = fs_file_size(f);
+  if (result < 0) defer_return(result);
+  if (!count) count = result;
+  else if (count > (size_t)result) count = result;
+  result = 0;
   da_reserve(sb, sb->count + count);
   result = fread(sb->data + sb->count, sizeof(char), count, f);
   if (result != (ssize_t)count) defer_return(-4);
@@ -4723,19 +4767,31 @@ void rc_graph_visitor(Rc_Circulars *circulars, void **data, const void *source) 
 #include <errno.h>
 #include <unistd.h>
 
-#define RT_DEFAULT_ERROR_BITS 3
-#ifndef RT_ERROR_BITS
-#  define RT_ERROR_BITS RT_DEFAULT_ERROR_BITS
+#define RT_DEFAULT_WRAP_SHIFT_BITS 3
+#ifndef RT_WRAP_SHIFT_BITS
+#  define RT_WRAP_SHIFT_BITS RT_DEFAULT_WRAP_SHIFT_BITS
 #endif
+#define rt_wrap_error_shift_bits(err, code, ...) ((err) * (1 << (DEFAULT_ARG3(RT_WRAP_SHIFT_BITS, __VA_ARGS__))))
+#define rt_unwrap_error_shift_bits(err, code, ...) ((err) >> (DEFAULT_ARG1(RT_WRAP_SHIFT_BITS, __VA_ARGS__)))
+#define rt_get_error_shift_bits(err, code, ...) ((err) & ((1 << (DEFAULT_ARG1(RT_WRAP_SHIFT_BITS, __VA_ARGS__))) - 1))
+
+#define rt_wrap_error_shift_10(err, code) (((err) * 10) + (code))
+#define rt_unwrap_error_shift_10(err, ...) ((err) / 10)
+#define rt_get_error_shift_10(err, ...) ((err) % 10)
+
+#define RT_DEFAULT_WRAP_METHOD shift_10
+#ifndef RT_WRAP_METHOD
+#  define RT_WRAP_METHOD RT_DEFAULT_WRAP_METHOD
+#endif
+
+#define rt_wrap_error(err, code, ...) CONCAT(rt_wrap_error_, RT_WRAP_METHOD)(err, code __VA_OPT__(, ) __VA_ARGS__)
+#define rt_unwrap_error(err, ...) CONCAT(rt_unwrap_error_, RT_WRAP_METHOD)(err __VA_OPT__(, ) __VA_ARGS__)
+#define rt_get_error(err, ...) CONCAT(rt_get_error_, RT_WRAP_METHOD)(err __VA_OPT__(, ) __VA_ARGS__)
 
 #define rt_deferred_storage _result
 #define rt_defer_label _defer
 #define rt_defer_init(...) DEFAULT_ARG1(int, __VA_ARGS__) rt_deferred_storage = DEFAULT_ARG2({0}, __VA_ARGS__)
 #define rt_defer_return(code) ({ rt_deferred_storage = (code); goto rt_defer_label; })
-
-#define rt_wrap_error(err, code, ...) (((err) * (1 << (DEFAULT_ARG1(RT_ERROR_BITS, __VA_ARGS__)))) | (code))
-#define rt_unwrap_error(err, ...) ((err) >> (DEFAULT_ARG1(RT_ERROR_BITS, __VA_ARGS__)))
-#define rt_get_error(err, ...) ((err) & ((1 << (DEFAULT_ARG1(RT_ERROR_BITS, __VA_ARGS__))) - 1))
 
 #define rt_create_error__err(err, code, ...) err
 #define rt_create_error__code(err, code, ...) code
@@ -4759,36 +4815,39 @@ DEFINE_RT_STORAGE(ssize_t, rt_size);
 #  define RT_STORAGE RT_DEFAULT_STORAGE
 #endif
 
-#define RT_CONDITION__NOT_0 RT_STORAGE != 0
-#define RT_CONDITION__LESS_THAN_0 RT_STORAGE < 0
+#define RT_CONDITION__NOT_0(storage) storage != 0
+#define RT_CONDITION__LESS_THAN_0(storage) storage < 0
 #define RT_DEFAULT_CONDITION RT_CONDITION__NOT_0
 #ifndef RT_CONDITION
 #  define RT_CONDITION RT_DEFAULT_CONDITION
 #endif
 
-#define RT_RTRN__RETURN return RT_STORAGE
-#define RT_RTRN__DEFER rt_defer_return(RT_STORAGE)
-#define RT_RTRN__EXIT _exit(RT_STORAGE)
+#define RT_RTRN__RETURN(storage) return storage
+#define RT_RTRN__DEFER(storage) rt_defer_return(storage)
+#define RT_RTRN__EXIT(storage) _exit(storage)
 #define RT_DEFAULT_RTRN RT_RTRN__RETURN
 #ifndef RT_RTRN
 #  define RT_RTRN RT_DEFAULT_RTRN
 #endif
 
-#define rt_return_custom(value, rtrn, ...) (RT_STORAGE = (value), ({                                                              \
-                                              VA_OPT((RT_STORAGE) = (rt_create_error((RT_STORAGE), __VA_ARGS__)), , __VA_ARGS__); \
-                                              DEFAULT(RT_RTRN, rtrn);                                                             \
-                                            }))
-#define rt_return(value, ...) rt_return_custom(value, RT_RTRN __VA_OPT__(, ) __VA_ARGS__)
+#define rt_return_custom(value, storage, rtrn, ...) (DEFAULT(storage, RT_STORAGE) = (value), ({                                                                            \
+                                                       VA_OPT(DEFAULT(storage, RT_STORAGE) = (rt_create_error(DEFAULT(storage, RT_STORAGE), __VA_ARGS__)), , __VA_ARGS__); \
+                                                       DEFAULT(RT_RTRN, rtrn)(DEFAULT(storage, RT_STORAGE));                                                               \
+                                                     }))
+#define rt_return(value, ...) rt_return_custom(value, , __VA_OPT__(, ) __VA_ARGS__)
 
-#define rt_call_custom(call, condition, rtrn, ...) (RT_STORAGE = (call),                                                                    \
-                                                    ({                                                                                      \
-                                                      if (DEFAULT(RT_CONDITION, condition)) {                                               \
-                                                        VA_OPT((RT_STORAGE) = (rt_create_error((RT_STORAGE), __VA_ARGS__)), , __VA_ARGS__); \
-                                                        DEFAULT(RT_RTRN, rtrn);                                                             \
-                                                      }                                                                                     \
-                                                    }),                                                                                     \
-                                                    (RT_STORAGE))
-#define rt_call(call, ...) rt_call_custom(call, RT_CONDITION, RT_RTRN __VA_OPT__(, ) __VA_ARGS__)
+#define rt_call_custom(call, storage, condition, rtrn, ...) (DEFAULT(storage, RT_STORAGE) = (call),                                                                                  \
+                                                             ({                                                                                                                      \
+                                                               if (DEFAULT(RT_CONDITION, condition)(DEFAULT(storage, RT_STORAGE))) {                                                 \
+                                                                 VA_OPT(DEFAULT(storage, RT_STORAGE) = (rt_create_error(DEFAULT(storage, RT_STORAGE), __VA_ARGS__)), , __VA_ARGS__); \
+                                                                 DEFAULT(RT_RTRN, rtrn)(DEFAULT(storage, RT_STORAGE));                                                               \
+                                                               }                                                                                                                     \
+                                                             }),                                                                                                                     \
+                                                             DEFAULT(storage, RT_STORAGE))
+#define rt_call(call, ...) rt_call_custom(call, , , __VA_OPT__(, ) __VA_ARGS__)
+
+#define rt_cleanup_custom(call, storage, ...) (DEFAULT(storage, RT_STORAGE) = (call), __VA_ARGS__, DEFAULT(storage, RT_STORAGE))
+#define rt_cleanup(call, ...) rt_cleanup_custom(call, __VA_OPT__(, ) __VA_ARGS__)
 
 #endif // RETURN_H
 #endif // C_TOOLS_RETURN
@@ -4809,18 +4868,20 @@ int fd_create_pipe(Fd *rd, Fd *wr);
 int fd_dup_to(Fd from, Fd to);
 
 typedef enum Run_Result : int {
-  RUN_RESULT_UNSET = 0,
-  RUN_RESULT_RUNNING,
-  RUN_RESULT_FINISHED,
-  RUN_RESULT_CMD_FAILED,
-  RUN_RESULT_SIGNALED,
-  RUN_RESULT_CMD_MALFORMED,
-  RUN_RESULT_STDIN_FAILED,
-  RUN_RESULT_STDOUT_FAILED,
-  RUN_RESULT_STDERR_FAILED,
-  RUN_RESULT_FORK_FAILED,
-  RUN_RESULT_WAIT_FAILED,
+  RUN_RESULT_UNSET = 0b0,
+  RUN_RESULT_RUNNING = 0b1,
+  RUN_RESULT_FAILED = 0b001 << 1,
+  RUN_RESULT_SUCCESSFUL = 0b011 << 1,
+  RUN_RESULT_SIGNALED = 0b101 << 1,
+  RUN_RESULT_CMD_MALFORMED = 0b010 << 4,
+  RUN_RESULT_STDIN_FAILED = 0b011 << 4,
+  RUN_RESULT_STDOUT_FAILED = 0b100 << 4,
+  RUN_RESULT_STDERR_FAILED = 0b101 << 4,
+  RUN_RESULT_FORK_FAILED = 0b110 << 4,
+  RUN_RESULT_WAIT_FAILED = 0b111 << 4,
 } Run_Result;
+#define RUN_RESULT_EXITED_FLAG 0b10
+#define run_result_is_exited(result) (((result) & RUN_RESULT_EXITED_FLAG) != 0)
 typedef enum Run_Exit_Status : int {
   RUN_EXIT_STATUS_NOT_FOUND = 110, /* ENOENT, ENOTDIR, ENAMETOOLONG, ELOOP */
   RUN_EXIT_STATUS_DENIED,          /* EACCES, EPERM, EISDIR, ENOEXEC, EINVAL */
@@ -4853,7 +4914,7 @@ typedef struct Run_Cmd {
 } Run_Cmd;
 #define run_cmd_is_exec_failure(cmd) ({                                           \
   Run_Cmd *_rcief_c = (cmd);                                                      \
-  _rcief_c->result == RUN_RESULT_CMD_FAILED &&                                    \
+  _rcief_c->result == RUN_RESULT_FAILED &&                                        \
                           run_exit_status_is_exec_failure(_rcief_c->exit_status); \
 })
 static inline void run_cmd_reset(Run_Cmd *cmd) {
@@ -4862,6 +4923,21 @@ static inline void run_cmd_reset(Run_Cmd *cmd) {
   cmd->exit_status = 0;
   cmd->result = RUN_RESULT_UNSET;
 }
+
+static inline size_t run_cmd_append_one(Run_Cmd *cmd, char *arg) {
+  run_cmd_reset(cmd);
+  da_reserve(cmd, cmd->count + 1 + 1);
+  cmd->data[cmd->count] = arg;
+  cmd->count += 1;
+  return 1;
+}
+#define run_cmd_append_sb(cmd, some_sb_append, ...) ({ \
+  String_Builder sb = {0};                             \
+  some_sb_append(&sb __VA_OPT__(, ) __VA_ARGS__);      \
+  run_cmd_append_one((cmd), sb.data);                  \
+  sb;                                                  \
+})
+
 static inline size_t run_cmd_append_many_n(Run_Cmd *cmd, char **argv, size_t argc) {
   run_cmd_reset(cmd);
   if (!argc) return 0;
@@ -4870,7 +4946,7 @@ static inline size_t run_cmd_append_many_n(Run_Cmd *cmd, char **argv, size_t arg
   cmd->count += argc;
   return argc;
 }
-#define run_cmd_append(cmd, ...) ({                    \
+#define run_cmd_append_many(cmd, ...) ({               \
   size_t _rca_argc = 0;                                \
   __VA_OPT__(                                          \
       char *items[] = {__VA_ARGS__};                   \
@@ -4878,10 +4954,16 @@ static inline size_t run_cmd_append_many_n(Run_Cmd *cmd, char **argv, size_t arg
       run_cmd_append_many_n((cmd), items, _rca_argc);) \
   _rca_argc;                                           \
 })
+
+#define _run_cmd_append_p0(cmd, ...) run_cmd_append_many(cmd __VA_OPT__(, ) __VA_ARGS__)              /* not parenthesized */
+#define _run_cmd_append_p1(cmd, _sb_command) EXPAND_MACRO(run_cmd_append_sb, cmd, EXPAND _sb_command) /* parenthesized     */
+#define run_cmd_append(cmd, ...) CONCAT(_run_cmd_append_p, IS_PAREN(ARG1(__VA_ARGS__)))(cmd __VA_OPT__(, ) __VA_ARGS__)
+
 #define run_cmd_extend(target, source) ({                     \
   auto _rca_s = (source);                                     \
   run_cmd_append_many_n((target), _rca_s.data, _rca_s.count); \
 })
+
 #define run_cmd_free(cmd) da_free(cmd)
 
 typedef struct Run_Async {
@@ -5111,6 +5193,18 @@ static int run__exec_failure_code(int e) {
   }
 }
 
+#pragma push_macro("RT_WRAP_METHOD")
+#undef RT_WRAP_METHOD
+#define RT_WRAP_METHOD RT_DEFAULT_WRAP_METHOD
+#pragma push_macro("RT_CREATE_ERROR_METHOD")
+#undef RT_CREATE_ERROR_METHOD
+#define RT_CREATE_ERROR_METHOD RT_DEFAULT_CREATE_ERROR_METHOD
+#pragma push_macro("RT_STORAGE")
+#undef RT_STORAGE
+#define RT_STORAGE RT_DEFAULT_STORAGE
+#pragma push_macro("RT_CONDITION")
+#undef RT_CONDITION
+#define RT_CONDITION RT_DEFAULT_CONDITION
 #pragma push_macro("RT_RTRN")
 #undef RT_RTRN
 #define RT_RTRN RT_RTRN__DEFER
@@ -5133,7 +5227,7 @@ Run_Result run__cmd(Run_Cmd *cmd, Run_Cmd_Opt opt) {
   if (opt.fdin) {
     _fdin = opt.fdin;
   } else if (opt.file_stdin) {
-    in_rd = rt_call_custom(fd_open_to_read(*opt.file_stdin), RT_CONDITION__LESS_THAN_0, , RUN_RESULT_STDIN_FAILED);
+    in_rd = rt_call_custom(fd_open_to_read(*opt.file_stdin), , RT_CONDITION__LESS_THAN_0, , RUN_RESULT_STDIN_FAILED);
     _fdin = &in_rd;
   } else if (opt.sv_stdin.count) {
     rt_call(fd_create_pipe(&in_rd, &cmd->io.in_wr), RUN_RESULT_STDIN_FAILED);
@@ -5142,7 +5236,7 @@ Run_Result run__cmd(Run_Cmd *cmd, Run_Cmd_Opt opt) {
   if (opt.fdout) {
     _fdout = opt.fdout;
   } else if (opt.file_stdout) {
-    out_wr = rt_call_custom(fd_open_to_write(*opt.file_stdout), RT_CONDITION__LESS_THAN_0, , RUN_RESULT_STDOUT_FAILED);
+    out_wr = rt_call_custom(fd_open_to_write(*opt.file_stdout), , RT_CONDITION__LESS_THAN_0, , RUN_RESULT_STDOUT_FAILED);
     _fdout = &out_wr;
   } else if (opt.sb_stdout) {
     rt_call(fd_create_pipe(&cmd->io.out_rd, &out_wr), RUN_RESULT_STDOUT_FAILED);
@@ -5151,7 +5245,7 @@ Run_Result run__cmd(Run_Cmd *cmd, Run_Cmd_Opt opt) {
   if (opt.fderr) {
     _fderr = opt.fderr;
   } else if (opt.file_stderr) {
-    err_wr = rt_call_custom(fd_open_to_write(*opt.file_stderr), RT_CONDITION__LESS_THAN_0, , RUN_RESULT_STDERR_FAILED);
+    err_wr = rt_call_custom(fd_open_to_write(*opt.file_stderr), , RT_CONDITION__LESS_THAN_0, , RUN_RESULT_STDERR_FAILED);
     _fderr = &err_wr;
   } else if (opt.sb_stderr) {
     rt_call(fd_create_pipe(&cmd->io.err_rd, &err_wr), RUN_RESULT_STDERR_FAILED);
@@ -5189,6 +5283,10 @@ rt_defer_label:
   return cmd->result;
 }
 #pragma pop_macro("RT_RTRN")
+#pragma pop_macro("RT_CONDITION")
+#pragma pop_macro("RT_STORAGE")
+#pragma pop_macro("RT_CREATE_ERROR_METHOD")
+#pragma pop_macro("RT_WRAP_METHOD")
 
 Run_Result run_cmd__wait(Run_Cmd *cmd, int flags) {
   if (cmd->result != RUN_RESULT_RUNNING) return cmd->result;
@@ -5209,7 +5307,7 @@ Run_Result run_cmd__wait(Run_Cmd *cmd, int flags) {
     }
     if (WIFEXITED(wstatus)) {
       cmd->exit_status = WEXITSTATUS(wstatus);
-      cmd->result = cmd->exit_status == 0 ? RUN_RESULT_FINISHED : RUN_RESULT_CMD_FAILED;
+      cmd->result = cmd->exit_status == 0 ? RUN_RESULT_SUCCESSFUL : RUN_RESULT_FAILED;
       break;
     }
   }
@@ -5358,7 +5456,7 @@ int run_async_wait(Run_Async *async) {
     Run_Cmd *cmd = run_async__wait_next(async);
     if (result != 0) continue;
     if (!cmd) continue;
-    if (cmd->result != RUN_RESULT_FINISHED) result = -1;
+    if (cmd->result != RUN_RESULT_SUCCESSFUL) result = -1;
   }
   run_async_reset(async);
   return result;
@@ -5377,7 +5475,7 @@ int run_async_wait_if_max_reached(Run_Async *async, size_t max_count) {
     Run_Cmd *cmd = run_async__wait_next(async);
     if (result != 0) continue;
     if (!cmd) continue;
-    if (cmd->result != RUN_RESULT_FINISHED) result = -1;
+    if (cmd->result != RUN_RESULT_SUCCESSFUL) result = -1;
   }
   return result;
 }
