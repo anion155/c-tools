@@ -158,10 +158,10 @@ size_t sb__append_pad_align(String_Builder *sb, size_t size, char filler);
  *
  * Example of usage:
  * ```c
-  String_Builder sb = sb_copy(sb_append, 't');
+  String_Builder sb = sb_from(sb_append, 't');
  * ```
  */
-#define sb_copy(some_sb_append, ...) ({           \
+#define sb_from(some_sb_append, ...) ({           \
   String_Builder sb = {0};                        \
   some_sb_append(&sb __VA_OPT__(, ) __VA_ARGS__); \
   sb;                                             \
@@ -252,7 +252,7 @@ String string__dup(String_View sv);
 })
 /** Runs `some_sb_append` to populate a builder and returns an owning `String`. */
 #define string_from(some_sb_append, ...) ({                               \
-  String_Builder sb = sb_copy(some_sb_append __VA_OPT__(, ) __VA_ARGS__); \
+  String_Builder sb = sb_from(some_sb_append __VA_OPT__(, ) __VA_ARGS__); \
   string_from_sb(&sb);                                                    \
 })
 /** Initializes an immutable `String` wrapper pointing directly to `str`. */
