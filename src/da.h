@@ -552,7 +552,6 @@
  * - `id##_data` - pointer to start of the array,
  * - `id##_count` - count of the array.
  */
-// FIXME: Claude marked it as potential bug
 #define da_slice_chop_right_by_delim_expr(das, id, expr) ({                \
   typeof(*(das)) *_das_crde_ = (das);                                      \
   size_t _index_ = da_find_index_right_expr(*_das_crde_, id, (expr));      \
@@ -563,8 +562,7 @@
     _das_crde_->count = 0;                                                 \
   } else {                                                                 \
     _tail_ = da_slice_chop_right(_das_crde_, _das_crde_->count - _index_); \
-    _tail_.data += 1;                                                      \
-    _tail_.count -= 1;                                                     \
+    _das_crde_->count -= 1;                                                \
   }                                                                        \
   _tail_;                                                                  \
 })
