@@ -9,9 +9,9 @@
 #ifndef RT_WRAP_SHIFT_BITS
 #  define RT_WRAP_SHIFT_BITS RT_DEFAULT_WRAP_SHIFT_BITS
 #endif
-#define rt_wrap_error_shift_bits(err, code, ...) ((err) * (1 << (DEFAULT_ARG3(RT_WRAP_SHIFT_BITS, __VA_ARGS__))))
-#define rt_unwrap_error_shift_bits(err, code, ...) ((err) >> (DEFAULT_ARG1(RT_WRAP_SHIFT_BITS, __VA_ARGS__)))
-#define rt_get_error_shift_bits(err, code, ...) ((err) & ((1 << (DEFAULT_ARG1(RT_WRAP_SHIFT_BITS, __VA_ARGS__))) - 1))
+#define rt_wrap_error_shift_bits(err, code, ...) ((err) * (1 << (DEFAULT_ARG_3(RT_WRAP_SHIFT_BITS, __VA_ARGS__))))
+#define rt_unwrap_error_shift_bits(err, code, ...) ((err) >> (DEFAULT_ARG_1(RT_WRAP_SHIFT_BITS, __VA_ARGS__)))
+#define rt_get_error_shift_bits(err, code, ...) ((err) & ((1 << (DEFAULT_ARG_1(RT_WRAP_SHIFT_BITS, __VA_ARGS__))) - 1))
 
 #define rt_wrap_error_shift_10(err, code) (((err) * 10) + (code))
 #define rt_unwrap_error_shift_10(err, ...) ((err) / 10)
@@ -28,7 +28,7 @@
 
 #define rt_deferred_storage _result
 #define rt_defer_label _defer
-#define rt_defer_init(...) DEFAULT_ARG1(int, __VA_ARGS__) rt_deferred_storage = DEFAULT_ARG2({0}, __VA_ARGS__)
+#define rt_defer_init(...) DEFAULT_ARG_1(int, __VA_ARGS__) rt_deferred_storage = DEFAULT_ARG_2({0}, __VA_ARGS__)
 #define rt_defer_return(code) ({ rt_deferred_storage = (code); goto rt_defer_label; })
 
 #define rt_create_error__err(err, code, ...) err
@@ -40,7 +40,7 @@
 #ifndef RT_CREATE_ERROR_METHOD
 #  define RT_CREATE_ERROR_METHOD RT_DEFAULT_CREATE_ERROR_METHOD
 #endif
-#define rt_create_error(err, code, ...) CONCAT(rt_create_error_, DEFAULT_ARG2(RT_CREATE_ERROR_METHOD, __VA_ARGS__))(err, code __VA_OPT__(, ) __VA_ARGS__)
+#define rt_create_error(err, code, ...) CONCAT(rt_create_error_, DEFAULT_ARG_2(RT_CREATE_ERROR_METHOD, __VA_ARGS__))(err, code __VA_OPT__(, ) __VA_ARGS__)
 
 #define DEFINE_RT_STORAGE(Type, name) [[maybe_unused]] static thread_local Type name = 0
 DEFINE_RT_STORAGE(int, rt_int);

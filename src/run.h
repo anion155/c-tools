@@ -3,6 +3,7 @@
 
 #include <da.h>
 #include <fs_path.h>
+#include <return.h>
 #include <str.h>
 
 typedef int Fd;
@@ -50,7 +51,7 @@ typedef struct Run_IO {
   String_Builder *sb_stdout, *sb_stderr;
 } Run_IO;
 typedef struct Run_Cmd {
-  struct Da_Fields(char *);
+  struct Da_Fields(const char *);
   pid_t cpid;
   Run_Result result;
   union {
@@ -85,7 +86,7 @@ static inline size_t run_cmd_append_one(Run_Cmd *cmd, char *arg) {
   sb;                                                  \
 })
 
-static inline size_t run_cmd_append_many_n(Run_Cmd *cmd, char **argv, size_t argc) {
+static inline size_t run_cmd_append_many_n(Run_Cmd *cmd, const char **argv, size_t argc) {
   run_cmd_reset(cmd);
   if (!argc) return 0;
   da_reserve(cmd, cmd->count + argc + 1);
@@ -93,18 +94,18 @@ static inline size_t run_cmd_append_many_n(Run_Cmd *cmd, char **argv, size_t arg
   cmd->count += argc;
   return argc;
 }
-#define run_cmd_append_many(cmd, ...) ({               \
-  size_t _rca_argc = 0;                                \
-  __VA_OPT__(                                          \
-      char *items[] = {__VA_ARGS__};                   \
-      _rca_argc = sizeof(items) / sizeof(char *);      \
-      run_cmd_append_many_n((cmd), items, _rca_argc);) \
-  _rca_argc;                                           \
+#define run_cmd_append_many(cmd, ...) ({                \
+  size_t _rca_argc = 0;                                 \
+  __VA_OPT__(                                           \
+      const char *items[] = {__VA_ARGS__};              \
+      _rca_argc = sizeof(items) / sizeof(const char *); \
+      run_cmd_append_many_n((cmd), items, _rca_argc);)  \
+  _rca_argc;                                            \
 })
 
 #define _run_cmd_append_p0(cmd, ...) run_cmd_append_many(cmd __VA_OPT__(, ) __VA_ARGS__)              /* not parenthesized */
 #define _run_cmd_append_p1(cmd, _sb_command) EXPAND_MACRO(run_cmd_append_sb, cmd, EXPAND _sb_command) /* parenthesized     */
-#define run_cmd_append(cmd, ...) CONCAT(_run_cmd_append_p, IS_PAREN(ARG1(__VA_ARGS__)))(cmd __VA_OPT__(, ) __VA_ARGS__)
+#define run_cmd_append(cmd, ...) CONCAT(_run_cmd_append_p, IS_PAREN(ARG_1(__VA_ARGS__)))(cmd __VA_OPT__(, ) __VA_ARGS__)
 
 #define run_cmd_extend(target, source) ({                     \
   auto _rca_s = (source);                                     \
@@ -141,7 +142,7 @@ typedef struct Run_Cmd_Opt {
 Run_Result run__cmd(Run_Cmd *cmd, Run_Cmd_Opt opt);
 #define run_cmd(cmd, ...) run__cmd((cmd), ((Run_Cmd_Opt){__VA_ARGS__}))
 Run_Result run_cmd__wait(Run_Cmd *cmd, int flags);
-#define run_cmd_wait(cmd, ...) run_cmd__wait((cmd), DEFAULT_ARG1(0, __VA_ARGS__))
+#define run_cmd_wait(cmd, ...) run_cmd__wait((cmd), DEFAULT_ARG_1(0, __VA_ARGS__))
 
 Run_Cmd *run_async_move(Run_Async *async, Run_Cmd *cmd, bool copy_source);
 void run_async_poll(Run_Async *async);

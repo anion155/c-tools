@@ -20,12 +20,12 @@ Fs_File_Kind fs_file_kind(Fs_Path path);
 
 #define fs_open(path, mode) (fopen((path).cstr.data, mode))
 
-ssize_t fs___read_unknown_size(String_Builder *sb, FILE *f, size_t buffer_size);
-#define fs__read_unknown_size(sb, f, ...) fs___read_unknown_size((sb), (f), DEFAULT_ARG1(64 * 1024, __VA_ARGS__))
 ssize_t fs_file_size(FILE *f);
-ssize_t fs__read_seek_size(String_Builder *sb, FILE *f, size_t count);
-#define fs_read_from_file(sb, path, ...) fs__read_seek_size((sb), fs_open(path, "rb"), DEFAULT_ARG1(0, __VA_ARGS__))
-#define fs_read_from_stdin(sb) fs__read_unknown_size((sb), stdin)
+ssize_t fs_read___unknown_size(String_Builder *sb, FILE *f, size_t buffer_size);
+#define fs_read__unknown_size(sb, f, ...) fs_read___unknown_size((sb), (f), DEFAULT_ARG_1(64 * 1024, __VA_ARGS__))
+ssize_t fs_read__seek_size(String_Builder *sb, FILE *f, size_t count);
+#define fs_read_from_file(sb, path, ...) fs_read__seek_size((sb), fs_open(path, "rb"), DEFAULT_ARG_1(0, __VA_ARGS__))
+#define fs_read_from_stdin(sb) fs_read__unknown_size((sb), stdin)
 
 ssize_t fs__write_sv(FILE *f, String_View sv);
 #define fs_write_sv(f, sv) fs__write_sv((f), sv_from(sv))
@@ -148,19 +148,6 @@ Fs_File_Kind fs_file_kind(Fs_Path path) {
   return FS_FILE_KIND_OTHER;
 }
 
-ssize_t fs___read_unknown_size(String_Builder *sb, FILE *f, size_t buffer_size) {
-  if (f == NULL) return -1;
-  char buffer[buffer_size];
-  size_t start = sb->count;
-  while (true) {
-    size_t readed_count = fread(buffer, sizeof(char), buffer_size, f);
-    if (!readed_count) break;
-    da_append_many_n(sb, buffer, readed_count);
-  }
-  if (ferror(f)) return -2;
-  return sb->count - start;
-}
-
 #define defer_return(value) ({ result = value; goto defer; })
 ssize_t fs_file_size(FILE *f) {
   ssize_t result = 0;
@@ -176,8 +163,21 @@ defer:
 }
 #undef defer_return
 
+ssize_t fs_read___unknown_size(String_Builder *sb, FILE *f, size_t buffer_size) {
+  if (f == NULL) return -1;
+  char buffer[buffer_size];
+  size_t start = sb->count;
+  while (true) {
+    size_t readed_count = fread(buffer, sizeof(char), buffer_size, f);
+    if (!readed_count) break;
+    da_append_many_n(sb, buffer, readed_count);
+  }
+  if (ferror(f)) return -2;
+  return sb->count - start;
+}
+
 #define defer_return(value) ({ result = value; goto defer; })
-ssize_t fs__read_seek_size(String_Builder *sb, FILE *f, size_t count) {
+ssize_t fs_read__seek_size(String_Builder *sb, FILE *f, size_t count) {
   ssize_t result = 0;
   if (f == NULL) defer_return(-1);
   result = fs_file_size(f);
@@ -323,7 +323,7 @@ int fs_make_dir_recursive(Fs_Path path) {
 
 int fs_dir_iterator_open(Fs_Path path, Fs_Dir_Iterator *it) {
   memset(it, 0, sizeof(Fs_Dir_Iterator));
-  fs_path_copy(&it->dir_path, path);
+  fs_path_copy_to(&it->dir_path, path);
   it->dir = opendir(path.cstr.data);
   it->dirent = NULL;
   if (it->dir == NULL) return -1;
@@ -340,16 +340,16 @@ int fs_dir_iterator_next(Fs_Dir_Iterator *it) {
 #else
   String_View dir_name = sv_from_cstr(it->dirent->d_name);
 #endif
-  if (sv_eq(dir_name, fs__path_current_dir)) {
-    it->dir_name = sv_from_like(fs__path_current_dir);
+  if (sv_eq(dir_name, fs_path__current_dir)) {
+    it->dir_name = sv_from_like(fs_path__current_dir);
     Fs_Path parent_path = fs_path_clone(it->dir_path);
     fs_path_free(&it->absolute_path);
     fs_path_move(&it->absolute_path, &parent_path);
     it->kind = FS_FILE_KIND_CURRENT_DIRECTORY;
     return 0;
   }
-  if (sv_eq(dir_name, fs__path_parent_dir)) {
-    it->dir_name = sv_from_like(fs__path_parent_dir);
+  if (sv_eq(dir_name, fs_path__parent_dir)) {
+    it->dir_name = sv_from_like(fs_path__parent_dir);
     Fs_Path parent_path = fs_path_clone(it->dir_path);
     fs_path_pop(&parent_path);
     fs_path_free(&it->absolute_path);
@@ -360,7 +360,7 @@ int fs_dir_iterator_next(Fs_Dir_Iterator *it) {
   it->dir_name = dir_name;
   Fs_Path absolute_path = {0};
   fs_path_append_path(&absolute_path, it->dir_path);
-  fs_path_append(&absolute_path, dir_name);
+  fs_path_append(&absolute_path, (dir_name));
   fs_path_free(&it->absolute_path);
   fs_path_move(&it->absolute_path, &absolute_path);
   switch (it->dirent->d_type) {
@@ -423,7 +423,7 @@ Fs_Walk_Kind fs_walk_dir_opt(Fs_Path path, Fs_File_Kind kind, Fs_Walk_Dir_Opt op
     }
     Fs_Path relative_path = fs_path_clone(opt.relative_path);
     da_foreach(children, child) {
-      fs_path_append(&relative_path, sv_from_like(child->dir_name));
+      fs_path_append(&relative_path, (child->dir_name));
       Fs_Walk_Dir_Opt child_opt = {
           .predicate = opt.predicate,
           .data = opt.data,

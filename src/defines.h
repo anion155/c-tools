@@ -22,6 +22,7 @@
 /** Macro to create string literal from tokens. */
 #define STRINGIFY(x) _STRINGIFY(x)
 
+#define IDENTITY(x) x
 /** Macro that expands to __VA_ARGS__. */
 #define EXPAND(...) __VA_ARGS__
 /** Macro that expands to __VA_ARGS__ with comma before it. */
@@ -34,38 +35,48 @@
 #define EXPAND_MACRO(MACRO, ...) MACRO(__VA_ARGS__)
 
 /** Macro that expands to `yes` if it was provided with __VA_ARGS__ and to `no` if not. */
-#define VA_OPT(yes, no, ...) ARG2(__VA_OPT__(, ) yes, no)
+#define VA_OPT(yes, no, ...) ARG_2(__VA_OPT__(, ) yes, no)
 
-#define ARG1(a, ...) a
-#define ARG2(a, b, ...) b
-#define ARG3(a, b, c, ...) c
-#define ARG4(a, b, c, d, ...) d
-#define ARG5(a, b, c, d, e, ...) e
-#define ARG6(a, b, c, d, e, f, ...) f
-#define ARG7(a, b, c, d, e, f, g, ...) g
-#define ARG8(a, b, c, d, e, f, g, h, ...) h
-#define ARG9(a, b, c, d, e, f, g, h, i, ...) i
-#define ARG10(a, b, c, d, e, f, g, h, i, j, ...) j
+#define ARG_1(a, ...) a
+#define ARG_2(a, b, ...) b
+#define ARG_3(a, b, c, ...) c
+#define ARG_4(a, b, c, d, ...) d
+#define ARG_5(a, b, c, d, e, ...) e
+#define ARG_6(a, b, c, d, e, f, ...) f
+#define ARG_7(a, b, c, d, e, f, g, ...) g
+#define ARG_8(a, b, c, d, e, f, g, h, ...) h
+#define ARG_9(a, b, c, d, e, f, g, h, i, ...) i
+#define ARG_10(a, b, c, d, e, f, g, h, i, j, ...) j
 
-#define BEHEAD1(a, ...) __VA_ARGS__
-#define BEHEAD2(a, b, ...) __VA_ARGS__
-#define BEHEAD3(a, b, c, ...) __VA_ARGS__
-#define BEHEAD4(a, b, c, d, ...) __VA_ARGS__
-#define BEHEAD5(a, b, c, d, e, ...) __VA_ARGS__
-#define BEHEAD6(a, b, c, d, e, f, ...) __VA_ARGS__
-#define BEHEAD7(a, b, c, d, e, f, g, ...) __VA_ARGS__
-#define BEHEAD8(a, b, c, d, e, f, g, h, ...) __VA_ARGS__
-#define BEHEAD9(a, b, c, d, e, f, g, h, i, ...) __VA_ARGS__
+#define ARG_MACRO_1(MACRO, a, ...) MACRO(a)
+#define ARG_MACRO_2(MACRO, a, b, ...) MACRO(b)
+#define ARG_MACRO_3(MACRO, a, b, c, ...) MACRO(c)
+#define ARG_MACRO_4(MACRO, a, b, c, d, ...) MACRO(d)
+#define ARG_MACRO_5(MACRO, a, b, c, d, e, ...) MACRO(e)
+#define ARG_MACRO_6(MACRO, a, b, c, d, e, f, ...) MACRO(f)
+#define ARG_MACRO_7(MACRO, a, b, c, d, e, f, g, ...) MACRO(g)
+#define ARG_MACRO_8(MACRO, a, b, c, d, e, f, g, h, ...) MACRO(h)
+#define ARG_MACRO_9(MACRO, a, b, c, d, e, f, g, h, i, ...) MACRO(i)
+
+#define BEHEAD_1(a, ...) __VA_ARGS__
+#define BEHEAD_2(a, b, ...) __VA_ARGS__
+#define BEHEAD_3(a, b, c, ...) __VA_ARGS__
+#define BEHEAD_4(a, b, c, d, ...) __VA_ARGS__
+#define BEHEAD_5(a, b, c, d, e, ...) __VA_ARGS__
+#define BEHEAD_6(a, b, c, d, e, f, ...) __VA_ARGS__
+#define BEHEAD_7(a, b, c, d, e, f, g, ...) __VA_ARGS__
+#define BEHEAD_8(a, b, c, d, e, f, g, h, ...) __VA_ARGS__
+#define BEHEAD_9(a, b, c, d, e, f, g, h, i, ...) __VA_ARGS__
 
 /** Get number of arguments passed. */
-#define NARGS(...) ARG10(__VA_ARGS__ __VA_OPT__(, ) 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+#define NARGS(...) ARG_10(__VA_ARGS__ __VA_OPT__(, ) 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
 
 #define _IS_PAREN_PROBE(...) ~, 1
-#define _IS_PAREN_(x) ARG2(_IS_PAREN_PROBE x, 0)
+#define _IS_PAREN_(x) ARG_2(_IS_PAREN_PROBE x, 0)
 /** Check if argument `x` enclosed in parens (1) or not (0). */
 #define IS_PAREN(x) _IS_PAREN_(_IS_PAREN_PROBE x)
 
-#define _HAS_TOKENS(...) ARG2(__VA_OPT__(, 1), 0, 0)
+#define _HAS_TOKENS(...) ARG_2(__VA_OPT__(, 1), 0, 0)
 #define HAS_TOKENS(x) _HAS_TOKENS(x)
 
 #define _MAYBE_EXPAND_P0(x) x
@@ -82,23 +93,34 @@
 #define FE_7(WHAT, S, X, ...) WHAT(X) MAYBE_EXPAND(S) FE_6(WHAT, S, __VA_ARGS__)
 #define FE_8(WHAT, S, X, ...) WHAT(X) MAYBE_EXPAND(S) FE_7(WHAT, S, __VA_ARGS__)
 #define FE_9(WHAT, S, X, ...) WHAT(X) MAYBE_EXPAND(S) FE_8(WHAT, S, __VA_ARGS__)
-#define FOR_EACH_S(MACRO, S, ...) ARG10(__VA_ARGS__ __VA_OPT__(, ) FE_9, FE_8, FE_7, FE_6, FE_5, FE_4, FE_3, FE_2, FE_1, FE_0)(MACRO, S, __VA_ARGS__)
+#define FOR_EACH_S(MACRO, S, ...) ARG_10(__VA_ARGS__ __VA_OPT__(, ) FE_9, FE_8, FE_7, FE_6, FE_5, FE_4, FE_3, FE_2, FE_1, FE_0)(MACRO, S, __VA_ARGS__)
 /** Macro to run macro for each argument separated by comma. */
 #define FOR_EACH(MACRO, ...) FOR_EACH_S(MACRO, (, )__VA_OPT__(, ) __VA_ARGS__)
 
 #define _DEFAULT_0(d, t) d
 #define _DEFAULT_1(d, t) t
 /** Expand to `t` or if it's empty to `d`. */
-#define DEFAULT(d, t) CONCAT(_DEFAULT_, HAS_TOKENS(t))(d, t)
-#define DEFAULT_ARG1(d, ...) DEFAULT(d, ARG1(__VA_ARGS__))
-#define DEFAULT_ARG2(d, ...) DEFAULT(d, ARG2(__VA_ARGS__, ))
-#define DEFAULT_ARG3(d, ...) DEFAULT(d, ARG3(__VA_ARGS__, , ))
-#define DEFAULT_ARG4(d, ...) DEFAULT(d, ARG4(__VA_ARGS__, , , ))
-#define DEFAULT_ARG5(d, ...) DEFAULT(d, ARG5(__VA_ARGS__, , , , ))
-#define DEFAULT_ARG6(d, ...) DEFAULT(d, ARG6(__VA_ARGS__, , , , , ))
-#define DEFAULT_ARG7(d, ...) DEFAULT(d, ARG7(__VA_ARGS__, , , , , , ))
-#define DEFAULT_ARG8(d, ...) DEFAULT(d, ARG8(__VA_ARGS__, , , , , , , ))
-#define DEFAULT_ARG9(d, ...) DEFAULT(d, ARG9(__VA_ARGS__, , , , , , , , ))
+#define DEFAULT_COND(c, d, v) CONCAT(_DEFAULT_, HAS_TOKENS(c))(d, v)
+#define DEFAULT(d, t) DEFAULT_COND(t, d, t)
+#define DEFAULT_ARG_1(d, ...) DEFAULT(d, ARG_1(__VA_ARGS__))
+#define DEFAULT_ARG_2(d, ...) DEFAULT(d, ARG_2(__VA_ARGS__, ))
+#define DEFAULT_ARG_3(d, ...) DEFAULT(d, ARG_3(__VA_ARGS__, , ))
+#define DEFAULT_ARG_4(d, ...) DEFAULT(d, ARG_4(__VA_ARGS__, , , ))
+#define DEFAULT_ARG_5(d, ...) DEFAULT(d, ARG_5(__VA_ARGS__, , , , ))
+#define DEFAULT_ARG_6(d, ...) DEFAULT(d, ARG_6(__VA_ARGS__, , , , , ))
+#define DEFAULT_ARG_7(d, ...) DEFAULT(d, ARG_7(__VA_ARGS__, , , , , , ))
+#define DEFAULT_ARG_8(d, ...) DEFAULT(d, ARG_8(__VA_ARGS__, , , , , , , ))
+#define DEFAULT_ARG_9(d, ...) DEFAULT(d, ARG_9(__VA_ARGS__, , , , , , , , ))
+
+#define DEFAULT_ARG_MACRO_1(MACRO, d, ...) DEFAULT_COND(ARG_1(__VA_ARGS__), d, ARG_MACRO_1(MACRO, __VA_ARGS__))
+#define DEFAULT_ARG_MACRO_2(MACRO, d, ...) DEFAULT_COND(ARG_2(__VA_ARGS__, ), d, ARG_MACRO_2(MACRO, __VA_ARGS__, ))
+#define DEFAULT_ARG_MACRO_3(MACRO, d, ...) DEFAULT_COND(ARG_3(__VA_ARGS__, , ), d, ARG_MACRO_3(MACRO, __VA_ARGS__, , ))
+#define DEFAULT_ARG_MACRO_4(MACRO, d, ...) DEFAULT_COND(ARG_4(__VA_ARGS__, , , ), d, ARG_MACRO_4(MACRO, __VA_ARGS__, , , ))
+#define DEFAULT_ARG_MACRO_5(MACRO, d, ...) DEFAULT_COND(ARG_5(__VA_ARGS__, , , , ), d, ARG_MACRO_5(MACRO, __VA_ARGS__, , , , ))
+#define DEFAULT_ARG_MACRO_6(MACRO, d, ...) DEFAULT_COND(ARG_6(__VA_ARGS__, , , , , ), d, ARG_MACRO_6(MACRO, __VA_ARGS__, , , , , ))
+#define DEFAULT_ARG_MACRO_7(MACRO, d, ...) DEFAULT_COND(ARG_7(__VA_ARGS__, , , , , , ), d, ARG_MACRO_7(MACRO, __VA_ARGS__, , , , , , ))
+#define DEFAULT_ARG_MACRO_8(MACRO, d, ...) DEFAULT_COND(ARG_8(__VA_ARGS__, , , , , , , ), d, ARG_MACRO_8(MACRO, __VA_ARGS__, , , , , , , ))
+#define DEFAULT_ARG_MACRO_9(MACRO, d, ...) DEFAULT_COND(ARG_9(__VA_ARGS__, , , , , , , , ), d, ARG_MACRO_9(MACRO, __VA_ARGS__, , , , , , , , ))
 
 /** Macro that compares two values and returns minimal. */
 #define MIN(a, b) ({                 \

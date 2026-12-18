@@ -33,7 +33,7 @@ typedef struct cli_term_size {
 cli_term_size cli_get_term_size();
 
 int cli_prompt__confirm(const char *question, bool default_answer);
-#define cli_prompt_confirm(question, ...) cli_prompt__confirm((question), DEFAULT_ARG1(false, __VA_ARGS__))
+#define cli_prompt_confirm(question, ...) cli_prompt__confirm((question), DEFAULT_ARG_1(false, __VA_ARGS__))
 #define CLI_PROMPT_CONFIRM_NO -1
 #define CLI_PROMPT_CONFIRM_ERROR_IS_NOT_TTY -2
 #define CLI_PROMPT_CONFIRM_ERROR_INVALID_VALUE -3
