@@ -1,5 +1,5 @@
 /**
- * da.h - 0.3.2 - Public Domain - https://github.com/anion155/c-tools
+ * da.h - 0.4.0 - Public Domain - https://github.com/anion155/c-tools
  *
  * Dynamic Array utilities for c23.
  *
@@ -355,7 +355,7 @@
   typeof(*(da)) *_da_amn_ = (da);                                                                  \
   const typeof(*_da_amn_->data) *_items_damn_ = (new_items);                                       \
   size_t _new_count_ = (new_count);                                                                \
-  if (_new_count_) {                                                                               \
+  if (_items_damn_ && _new_count_) {                                                               \
     da_reserve(_da_amn_, _da_amn_->count + _new_count_);                                           \
     memcpy(_da_amn_->data + _da_amn_->count, _items_damn_, _new_count_ * sizeof(*_da_amn_->data)); \
     _da_amn_->count += _new_count_;                                                                \
@@ -587,7 +587,7 @@
   memcpy(_dc_a_, &_src_dca_, sizeof(*_dc_a_)); \
 })
 
-#define da_const_move(dc, src) ({      \
+#define da_const_move_to(dc, src) ({   \
   typeof(*(dc)) *_dcb_dc = (dc);       \
   typeof((src)) *_dcb_src = &(src);    \
   da_const_assign(_dcb_dc, *_dcb_src); \

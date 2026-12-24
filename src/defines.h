@@ -1,5 +1,5 @@
 /**
- * defines.h - 0.5.0 - Public Domain - https://github.com/anion155/c-tools
+ * defines.h - 0.5.1 - Public Domain - https://github.com/anion155/c-tools
  *
  * Preprocessor utilities for c.
  */
@@ -157,6 +157,18 @@
 /** Marks function parameter as printf format argument. */
 #  define PRINTF_FMT_PARAM
 #endif
+
+#define BLOCK_WITH_DEFER(init, id, free)         \
+  for (                                          \
+      typeof(init) id = (init), *_db_flag = &id; \
+      _db_flag;                                  \
+      (_db_flag = NULL, (free)))
+#define BLOCK_WRAP(header, block, ...) ({               \
+  DEFAULT_ARG_1(typeof(block), __VA_ARGS__)             \
+  result = {0};                                         \
+  header { memcpy(&result, (block), sizeof(result)); }; \
+  result;                                               \
+})
 
 #endif // DEFINES_H
 

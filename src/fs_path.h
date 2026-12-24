@@ -6,104 +6,84 @@
 #include <stdlib.h>
 #include <str.h>
 
-typedef struct Fs_Path {
-  String_Builder cstr;
-  String_View *const data;
-  size_t count;
-  size_t capacity;
-} Fs_Path;
+typedef struct Fs_Path Segmented_String_Fields() Fs_Path;
 
-#define fs_path_block(str, path_var)                              \
-  for (                                                           \
-      Fs_Path path_var = fs_path_parse(str), *_forb_ = &path_var; \
-      _forb_;                                                     \
-      ({                                                          \
-        _forb_ = NULL;                                            \
-        fs_path_free(&path_var);                                  \
-      }))
-#define fs_path_with_lvalue(Return_Type, block_header, block) ({ \
-  Return_Type result = {0};                                      \
-  block_header { result = block; };                              \
-  result;                                                        \
-})
-#define fs_path_with_path(block_header, block) ({   \
-  Fs_Path result = {0};                             \
-  block_header { fs_path_assign(&result, block); }; \
-  result;                                           \
-})
+#define BLOCK_WITH_DEFERRED_FS_PATH(str, id) BLOCK_WITH_DEFER(fs_path_parse(str), id, fs_path_free(&id))
 
-#define fs_path_const(strlit, ...)                                            \
-  {                                                                           \
-      .data = ((String_View[]){__VA_ARGS__}),                                 \
-      .capacity = sizeof((String_View[]){__VA_ARGS__}) / sizeof(String_View), \
-      .count = sizeof((String_View[]){__VA_ARGS__}) / sizeof(String_View),    \
-      .cstr = {.data = strlit, .capacity = sizeof(strlit) - 1, .count = sizeof(strlit) - 1}}
+#define fs_path_const(strlit, ...)                                                           \
+  {                                                                                          \
+    .buffer = {.data = strlit, .capacity = sizeof(strlit) - 1, .count = sizeof(strlit) - 1}, \
+    .segments = {                                                                            \
+        .data = ((String_Segment[]){__VA_ARGS__}),                                           \
+        .capacity = sizeof((String_Segment[]){__VA_ARGS__}) / sizeof(String_Segment),        \
+        .count = sizeof((String_Segment[]){__VA_ARGS__}) / sizeof(String_Segment)}           \
+  }
+void fs_path_reset(Fs_Path *path);
+void fs_path_trim_realloc(Fs_Path *path);
+void fs_path_free(Fs_Path *path);
+#define fs_path_destructor seg_str_destructor
 Fs_Path fs_path_clone(Fs_Path path);
-#define fs_path_free(path) ({ \
-  Fs_Path *_fpt_ = (path);    \
-  sb_free(&_fpt_->cstr);      \
-  da_free(_fpt_);             \
+#define fs_path_clone_and_modify(path, id, modify_expr) ({ \
+  Fs_Path id = fs_path_clone(path);                        \
+  (modify_expr);                                           \
+  id;                                                      \
 })
 void fs_path_assign(Fs_Path *dst, Fs_Path src);
-void fs_path_copy_to(Fs_Path *dst, Fs_Path src);
-void fs_path_move(Fs_Path *dst, Fs_Path *src);
-void fs_path_destructor(void *data);
-void fs_path_trim(Fs_Path *path);
+void fs_path_clone_to(Fs_Path *dst, Fs_Path src);
+void fs_path_move_to(Fs_Path *dst, Fs_Path *src);
 
-#define fs_path_copy_and_modify(path, id, modify_expr) ({ \
-  Fs_Path id = fs_path_clone(path);                       \
-  fs_path_assign(&id, modify_expr);                       \
-  id;                                                     \
+String_View fs_path_get(Fs_Path path, size_t index);
+String_View fs_path_first(Fs_Path path);
+String_View fs_path_last(Fs_Path path);
+
+/** "/(<segment>/)*\0" [{count = 0}, <segment>...] */
+static inline bool fs_path_is_absolute(Fs_Path path) { return path.segments.count && !path.segments.data[0].count; }
+/** "./(<segment>/)*\0" [] or [<segment>...] */
+static inline bool fs_path_is_relative(Fs_Path path) { return !path.segments.count ? path.buffer.count : path.segments.data[0].count; }
+/** NULL [] */
+static inline bool fs_path_is_uninit(Fs_Path path) { return !path.segments.count && !path.buffer.count; }
+/** "/\0" [{count = 0}] */
+static inline bool fs_path_is_root(Fs_Path path) { return path.segments.count == 1 && !path.segments.data[0].count; }
+
+extern const String_View fs_path_root;
+extern const String_View fs_path_current_dir;
+extern const String_View fs_path_parent_dir;
+extern const String_View fs_path_separator;
+
+void fs_path__append(Fs_Path *path, String_View file);
+void fs_path__parse_to(Fs_Path *path, String_View sv);
+#define fs_path_parse_to(path, sv) fs_path__parse_to((path), sv_from(sv))
+Fs_Path fs_path__parse(String_View sv);
+#define fs_path_parse(sv) fs_path__parse(sv_from(sv))
+
+ssize_t fs_path_append_file(Fs_Path *path, String_View file);
+ssize_t fs_path_append_files(Fs_Path *path, String_View *files, size_t count);
+ssize_t fs_path_append_path(Fs_Path *dst, Fs_Path src);
+#define _fs_path__append_p0(path, part) fs_path_append_path(path, part)
+#define _fs_path__append_p1(path, part) fs_path_append_file(path, sv_from(part))
+#define _fs_path_append(part) CONCAT(_fs_path__append_p, IS_PAREN(part))(_fpa_path, part)
+#define fs_path_append(path, ...) seg_str__modify( \
+    (path), _fpa_path,                             \
+    FOR_EACH(_fs_path_append, __VA_ARGS__))
+
+#define fs_path_join(...) ({              \
+  Fs_Path _fpj_res = {0};                 \
+  fs_path_append(&_fpj_res, __VA_ARGS__); \
+  _fpj_res;                               \
 })
 
-#define fs_path_is_absolute(path) ({     \
-  Fs_Path _fpia_ = (path);               \
-  _fpia_.count && !_fpia_.data[0].count; \
-})
-#define fs_path_is_relative(path) ({     \
-  Fs_Path _fpir_ = (path);               \
-  !_fpir_.count || _fpir_.data[0].count; \
-})
-#define fs_path_is_root(path) ({              \
-  Fs_Path _fpir_ = (path);                    \
-  _fpir_.count == 1 && !_fpir_.data[0].count; \
-})
+#define fs_path_append_root(path) fs_path__append(path, fs_path_root)
+#define fs_path_append_relative(path) fs_path__append(path, fs_path_current_dir)
+#define fs_path_pop(path) fs_path__append(path, fs_path_parent_dir)
 
-static const Fs_Path fs_path_absolute_root;
-static const Fs_Path fs_path_relative_root;
-
-void fs_path__append_file(Fs_Path *path, String_View file);
-#define fs_path_append_file(path, file) fs_path__append_file((path), sv_from(file))
-
-void fs_path_pop(Fs_Path *path);
-void fs_path_append_root(Fs_Path *path);
-void fs_path_append_many_n(Fs_Path *path, String_View *files, size_t n);
-#define fs_path_append_many(path, ...) VA_OPT(                                                                               \
-    fs_path_append_many_n((path), (String_View[]){__VA_ARGS__}, sizeof((String_View[]){__VA_ARGS__}) / sizeof(String_View)), \
-    NOOP(),                                                                                                                  \
-    __VA_ARGS__)
-void fs_path_append_path(Fs_Path *path, Fs_Path other);
-
-#define _fs_path_append_p0(path, other) fs_path_append_path(&_fpj_r, (other))
-#define _fs_path_append_p1(path, file) fs_path_append_file(path, file)
-#define fs_path_append(path, part) CONCAT(_fs_path_append_p, IS_PAREN(part))(path, part)
-
-Fs_Path fs_path__parse(String_View str);
-#define fs_path_parse(str) fs_path__parse(sv_from(str))
 #define _fs_path_from_p0(x) (x)             /* not parenthesized */
 #define _fs_path_from_p1(x) fs_path_parse x /* parenthesized     */
 #define fs_path_from(x) CONCAT(_fs_path_from_p, IS_PAREN(x))(x)
 
-#define _fs_path__join_p0(part) fs_path_append_path(&_fpj_r, (part));
-#define _fs_path__join_p1(part) fs_path_append_file
-#define fs_path__join(part) fs_path_append(&_fpj_r, part)
-#define fs_path_join(base, ...) ({        \
-  Fs_Path _fpj_r = {0};                   \
-  fs_path_append_path(&_fpj_r, (base));   \
-  (FOR_EACH(fs_path__join, __VA_ARGS__)); \
-  _fpj_r;                                 \
-})
-
+String_View fs_path_file_name(Fs_Path path);
+String_View fs_file_name_chop_extension(String_View *file_name);
+String_View fs_path_file_ext(Fs_Path path);
+Fs_Path fs_path_dir_name(Fs_Path path);
 typedef struct Fs_Parsed_File_Name {
   String_View dir_name;
   String_View file_name;
@@ -111,35 +91,28 @@ typedef struct Fs_Parsed_File_Name {
   String_View file_ext;
 } Fs_Parsed_File_Name;
 Fs_Parsed_File_Name fs_parse_file_name(Fs_Path path);
-String_View fs_path_file_name(Fs_Path path);
-String_View fs_file_name_chop_extension(String_View *file_name);
-String_View fs_path_file_ext(Fs_Path path);
-Fs_Path fs_path_dir_name(Fs_Path path);
 
-Fs_Path fs_path__set_file_name(Fs_Path path, String_View file_name);
+void fs_path__set_file_name(Fs_Path *path, String_View file_name);
 #define fs_path_set_file_name(path, file_name) fs_path__set_file_name((path), sv_from(file_name))
-#define fs_path_rename(path, id, modify_expr) ({ \
-  Fs_Path _fpr_p = (path);                       \
-  String_View id = fs_path_file_name(_fpr_p);    \
-  id = modify_expr;                              \
-  fs_path__set_file_name(_fpr_p, id);            \
+#define fs_path_rename(path, id, modify_expr) ({               \
+  Fs_Path *_fpr_path = (path);                                 \
+  String id##_str = string_dup(fs_path_file_name(*_fpr_path)); \
+  String_View id = sv_from_like(id##_str);                     \
+  modify_expr;                                                 \
+  fs_path__set_file_name(_fpr_path, id);                       \
+  string_free(&id##_str);                                      \
 })
-#define fs_path_copy_and_rename(path, id, modify_expr) fs_path_copy_and_modify(path, _fpcar, fs_path_rename(_fpcar, id, modify_expr))
-#define fs_path_append_ext(path, extn) ({                                                                   \
-  Fs_Path _fpae_path = (path);                                                                              \
-  String_Builder _fpae_sb = {0};                                                                            \
-  String_View _fpae_extn = sv_from(extn);                                                                   \
-  Fs_Path _fpae_renamed = fs_path_rename(_fpae_path, _fpae, ({                                              \
-                                           sb_append_sv(&_fpae_sb, _fpae);                                  \
-                                           if (!sv_starts_with(_fpae_extn, ".")) sb_append(&_fpae_sb, '.'); \
-                                           sb_append_sv(&_fpae_sb, _fpae_extn);                             \
-                                           sv_from_like(_fpae_sb);                                          \
-                                         }));                                                               \
-  sb_free(&_fpae_sb);                                                                                       \
-  fs_path_assign(&_fpae_path, _fpae_renamed);                                                               \
-  _fpae_path;                                                                                               \
+#define fs_path_append_ext(path, ext) ({                                                  \
+  String_Builder _fpae_sb = {0};                                                          \
+  String_View _fpae_extn = (ext);                                                         \
+  fs_path_rename(path, _fpae, ({                                                          \
+                   sb_append_sv(&_fpae_sb, _fpae);                                        \
+                   if (!sv_starts_with(_fpae_extn, ".")) sb_append(&_fpae_sb, '.');       \
+                   sb_append_sv(&_fpae_sb, _fpae_extn);                                   \
+                   _fpae = (String_View){.data = _fpae_sb.data, .count = _fpae_sb.count}; \
+                 }));                                                                     \
+  sb_free(&_fpae_sb);                                                                     \
 })
-#define fs_path_copy_and_append_ext(path, extn) fs_path_copy_and_modify(path, _fpcaae, fs_path_append_ext(_fpcaae, extn))
 
 #endif // FS_PATH_H
 
@@ -150,147 +123,146 @@ Fs_Path fs_path__set_file_name(Fs_Path path, String_View file_name);
 
 #include <str.h>
 
-static const Fs_Path fs_path_absolute_root = fs_path_const("/", sv_from_parts(NULL, 0));
-static const Fs_Path fs_path_relative_root = fs_path_const(".");
+const String_View fs_path_root = {0};
+const String_View fs_path_current_dir = svlit_from_strlit(".");
+const String_View fs_path_parent_dir = svlit_from_strlit("..");
+const String_View fs_path_separator = svlit_from_strlit("/");
 
-constexpr String fs_path__current_dir = string_from_strlit(".");
-constexpr String fs_path__parent_dir = string_from_strlit("..");
+#pragma push_macro("SEG_STR_SEPARATOR_STRLIT")
+#undef SEG_STR_SEPARATOR_STRLIT
+#define SEG_STR_SEPARATOR_STRLIT fs_path_separator.data
+#pragma push_macro("SEG_STR_SEPARATOR_COUNT")
+#undef SEG_STR_SEPARATOR_COUNT
+#define SEG_STR_SEPARATOR_COUNT fs_path_separator.count
+#pragma push_macro("SEG_STR_SEPARATOR_SV")
+#undef SEG_STR_SEPARATOR_SV
+#define SEG_STR_SEPARATOR_SV fs_path_separator
+#pragma push_macro("SEG_STR_APPEND")
+#undef SEG_STR_APPEND
+#define SEG_STR_APPEND fs_path__append
+#pragma push_macro("SEG_STR_PARSE_TO")
+#undef SEG_STR_PARSE_TO
+#define SEG_STR_PARSE_TO fs_path__parse_to
 
-#define fs_path__with_sync(_path)                                         \
-  for (                                                                   \
-      Fs_Path *_fpws_ = (_path), **_forp_ = &_fpws_;                      \
-      _forp_;                                                             \
-      _forp_ = NULL)                                                      \
-    for (                                                                 \
-        const char *orig_cstr = _fpws_->cstr.data, **_forc_ = &orig_cstr; \
-        _forc_;                                                           \
-        ({                                                                \
-          _forc_ = NULL;                                                  \
-          sb_append_null(&_fpws_->cstr);                                  \
-          fs_path__resync(_fpws_, orig_cstr);                             \
-        }))
+void fs_path_reset(Fs_Path *path) { seg_str_reset(path); }
+void fs_path_trim_realloc(Fs_Path *path) { seg_str_trim_realloc(path); }
+void fs_path_free(Fs_Path *path) { seg_str_free(path); }
+Fs_Path fs_path_clone(Fs_Path path) { return seg_str_clone_and_modify(path, cloned, sb_append_null(&cloned.buffer)); }
+void fs_path_assign(Fs_Path *dst, Fs_Path src) { seg_str_assign(dst, src); }
+void fs_path_clone_to(Fs_Path *dst, Fs_Path src) { fs_path_assign(dst, fs_path_clone(src)); }
+void fs_path_move_to(Fs_Path *dst, Fs_Path *src) { seg_str_move_to(dst, src); }
 
-void fs_path__resync(Fs_Path *path, const char *orig_cstr) {
-  if (path->cstr.data == orig_cstr) return;
-  for (size_t index = 0; index < path->count; index += 1) {
-    String_View *sv = path->data + index;
-    if (!sv->data) continue;
-    sv->data = path->cstr.data + (sv->data - orig_cstr);
-  }
-}
+String_View fs_path_get(Fs_Path path, size_t index) { return seg_str_get(path, index); }
+String_View fs_path_first(Fs_Path path) { return seg_str_first(path); }
+String_View fs_path_last(Fs_Path path) { return seg_str_last(path); }
 
-Fs_Path fs_path_clone(Fs_Path path) {
-  Fs_Path result = {0};
-  fs_path_append_path(&result, path);
-  return result;
-}
-
-void fs_path_assign(Fs_Path *dst, Fs_Path src) {
-  ASSERT(dst && !dst->data);
-  memcpy(dst, &src, sizeof(Fs_Path));
-}
-
-void fs_path_copy_to(Fs_Path *dst, Fs_Path src) {
-  fs_path_assign(dst, fs_path_clone(src));
-}
-
-void fs_path_move(Fs_Path *dst, Fs_Path *src) {
-  ASSERT(dst && !dst->data);
-  memcpy(dst, src, sizeof(Fs_Path));
-  *da__reassign(src) = NULL;
-  src->count = 0;
-  src->capacity = 0;
-  *da__reassign(&src->cstr) = NULL;
-  src->cstr.count = 0;
-  src->cstr.capacity = 0;
-}
-
-void fs_path_destructor(void *data) {
-  Fs_Path *path = data;
-  fs_path_free(path);
-}
-
-void fs_path_trim(Fs_Path *path) {
-  fs_path__with_sync(path) NOOP();
-  da_trim_realloc(path);
-}
-
-void fs_path__append_file(Fs_Path *path, String_View file) {
-  if (!file.count) return;
-  if (sv_find_right_char(file, '/') != 0) {
-    Fs_Path other = fs_path_parse(file);
-    fs_path_append_path(path, other);
-    fs_path_free(&other);
+void fs_path__append(Fs_Path *path, String_View file) {
+  if (!file.count) {
+    if (!file.data) {
+      fs_path_reset(path);
+      sb_append(&path->buffer, '/');
+      sb_append_null(&path->buffer);
+      da_append(&path->segments, ((String_Segment){.index = 0, .count = 0}));
+    }
     return;
   }
-  if (sv_eq(file, fs_path__current_dir)) return;
-  if (sv_eq(file, fs_path__parent_dir) && path->count) {
-    if (fs_path_is_root(*path)) return;
-    String_View last = da_last(*path);
-    if (!sv_eq(last, fs_path__parent_dir)) {
-      path->cstr.count -= last.count;
-      path->count -= 1;
-      if (path->count && !fs_path_is_root(*path)) path->cstr.count -= 1;
-      path->cstr.data[path->cstr.count] = '\0';
-      return;
+  if (sv_eq(file, fs_path_current_dir)) {
+    if (fs_path_is_uninit(*path)) {
+      sb_append(&path->buffer, '.', '/');
+      sb_append_null(&path->buffer);
+    }
+    return;
+  }
+  if (sv_eq(file, fs_path_parent_dir)) {
+    if (path->segments.count) {
+      if (fs_path_is_root(*path)) return;
+      String_View last = seg_str_last(*path);
+      if (!sv_eq(last, fs_path_parent_dir)) {
+        path->buffer.count -= last.count;
+        path->segments.count -= 1;
+        if (path->segments.count && !fs_path_is_root(*path)) path->buffer.count -= 1;
+        sb_append_null(&path->buffer);
+        return;
+      }
+    } else if (fs_path_is_relative(*path)) {
+      path->buffer.count = 0;
     }
   }
-  size_t start;
-  fs_path__with_sync(path) {
-    if (path->count && !fs_path_is_root(*path)) sb_append(&path->cstr, '/');
-    start = path->cstr.count;
-    sb_append_sv(&path->cstr, file);
+  if (fs_path_is_uninit(*path)) {
+    if (!sv_eq(file, fs_path_parent_dir)) sb_append(&path->buffer, '.', '/');
+  } else if (path->segments.count && !fs_path_is_root(*path)) {
+    sb_append(&path->buffer, '/');
   }
-  da_append(path, sv_from_parts(path->cstr.data + start, file.count));
+  String_Segment segment = {.index = path->buffer.count, .count = file.count};
+  sb_append_sv(&path->buffer, file);
+  sb_append_null(&path->buffer);
+  da_append(&path->segments, segment);
 }
 
-void fs_path_pop(Fs_Path *path) {
-  fs_path__append_file(path, sv_from_like(fs_path__parent_dir));
+void fs_path__parse_to(Fs_Path *path, String_View sv) {
+  if (sv.count && sv.data[0] == '/') fs_path_append_root(path);
+  seg_str__parse_to(path, sv);
 }
 
-void fs_path_append_root(Fs_Path *path) {
-  path->count = 0;
-  path->cstr.count = 0;
-  sb_append(&path->cstr, '/');
-  sb_append_null(&path->cstr);
-  da_append(path, sv_from_parts(path->cstr.data, 0));
-}
-
-void fs_path_append_many_n(Fs_Path *path, String_View *files, size_t n) {
-  for (size_t index = 0; index < n; index += 1) {
-    if (!files[index].count) continue;
-    fs_path__append_file(path, files[index]);
-  }
-}
-
-void fs_path_append_path(Fs_Path *path, Fs_Path other) {
-  if (fs_path_is_absolute(other)) fs_path_append_root(path);
-  fs_path_append_many_n(path, other.data, other.count);
-}
-
-Fs_Path fs_path__parse(String_View str) {
+Fs_Path fs_path__parse(String_View sv) {
   Fs_Path path = {0};
-  if (str.count && *str.data == '/') fs_path_append_root(&path);
-  String_View start = sv_from_like(str);
-  for (String_View it = sv_from_like(str); it.count; sv_chop_left(&it)) {
-    if (*it.data != '/') continue;
-    size_t count = it.data - start.data;
-    if (count) fs_path__append_file(&path, sv_from_parts(start.data, count));
-    start = sv_from_parts(it.data + 1, it.count - 1);
-  }
-  if (start.count) fs_path__append_file(&path, start);
+  fs_path__parse_to(&path, sv);
   return path;
 }
 
+ssize_t fs_path_append_file(Fs_Path *path, String_View file) {
+  return seg_str_append(path, file);
+}
+ssize_t fs_path_append_files(Fs_Path *path, String_View *files, size_t count) {
+  return seg_str_append_many_n(path, files, count);
+}
+ssize_t fs_path_append_path(Fs_Path *dst, Fs_Path src) {
+  if (fs_path_is_absolute(src)) fs_path_append_root(dst);
+  return seg_str_append_seg_str(dst, src);
+}
+
+String_View fs_path_file_name(Fs_Path path) {
+  if (!path.segments.count) return sv_from_parts(NULL, 0);
+  return fs_path_last(path);
+}
+String_View fs_file_name_chop_extension(String_View *file_name) {
+  String_View ext = sv_chop_right_by_char_delim(file_name, '.');
+  if (ext.data == NULL) return sv_from_parts(NULL, 0);
+  if (ext.data - file_name->data == 1) {
+    file_name->count += ext.count + 1;
+    return sv_from_parts(NULL, 0);
+  }
+  return ext;
+}
+String_View fs_path_file_ext(Fs_Path path) {
+  String_View file_name = fs_path_file_name(path);
+  if (!file_name.count) return sv_from_parts(NULL, 0);
+  return fs_file_name_chop_extension(&file_name);
+}
+Fs_Path fs_path_dir_name(Fs_Path path) {
+  if (!path.segments.count) {
+    Fs_Path result = {0};
+    fs_path_append_relative(&result);
+    return result;
+  }
+  if (fs_path_is_root(path)) {
+    Fs_Path result = {0};
+    fs_path_append_root(&result);
+    return result;
+  }
+  Fs_Path result = fs_path_clone(path);
+  fs_path_pop(&result);
+  return result;
+}
 Fs_Parsed_File_Name fs_parse_file_name(Fs_Path path) {
   Fs_Parsed_File_Name file = {0};
-  if (!path.count) {
+  if (!path.segments.count) {
     file.dir_name = sv_from_strlit(".");
   } else if (fs_path_is_root(path)) {
     file.dir_name = sv_from_strlit("/");
   } else {
-    file.file_name = path.data[path.count - 1];
-    file.dir_name = sv_from_parts(path.cstr.data, file.file_name.data - path.cstr.data);
+    file.file_name = fs_path_last(path);
+    file.dir_name = sv_from_parts(path.buffer.data, file.file_name.data - path.buffer.data);
     file.file_stem = file.file_name;
     file.file_ext = sv_chop_right_by_char_delim(&file.file_stem, '.');
     if (file.file_ext.data == NULL) {
@@ -304,41 +276,16 @@ Fs_Parsed_File_Name fs_parse_file_name(Fs_Path path) {
   return file;
 }
 
-String_View fs_path_file_name(Fs_Path path) {
-  if (!path.count || fs_path_is_root(path)) return sv_from_parts(NULL, 0);
-  return path.data[path.count - 1];
+void fs_path__set_file_name(Fs_Path *path, String_View file_name) {
+  fs_path_pop(path);
+  fs_path_append_file(path, file_name);
 }
 
-String_View fs_file_name_chop_extension(String_View *file_name) {
-  String_View ext = sv_chop_right_by_char_delim(file_name, '.');
-  if (ext.data == NULL) return sv_from_parts(NULL, 0);
-  if (ext.data - file_name->data == 1) return sv_from_parts(NULL, 0);
-  return ext;
-}
-
-String_View fs_path_file_ext(Fs_Path path) {
-  String_View file_name = fs_path_file_name(path);
-  if (!file_name.count) return sv_from_parts(NULL, 0);
-  return fs_file_name_chop_extension(&file_name);
-}
-
-Fs_Path fs_path_dir_name(Fs_Path path) {
-  if (!path.count) return fs_path_relative_root;
-  if (fs_path_is_root(path)) {
-    Fs_Path result = {0};
-    fs_path_append_root(&result);
-    return result;
-  }
-  Fs_Path result = fs_path_clone(path);
-  fs_path_pop(&result);
-  return result;
-}
-
-Fs_Path fs_path__set_file_name(Fs_Path path, String_View file_name) {
-  fs_path__append_file(&path, sv_from_like(fs_path__parent_dir));
-  fs_path__append_file(&path, file_name);
-  return path;
-}
+#pragma pop_macro("SEG_STR_SEPARATOR_STRLIT")
+#pragma pop_macro("SEG_STR_SEPARATOR_COUNT")
+#pragma pop_macro("SEG_STR_SEPARATOR_SV")
+#pragma pop_macro("SEG_STR_APPEND")
+#pragma pop_macro("SEG_STR_PARSE_TO")
 
 #endif // FS_PATH_IMPL_C
 

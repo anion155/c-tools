@@ -1,62 +1,52 @@
 #define FLOATS_IGNORE_F16_WARNINGS
+#define C_TOOLS_FS_PATH
+#define C_TOOLS_IMPL
+#include "c_tools.h"
 
-#include <da.h>
-#define STR_IMPL
-#include "str.h"
-#define STR_UTF_IMPL
-#include "str_utf.h"
-#define STR_NUMBERS_IMPL
-#include "abort.h"
-#include "str_numbers.h"
-#define RC_IMPL
-#include "rc.h"
-#define FS_IMPL
-#include "fs.h"
-#define CLI_ARGS_IMPL
-#include "cli_args.h"
-
-static void show(const char *label, Fs_Path path) {
-  printf("%-10s %-22s %zu segments: [", label, path.cstr.data, path.count);
-  for (size_t index = 0; index < path.count; index += 1) {
-    if (index) printf(", ");
-    printf("'" SV_FMT "'", sv_fmt_arg(path.data[index]));
+void print_path(const char *label, const char *expected, Fs_Path path) {
+  printf("%-10s(%-22s): '%s' [", label, expected, path.buffer.data);
+  seg_str_foreach(path, segment) {
+    if (segment_index) printf(", ");
+    printf("'" SV_FMT "'", sv_fmt_arg(segment));
   }
-  printf("]\n");
+  printf("]");
+  printf(" aeur: %d%d%d%d", fs_path_is_absolute(path), fs_path_is_relative(path), fs_path_is_uninit(path), fs_path_is_root(path));
+  printf("\n");
 }
 
+void parse_test(const char *label, const char *source) {
+  Fs_Path path = fs_path_parse(source);
+  print_path(label, source, path);
+  fs_path_free(&path);
+}
+
+#define join_test(label, expected, ...) ({  \
+  Fs_Path path = fs_path_join(__VA_ARGS__); \
+  print_path((label), (expected), path);    \
+  fs_path_free(&path);                      \
+})
+
 int main(void) {
-  Fs_Path cwd = fs_path_parse("/home/user/project");
-  Fs_Path rel = fs_path_parse("../lib//./foo.c");
-  Fs_Path abs = fs_path_parse("/etc/../usr/bin");
-  Fs_Path up = fs_path_parse("../../..");
   Fs_Path none = {0};
 
-  show("cwd", cwd);
-  show("rel", rel);
-  show("abs", abs);
-  show("up", up);
-  show("none", none);
+  parse_test("prj", "/home/user/project");
+  parse_test("rel", "../lib//./foo.c");
+  parse_test("abs", "/etc/../usr/bin");
+  parse_test("root", "/");
+  parse_test("cwd", ".");
+  parse_test("up", "../../..");
+  parse_test("emp_seg", "/a//b/");
+  parse_test("ext_cwd", "a/..");
+  parse_test("ex2_cwd", "a/../..");
+  parse_test("ext_root", "/..");
+  parse_test("ext_rel", "./..");
+  print_path("none", "", none);
   printf("\n");
 
-  Fs_Path a = fs_path_join(cwd, rel);   // /home/user/lib/foo.c
-  Fs_Path b = fs_path_join(cwd, abs);   // /usr/bin (absolute replaces base)
-  Fs_Path c = fs_path_join(cwd, up);    // /
-  Fs_Path d = fs_path_join(none, none); // .
-
-  show("cwd+rel", a);
-  show("cwd+abs", b);
-  show("cwd+up", c);
-  show("empty", d);
+  join_test("prj+rel", "/home/user/lib/foo.c", ("/home/user/project"), ("../lib/foo.c"));
+  join_test("prj+abs", "/usr/bin", ("/home/user/project"), ("/usr/bin"));
+  join_test("prj+up", "/", ("/home/user/project"), ("../../.."));
+  join_test("prj+up", "../", ("a/../.."), ("../../.."));
+  join_test("empty", "(null)", none, none);
   printf("\n");
-
-  printf("a absolute? %d, d relative? %d\n", fs_path_is_absolute(a), fs_path_is_relative(d));
-
-  fs_path_free(&cwd);
-  fs_path_free(&rel);
-  fs_path_free(&abs);
-  fs_path_free(&up);
-  fs_path_free(&a);
-  fs_path_free(&b);
-  fs_path_free(&c);
-  fs_path_free(&d);
 }

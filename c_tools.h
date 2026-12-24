@@ -356,6 +356,18 @@
 #  define PRINTF_FMT_PARAM
 #endif
 
+#define BLOCK_WITH_DEFER(init, id, free)         \
+  for (                                          \
+      typeof(init) id = (init), *_db_flag = &id; \
+      _db_flag;                                  \
+      (_db_flag = NULL, (free)))
+#define BLOCK_WRAP(header, block, ...) ({               \
+  DEFAULT_ARG_1(typeof(block), __VA_ARGS__)             \
+  result = {0};                                         \
+  header { memcpy(&result, (block), sizeof(result)); }; \
+  result;                                               \
+})
+
 #endif // DEFINES_H
 #endif // C_TOOLS_DEFINES
 
@@ -804,7 +816,7 @@ int cli_prompt__confirm(const char *question, bool default_answer) {
   typeof(*(da)) *_da_amn_ = (da);                                                                  \
   const typeof(*_da_amn_->data) *_items_damn_ = (new_items);                                       \
   size_t _new_count_ = (new_count);                                                                \
-  if (_new_count_) {                                                                               \
+  if (_items_damn_ && _new_count_) {                                                               \
     da_reserve(_da_amn_, _da_amn_->count + _new_count_);                                           \
     memcpy(_da_amn_->data + _da_amn_->count, _items_damn_, _new_count_ * sizeof(*_da_amn_->data)); \
     _da_amn_->count += _new_count_;                                                                \
@@ -1036,7 +1048,7 @@ int cli_prompt__confirm(const char *question, bool default_answer) {
   memcpy(_dc_a_, &_src_dca_, sizeof(*_dc_a_)); \
 })
 
-#define da_const_move(dc, src) ({      \
+#define da_const_move_to(dc, src) ({   \
   typeof(*(dc)) *_dcb_dc = (dc);       \
   typeof((src)) *_dcb_src = &(src);    \
   da_const_assign(_dcb_dc, *_dcb_src); \
@@ -1127,9 +1139,19 @@ String_Builder *sb_null_terminate(String_Builder *sb);
  * Appends a single character.
  * Returns number of characters added.
  */
-#define sb_append(sb, ...) ({                                                                            \
-  if (sb) da_append_many_n(sb, ((char[]){__VA_ARGS__}), (sizeof((char[]){__VA_ARGS__}) / sizeof(char))); \
-  sizeof((char[]){__VA_ARGS__}) / sizeof(char);                                                          \
+#define sb_append(sb, ...) ({                                                   \
+  String_Builder *_sa_sb = (sb);                                                \
+  size_t _sa_count = sizeof((char[]){__VA_ARGS__}) / sizeof(char);              \
+  switch (_sa_count) {                                                          \
+    case 0: break;                                                              \
+    case 1:                                                                     \
+      if (_sa_sb) da_append(_sa_sb, ARG_1(__VA_ARGS__));                        \
+      break;                                                                    \
+    default:                                                                    \
+      if (_sa_sb) da_append_many_n(_sa_sb, ((char[]){__VA_ARGS__}), _sa_count); \
+      break;                                                                    \
+  }                                                                             \
+  _sa_count;                                                                    \
 })
 /** Appends `separator` string if `sb` isn't already ends with it. */
 #define sb_append_separator(sb, separator) ({                                                \
@@ -1142,8 +1164,15 @@ String_Builder *sb_null_terminate(String_Builder *sb);
  * Returns number of characters added.
  */
 static inline size_t sb_append_buf(String_Builder *sb, const char *buffer, size_t count) {
-  if (sb) da_append_many_n(sb, buffer, count);
-  return count;
+  switch (count) {
+    case 0: return 0;
+    case 1:
+      if (sb) da_append(sb, buffer[0]);
+      return 1;
+    default:
+      if (sb) da_append_many_n(sb, buffer, count);
+      return count;
+  }
 }
 /**
  * Appends formatted string, va_list argument version.
@@ -1194,10 +1223,8 @@ static inline size_t sb_append_repeat(String_Builder *sb, char character, size_t
  */
 static inline size_t sb_append_null(String_Builder *sb) {
   if (!sb) return 0;
-  if (sb->capacity <= sb->count || sb->data[sb->count] != '\0') {
-    da_append(sb, '\0');
-    sb->count -= 1;
-  }
+  da_reserve(sb, sb->count + 1);
+  sb->data[sb->count] = '\0';
   return 0;
 }
 size_t sb__append_pad_align(String_Builder *sb, size_t size, char filler);
@@ -1320,7 +1347,7 @@ static inline void string__assign(String *dst, String_View src) {
 /** Assign `src` to `dst`, `dst` must be empty. */
 #define string_assign(dst, src) string__assign((dst), sv_from(src))
 /** Copy `src` to `dst`, `dst` must be empty. */
-#define string_copy_to(dst, src) string__assign((dst), sv_from_like(string_dup(src)))
+#define string_clone_to(dst, src) string__assign((dst), sv_from_like(string_dup(src)))
 /** Frees the heap allocation backing `str` and zeroes out the struct. */
 #define string_free(str) da_const_free((str))
 
@@ -1580,6 +1607,181 @@ String_View sv_chop_right_by_sv(String_View *sv, String_View delimeter);
 /** Expands to `(str), (sizeof(str) - 1)` for use with `write`. */
 #define sv_wrt_lit(str) (str), (sizeof(str) - 1)
 
+typedef struct String_Segment {
+  size_t index;
+  size_t count;
+} String_Segment;
+#define Segmented_String_Fields()              \
+  {                                            \
+    String_Builder buffer;                     \
+    struct Da_Fields(String_Segment) segments; \
+  }
+typedef struct Segmented_String Segmented_String_Fields() Segmented_String;
+#define seg_str_reset(ss) ({     \
+  typeof(*(ss)) *_ssa_ss = (ss); \
+  _ssa_ss->buffer.count = 0;     \
+  _ssa_ss->segments.count = 0;   \
+})
+#define seg_str_trim_realloc(ss) ({    \
+  typeof(*(ss)) *_ssf_ss = (ss);       \
+  da_trim_realloc(&_ssf_ss->buffer);   \
+  da_trim_realloc(&_ssf_ss->segments); \
+})
+#define seg_str_free(ss) ({      \
+  typeof(*(ss)) *_ssf_ss = (ss); \
+  da_free(&_ssf_ss->buffer);     \
+  da_free(&_ssf_ss->segments);   \
+})
+void seg_str_destructor(void *data);
+
+#define seg_str_clone(src) ({                                                                                   \
+  typeof((src)) *_ssc_src = &(src);                                                                             \
+  typeof((src)) _ssc_dst = {0};                                                                                 \
+  if (_ssc_src->buffer.count) {                                                                                 \
+    da_reserve(&_ssc_dst.buffer, _ssc_src->buffer.count);                                                       \
+    memcpy(_ssc_dst.buffer.data, _ssc_src->buffer.data, sizeof(char) * _ssc_src->buffer.count);                 \
+    _ssc_dst.buffer.count = _ssc_src->buffer.count;                                                             \
+  }                                                                                                             \
+  if (_ssc_src->segments.count) {                                                                               \
+    da_reserve(&_ssc_dst.segments, _ssc_src->segments.count);                                                   \
+    memcpy(_ssc_dst.segments.data, _ssc_src->segments.data, sizeof(String_Segment) * _ssc_src->segments.count); \
+    _ssc_dst.segments.count = _ssc_src->segments.count;                                                         \
+  }                                                                                                             \
+  _ssc_dst;                                                                                                     \
+})
+#define seg_str_assign(dst, src) ({                                       \
+  typeof(*(dst)) *_ssa_dst = (dst);                                       \
+  typeof(*(dst)) *_ssa_src = &(src);                                      \
+  ASSERT(_ssa_dst && !_ssa_dst->buffer.data && !_ssa_dst->segments.data); \
+  *da__reassign(&_ssa_dst->buffer) = _ssa_src->buffer.data;               \
+  _ssa_dst->buffer.count = _ssa_src->buffer.count;                        \
+  _ssa_dst->buffer.capacity = _ssa_src->buffer.capacity;                  \
+  *da__reassign(&_ssa_dst->segments) = _ssa_src->segments.data;           \
+  _ssa_dst->segments.count = _ssa_src->segments.count;                    \
+  _ssa_dst->segments.capacity = _ssa_src->segments.capacity;              \
+})
+#define seg_str_clone_to(dst, src) ({            \
+  typeof(*(dst)) _ssct_src = seg_str_clone(src); \
+  seg_str_assign(dst, _ssct_src);                \
+})
+#define seg_str_move_to(dst, src) ({         \
+  typeof(*(dst)) *_ssm_dst = (dst);          \
+  typeof(*(dst)) *_ssm_src = (src);          \
+  seg_str_assign(_ssm_dst, *_ssm_src);       \
+  *da__reassign(&_ssm_src->buffer) = NULL;   \
+  _ssm_src->buffer.count = 0;                \
+  _ssm_src->buffer.capacity = 0;             \
+  *da__reassign(&_ssm_src->segments) = NULL; \
+  _ssm_src->segments.count = 0;              \
+  _ssm_src->segments.capacity = 0;           \
+})
+
+#define seg_str_get(ss, _index) ({                                      \
+  typeof(ss) *_ssg_ss = &(ss);                                          \
+  size_t _ssg_i = (_index);                                             \
+  ASSERT(_ssg_i < _ssg_ss->segments.count);                             \
+  String_Segment _ssg_seg = _ssg_ss->segments.data[_ssg_i];             \
+  sv_from_parts(_ssg_ss->buffer.data + _ssg_seg.index, _ssg_seg.count); \
+})
+#define seg_str_first(ss) ({       \
+  typeof(ss) *_ssf_ss = &(ss);     \
+  ASSERT(_ssf_ss->segments.count); \
+  seg_str_get(*_ssf_ss, 0);        \
+})
+#define seg_str_last(ss) ({                           \
+  typeof(ss) *_ssl_ss = &(ss);                        \
+  ASSERT(_ssl_ss->segments.count);                    \
+  seg_str_get(*_ssl_ss, _ssl_ss->segments.count - 1); \
+})
+
+#define seg_str_foreach(ss, id)                                                                                                             \
+  for (typeof(ss) *_ssf_ss = &(ss), **_ssf_for1_flag = &_ssf_ss; _ssf_for1_flag; _ssf_for1_flag = NULL)                                     \
+    for (size_t id##_index = 0, id##_count = _ssf_ss->segments.count, *_ssf_for2_flag = &id##_index; _ssf_for2_flag; _ssf_for2_flag = NULL) \
+      for (String_View id; (id##_index < id##_count ? (id = seg_str_get(*_ssf_ss, id##_index), true) : false); id##_index += 1)
+
+#define SEG_STR_SEPARATOR_STRLIT " "
+#define SEG_STR_SEPARATOR_COUNT (sizeof(SEG_STR_SEPARATOR_STRLIT) - 1)
+#define SEG_STR_SEPARATOR_SV sv_from_parts(SEG_STR_SEPARATOR_STRLIT, SEG_STR_SEPARATOR_COUNT)
+
+#define seg_str__append(ss, sv) ({                                                                           \
+  if ((ss)->segments.count) sb_append_buf(&(ss)->buffer, SEG_STR_SEPARATOR_STRLIT, SEG_STR_SEPARATOR_COUNT); \
+  String_Segment _ss_a_seg = {.index = (ss)->buffer.count, .count = (sv).count};                             \
+  sb_append_buf(&(ss)->buffer, (sv).data, (sv).count);                                                       \
+  da_append(&(ss)->segments, _ss_a_seg);                                                                     \
+})
+#define SEG_STR_APPEND seg_str__append
+
+#define seg_str__parse_to(ss, sv) ({                                    \
+  while ((sv).count) {                                                  \
+    String_View _sspt_seg = sv_chop_by_sv(&(sv), SEG_STR_SEPARATOR_SV); \
+    if (!_sspt_seg.data) _sspt_seg.data = (sv).data - _sspt_seg.count;  \
+    SEG_STR_APPEND(ss, _sspt_seg);                                      \
+  }                                                                     \
+})
+#define SEG_STR_PARSE_TO seg_str__parse_to
+
+#define seg_str__modify(ss, id, modify) ({   \
+  typeof(*(ss)) *id = (ss);                  \
+  ssize_t _ssm_start = id->segments.count;   \
+  (modify);                                  \
+  (ssize_t) id->segments.count - _ssm_start; \
+})
+
+#define seg_str_append(ss, sv) seg_str__modify(                   \
+    (ss), _ssa_ss,                                                \
+    ({                                                            \
+      String_View _ssa_sv = sv_from(sv);                          \
+      if (sv_find_right_sv(_ssa_sv, SEG_STR_SEPARATOR_SV) != 0) { \
+        SEG_STR_PARSE_TO(_ssa_ss, _ssa_sv);                       \
+      } else {                                                    \
+        SEG_STR_APPEND(_ssa_ss, _ssa_sv);                         \
+      }                                                           \
+    }))
+#define seg_str_parse_to(ss, sv) seg_str__modify( \
+    (ss), _ssp_ss, ({                             \
+      String_View _ssp_sv = sv_from(sv);          \
+      SEG_STR_PARSE_TO(_ssp_ss, _ssp_sv);         \
+    }))
+#define seg_str_append_many_n(ss, items, count) seg_str__modify( \
+    (ss), _ssamn_ss,                                             \
+    ({                                                           \
+      String_View *_ssamn_items = (items);                       \
+      size_t _ssamn_count = (count);                             \
+      for (size_t index = 0; index < _ssamn_count; index += 1) { \
+        seg_str_append(_ssamn_ss, _ssamn_items[index]);          \
+      }                                                          \
+    }))
+#define seg_str_append_many(ss, ...) seg_str_append_many_n( \
+    ss,                                                     \
+    ((String_View[]){FOR_EACH(sv_from, __VA_ARGS__)}),      \
+    (sizeof((String_View[]){FOR_EACH(sv_from, __VA_ARGS__)}) / sizeof(String_View)))
+#define seg_str_append_seg_str(dst, src) seg_str__modify( \
+    (dst), _ssass_dst,                                    \
+    ({                                                    \
+      typeof((src)) *_ssass_src = &(src);                 \
+      seg_str_foreach(*_ssass_src, _ssass_seg) {          \
+        SEG_STR_APPEND(_ssass_dst, _ssass_seg);           \
+      }                                                   \
+    }))
+
+#define seg_str_pop(ss) ({                                                         \
+  typeof(*(ss)) *_ssp_ss = (ss);                                                   \
+  String_View _ssp_last = {0};                                                     \
+  if (_ssp_ss->segments.count) {                                                   \
+    _ssp_last = seg_str_last(*_ssp_ss);                                            \
+    _ssp_ss->buffer.count -= _ssp_last.count;                                      \
+    _ssp_ss->segments.count -= 1;                                                  \
+    if (_ssp_ss->segments.count) _ssp_ss->buffer.count -= SEG_STR_SEPARATOR_COUNT; \
+  }                                                                                \
+  _ssp_last;                                                                       \
+})
+
+#define seg_str_clone_and_modify(ss, id, modify_expr) ({ \
+  typeof((ss)) id = seg_str_clone(ss);                   \
+  (modify_expr);                                         \
+  id;                                                    \
+})
+
 #endif // STR_H
 
 #if defined(STR_IMPL) && !defined(STR_IMPL_C)
@@ -1673,12 +1875,14 @@ ssize_t sv__find_right_char(String_View sv, char character) {
 ssize_t sv__find_sv(String_View sv, String_View subsv) {
   if (sv.count < subsv.count) return sv.count;
   if (sv_eq(sv, subsv)) return 0;
+  if (subsv.count == 1) return sv__find_char(sv, subsv.data[0]);
   return sv_find_expr(sv, it, ((it_count - it_index) >= subsv.count) && memcmp(it, subsv.data, subsv.count) == 0);
 }
 
 ssize_t sv__find_right_sv(String_View sv, String_View subsv) {
   if (sv.count < subsv.count) return 0;
   if (sv_eq(sv, subsv)) return 1;
+  if (subsv.count == 1) return sv__find_right_char(sv, subsv.data[0]);
   return sv_find_right_expr(sv, it, ((it_count - it_index + 1) >= subsv.count) && memcmp(it, subsv.data, subsv.count) == 0);
 }
 
@@ -1803,6 +2007,11 @@ not_found:
   String_View error = {.data = NULL, .count = sv->count};
   sv->count = 0;
   return error;
+}
+
+void seg_str_destructor(void *data) {
+  Segmented_String *ss = data;
+  seg_str_free(ss);
 }
 
 #endif // STR_IMPL_C
@@ -3730,104 +3939,84 @@ __attribute__((used, noinline, visibility("default"))) _Float16 ___floatuntihf(_
 
 #include <stdlib.h>
 
-typedef struct Fs_Path {
-  String_Builder cstr;
-  String_View *const data;
-  size_t count;
-  size_t capacity;
-} Fs_Path;
+typedef struct Fs_Path Segmented_String_Fields() Fs_Path;
 
-#define fs_path_block(str, path_var)                              \
-  for (                                                           \
-      Fs_Path path_var = fs_path_parse(str), *_forb_ = &path_var; \
-      _forb_;                                                     \
-      ({                                                          \
-        _forb_ = NULL;                                            \
-        fs_path_free(&path_var);                                  \
-      }))
-#define fs_path_with_lvalue(Return_Type, block_header, block) ({ \
-  Return_Type result = {0};                                      \
-  block_header { result = block; };                              \
-  result;                                                        \
-})
-#define fs_path_with_path(block_header, block) ({   \
-  Fs_Path result = {0};                             \
-  block_header { fs_path_assign(&result, block); }; \
-  result;                                           \
-})
+#define BLOCK_WITH_DEFERRED_FS_PATH(str, id) BLOCK_WITH_DEFER(fs_path_parse(str), id, fs_path_free(&id))
 
-#define fs_path_const(strlit, ...)                                            \
-  {                                                                           \
-      .data = ((String_View[]){__VA_ARGS__}),                                 \
-      .capacity = sizeof((String_View[]){__VA_ARGS__}) / sizeof(String_View), \
-      .count = sizeof((String_View[]){__VA_ARGS__}) / sizeof(String_View),    \
-      .cstr = {.data = strlit, .capacity = sizeof(strlit) - 1, .count = sizeof(strlit) - 1}}
+#define fs_path_const(strlit, ...)                                                           \
+  {                                                                                          \
+    .buffer = {.data = strlit, .capacity = sizeof(strlit) - 1, .count = sizeof(strlit) - 1}, \
+    .segments = {                                                                            \
+        .data = ((String_Segment[]){__VA_ARGS__}),                                           \
+        .capacity = sizeof((String_Segment[]){__VA_ARGS__}) / sizeof(String_Segment),        \
+        .count = sizeof((String_Segment[]){__VA_ARGS__}) / sizeof(String_Segment)}           \
+  }
+void fs_path_reset(Fs_Path *path);
+void fs_path_trim_realloc(Fs_Path *path);
+void fs_path_free(Fs_Path *path);
+#define fs_path_destructor seg_str_destructor
 Fs_Path fs_path_clone(Fs_Path path);
-#define fs_path_free(path) ({ \
-  Fs_Path *_fpt_ = (path);    \
-  sb_free(&_fpt_->cstr);      \
-  da_free(_fpt_);             \
+#define fs_path_clone_and_modify(path, id, modify_expr) ({ \
+  Fs_Path id = fs_path_clone(path);                        \
+  (modify_expr);                                           \
+  id;                                                      \
 })
 void fs_path_assign(Fs_Path *dst, Fs_Path src);
-void fs_path_copy_to(Fs_Path *dst, Fs_Path src);
-void fs_path_move(Fs_Path *dst, Fs_Path *src);
-void fs_path_destructor(void *data);
-void fs_path_trim(Fs_Path *path);
+void fs_path_clone_to(Fs_Path *dst, Fs_Path src);
+void fs_path_move_to(Fs_Path *dst, Fs_Path *src);
 
-#define fs_path_copy_and_modify(path, id, modify_expr) ({ \
-  Fs_Path id = fs_path_clone(path);                       \
-  fs_path_assign(&id, modify_expr);                       \
-  id;                                                     \
+String_View fs_path_get(Fs_Path path, size_t index);
+String_View fs_path_first(Fs_Path path);
+String_View fs_path_last(Fs_Path path);
+
+/** "/(<segment>/)*\0" [{count = 0}, <segment>...] */
+static inline bool fs_path_is_absolute(Fs_Path path) { return path.segments.count && !path.segments.data[0].count; }
+/** "./(<segment>/)*\0" [] or [<segment>...] */
+static inline bool fs_path_is_relative(Fs_Path path) { return !path.segments.count ? path.buffer.count : path.segments.data[0].count; }
+/** NULL [] */
+static inline bool fs_path_is_uninit(Fs_Path path) { return !path.segments.count && !path.buffer.count; }
+/** "/\0" [{count = 0}] */
+static inline bool fs_path_is_root(Fs_Path path) { return path.segments.count == 1 && !path.segments.data[0].count; }
+
+extern const String_View fs_path_root;
+extern const String_View fs_path_current_dir;
+extern const String_View fs_path_parent_dir;
+extern const String_View fs_path_separator;
+
+void fs_path__append(Fs_Path *path, String_View file);
+void fs_path__parse_to(Fs_Path *path, String_View sv);
+#define fs_path_parse_to(path, sv) fs_path__parse_to((path), sv_from(sv))
+Fs_Path fs_path__parse(String_View sv);
+#define fs_path_parse(sv) fs_path__parse(sv_from(sv))
+
+ssize_t fs_path_append_file(Fs_Path *path, String_View file);
+ssize_t fs_path_append_files(Fs_Path *path, String_View *files, size_t count);
+ssize_t fs_path_append_path(Fs_Path *dst, Fs_Path src);
+#define _fs_path__append_p0(path, part) fs_path_append_path(path, part)
+#define _fs_path__append_p1(path, part) fs_path_append_file(path, sv_from(part))
+#define _fs_path_append(part) CONCAT(_fs_path__append_p, IS_PAREN(part))(_fpa_path, part)
+#define fs_path_append(path, ...) seg_str__modify( \
+    (path), _fpa_path,                             \
+    FOR_EACH(_fs_path_append, __VA_ARGS__))
+
+#define fs_path_join(...) ({              \
+  Fs_Path _fpj_res = {0};                 \
+  fs_path_append(&_fpj_res, __VA_ARGS__); \
+  _fpj_res;                               \
 })
 
-#define fs_path_is_absolute(path) ({     \
-  Fs_Path _fpia_ = (path);               \
-  _fpia_.count && !_fpia_.data[0].count; \
-})
-#define fs_path_is_relative(path) ({     \
-  Fs_Path _fpir_ = (path);               \
-  !_fpir_.count || _fpir_.data[0].count; \
-})
-#define fs_path_is_root(path) ({              \
-  Fs_Path _fpir_ = (path);                    \
-  _fpir_.count == 1 && !_fpir_.data[0].count; \
-})
+#define fs_path_append_root(path) fs_path__append(path, fs_path_root)
+#define fs_path_append_relative(path) fs_path__append(path, fs_path_current_dir)
+#define fs_path_pop(path) fs_path__append(path, fs_path_parent_dir)
 
-static const Fs_Path fs_path_absolute_root;
-static const Fs_Path fs_path_relative_root;
-
-void fs_path__append_file(Fs_Path *path, String_View file);
-#define fs_path_append_file(path, file) fs_path__append_file((path), sv_from(file))
-
-void fs_path_pop(Fs_Path *path);
-void fs_path_append_root(Fs_Path *path);
-void fs_path_append_many_n(Fs_Path *path, String_View *files, size_t n);
-#define fs_path_append_many(path, ...) VA_OPT(                                                                               \
-    fs_path_append_many_n((path), (String_View[]){__VA_ARGS__}, sizeof((String_View[]){__VA_ARGS__}) / sizeof(String_View)), \
-    NOOP(),                                                                                                                  \
-    __VA_ARGS__)
-void fs_path_append_path(Fs_Path *path, Fs_Path other);
-
-#define _fs_path_append_p0(path, other) fs_path_append_path(&_fpj_r, (other))
-#define _fs_path_append_p1(path, file) fs_path_append_file(path, file)
-#define fs_path_append(path, part) CONCAT(_fs_path_append_p, IS_PAREN(part))(path, part)
-
-Fs_Path fs_path__parse(String_View str);
-#define fs_path_parse(str) fs_path__parse(sv_from(str))
 #define _fs_path_from_p0(x) (x)             /* not parenthesized */
 #define _fs_path_from_p1(x) fs_path_parse x /* parenthesized     */
 #define fs_path_from(x) CONCAT(_fs_path_from_p, IS_PAREN(x))(x)
 
-#define _fs_path__join_p0(part) fs_path_append_path(&_fpj_r, (part));
-#define _fs_path__join_p1(part) fs_path_append_file
-#define fs_path__join(part) fs_path_append(&_fpj_r, part)
-#define fs_path_join(base, ...) ({        \
-  Fs_Path _fpj_r = {0};                   \
-  fs_path_append_path(&_fpj_r, (base));   \
-  (FOR_EACH(fs_path__join, __VA_ARGS__)); \
-  _fpj_r;                                 \
-})
-
+String_View fs_path_file_name(Fs_Path path);
+String_View fs_file_name_chop_extension(String_View *file_name);
+String_View fs_path_file_ext(Fs_Path path);
+Fs_Path fs_path_dir_name(Fs_Path path);
 typedef struct Fs_Parsed_File_Name {
   String_View dir_name;
   String_View file_name;
@@ -3835,35 +4024,28 @@ typedef struct Fs_Parsed_File_Name {
   String_View file_ext;
 } Fs_Parsed_File_Name;
 Fs_Parsed_File_Name fs_parse_file_name(Fs_Path path);
-String_View fs_path_file_name(Fs_Path path);
-String_View fs_file_name_chop_extension(String_View *file_name);
-String_View fs_path_file_ext(Fs_Path path);
-Fs_Path fs_path_dir_name(Fs_Path path);
 
-Fs_Path fs_path__set_file_name(Fs_Path path, String_View file_name);
+void fs_path__set_file_name(Fs_Path *path, String_View file_name);
 #define fs_path_set_file_name(path, file_name) fs_path__set_file_name((path), sv_from(file_name))
-#define fs_path_rename(path, id, modify_expr) ({ \
-  Fs_Path _fpr_p = (path);                       \
-  String_View id = fs_path_file_name(_fpr_p);    \
-  id = modify_expr;                              \
-  fs_path__set_file_name(_fpr_p, id);            \
+#define fs_path_rename(path, id, modify_expr) ({               \
+  Fs_Path *_fpr_path = (path);                                 \
+  String id##_str = string_dup(fs_path_file_name(*_fpr_path)); \
+  String_View id = sv_from_like(id##_str);                     \
+  modify_expr;                                                 \
+  fs_path__set_file_name(_fpr_path, id);                       \
+  string_free(&id##_str);                                      \
 })
-#define fs_path_copy_and_rename(path, id, modify_expr) fs_path_copy_and_modify(path, _fpcar, fs_path_rename(_fpcar, id, modify_expr))
-#define fs_path_append_ext(path, extn) ({                                                                   \
-  Fs_Path _fpae_path = (path);                                                                              \
-  String_Builder _fpae_sb = {0};                                                                            \
-  String_View _fpae_extn = sv_from(extn);                                                                   \
-  Fs_Path _fpae_renamed = fs_path_rename(_fpae_path, _fpae, ({                                              \
-                                           sb_append_sv(&_fpae_sb, _fpae);                                  \
-                                           if (!sv_starts_with(_fpae_extn, ".")) sb_append(&_fpae_sb, '.'); \
-                                           sb_append_sv(&_fpae_sb, _fpae_extn);                             \
-                                           sv_from_like(_fpae_sb);                                          \
-                                         }));                                                               \
-  sb_free(&_fpae_sb);                                                                                       \
-  fs_path_assign(&_fpae_path, _fpae_renamed);                                                               \
-  _fpae_path;                                                                                               \
+#define fs_path_append_ext(path, ext) ({                                                  \
+  String_Builder _fpae_sb = {0};                                                          \
+  String_View _fpae_extn = (ext);                                                         \
+  fs_path_rename(path, _fpae, ({                                                          \
+                   sb_append_sv(&_fpae_sb, _fpae);                                        \
+                   if (!sv_starts_with(_fpae_extn, ".")) sb_append(&_fpae_sb, '.');       \
+                   sb_append_sv(&_fpae_sb, _fpae_extn);                                   \
+                   _fpae = (String_View){.data = _fpae_sb.data, .count = _fpae_sb.count}; \
+                 }));                                                                     \
+  sb_free(&_fpae_sb);                                                                     \
 })
-#define fs_path_copy_and_append_ext(path, extn) fs_path_copy_and_modify(path, _fpcaae, fs_path_append_ext(_fpcaae, extn))
 
 #endif // FS_PATH_H
 
@@ -3873,147 +4055,146 @@ Fs_Path fs_path__set_file_name(Fs_Path path, String_View file_name);
 #define STR_IMPL
 
 
-static const Fs_Path fs_path_absolute_root = fs_path_const("/", sv_from_parts(NULL, 0));
-static const Fs_Path fs_path_relative_root = fs_path_const(".");
+const String_View fs_path_root = {0};
+const String_View fs_path_current_dir = svlit_from_strlit(".");
+const String_View fs_path_parent_dir = svlit_from_strlit("..");
+const String_View fs_path_separator = svlit_from_strlit("/");
 
-constexpr String fs_path__current_dir = string_from_strlit(".");
-constexpr String fs_path__parent_dir = string_from_strlit("..");
+#pragma push_macro("SEG_STR_SEPARATOR_STRLIT")
+#undef SEG_STR_SEPARATOR_STRLIT
+#define SEG_STR_SEPARATOR_STRLIT fs_path_separator.data
+#pragma push_macro("SEG_STR_SEPARATOR_COUNT")
+#undef SEG_STR_SEPARATOR_COUNT
+#define SEG_STR_SEPARATOR_COUNT fs_path_separator.count
+#pragma push_macro("SEG_STR_SEPARATOR_SV")
+#undef SEG_STR_SEPARATOR_SV
+#define SEG_STR_SEPARATOR_SV fs_path_separator
+#pragma push_macro("SEG_STR_APPEND")
+#undef SEG_STR_APPEND
+#define SEG_STR_APPEND fs_path__append
+#pragma push_macro("SEG_STR_PARSE_TO")
+#undef SEG_STR_PARSE_TO
+#define SEG_STR_PARSE_TO fs_path__parse_to
 
-#define fs_path__with_sync(_path)                                         \
-  for (                                                                   \
-      Fs_Path *_fpws_ = (_path), **_forp_ = &_fpws_;                      \
-      _forp_;                                                             \
-      _forp_ = NULL)                                                      \
-    for (                                                                 \
-        const char *orig_cstr = _fpws_->cstr.data, **_forc_ = &orig_cstr; \
-        _forc_;                                                           \
-        ({                                                                \
-          _forc_ = NULL;                                                  \
-          sb_append_null(&_fpws_->cstr);                                  \
-          fs_path__resync(_fpws_, orig_cstr);                             \
-        }))
+void fs_path_reset(Fs_Path *path) { seg_str_reset(path); }
+void fs_path_trim_realloc(Fs_Path *path) { seg_str_trim_realloc(path); }
+void fs_path_free(Fs_Path *path) { seg_str_free(path); }
+Fs_Path fs_path_clone(Fs_Path path) { return seg_str_clone_and_modify(path, cloned, sb_append_null(&cloned.buffer)); }
+void fs_path_assign(Fs_Path *dst, Fs_Path src) { seg_str_assign(dst, src); }
+void fs_path_clone_to(Fs_Path *dst, Fs_Path src) { fs_path_assign(dst, fs_path_clone(src)); }
+void fs_path_move_to(Fs_Path *dst, Fs_Path *src) { seg_str_move_to(dst, src); }
 
-void fs_path__resync(Fs_Path *path, const char *orig_cstr) {
-  if (path->cstr.data == orig_cstr) return;
-  for (size_t index = 0; index < path->count; index += 1) {
-    String_View *sv = path->data + index;
-    if (!sv->data) continue;
-    sv->data = path->cstr.data + (sv->data - orig_cstr);
-  }
-}
+String_View fs_path_get(Fs_Path path, size_t index) { return seg_str_get(path, index); }
+String_View fs_path_first(Fs_Path path) { return seg_str_first(path); }
+String_View fs_path_last(Fs_Path path) { return seg_str_last(path); }
 
-Fs_Path fs_path_clone(Fs_Path path) {
-  Fs_Path result = {0};
-  fs_path_append_path(&result, path);
-  return result;
-}
-
-void fs_path_assign(Fs_Path *dst, Fs_Path src) {
-  ASSERT(dst && !dst->data);
-  memcpy(dst, &src, sizeof(Fs_Path));
-}
-
-void fs_path_copy_to(Fs_Path *dst, Fs_Path src) {
-  fs_path_assign(dst, fs_path_clone(src));
-}
-
-void fs_path_move(Fs_Path *dst, Fs_Path *src) {
-  ASSERT(dst && !dst->data);
-  memcpy(dst, src, sizeof(Fs_Path));
-  *da__reassign(src) = NULL;
-  src->count = 0;
-  src->capacity = 0;
-  *da__reassign(&src->cstr) = NULL;
-  src->cstr.count = 0;
-  src->cstr.capacity = 0;
-}
-
-void fs_path_destructor(void *data) {
-  Fs_Path *path = data;
-  fs_path_free(path);
-}
-
-void fs_path_trim(Fs_Path *path) {
-  fs_path__with_sync(path) NOOP();
-  da_trim_realloc(path);
-}
-
-void fs_path__append_file(Fs_Path *path, String_View file) {
-  if (!file.count) return;
-  if (sv_find_right_char(file, '/') != 0) {
-    Fs_Path other = fs_path_parse(file);
-    fs_path_append_path(path, other);
-    fs_path_free(&other);
+void fs_path__append(Fs_Path *path, String_View file) {
+  if (!file.count) {
+    if (!file.data) {
+      fs_path_reset(path);
+      sb_append(&path->buffer, '/');
+      sb_append_null(&path->buffer);
+      da_append(&path->segments, ((String_Segment){.index = 0, .count = 0}));
+    }
     return;
   }
-  if (sv_eq(file, fs_path__current_dir)) return;
-  if (sv_eq(file, fs_path__parent_dir) && path->count) {
-    if (fs_path_is_root(*path)) return;
-    String_View last = da_last(*path);
-    if (!sv_eq(last, fs_path__parent_dir)) {
-      path->cstr.count -= last.count;
-      path->count -= 1;
-      if (path->count && !fs_path_is_root(*path)) path->cstr.count -= 1;
-      path->cstr.data[path->cstr.count] = '\0';
-      return;
+  if (sv_eq(file, fs_path_current_dir)) {
+    if (fs_path_is_uninit(*path)) {
+      sb_append(&path->buffer, '.', '/');
+      sb_append_null(&path->buffer);
+    }
+    return;
+  }
+  if (sv_eq(file, fs_path_parent_dir)) {
+    if (path->segments.count) {
+      if (fs_path_is_root(*path)) return;
+      String_View last = seg_str_last(*path);
+      if (!sv_eq(last, fs_path_parent_dir)) {
+        path->buffer.count -= last.count;
+        path->segments.count -= 1;
+        if (path->segments.count && !fs_path_is_root(*path)) path->buffer.count -= 1;
+        sb_append_null(&path->buffer);
+        return;
+      }
+    } else if (fs_path_is_relative(*path)) {
+      path->buffer.count = 0;
     }
   }
-  size_t start;
-  fs_path__with_sync(path) {
-    if (path->count && !fs_path_is_root(*path)) sb_append(&path->cstr, '/');
-    start = path->cstr.count;
-    sb_append_sv(&path->cstr, file);
+  if (fs_path_is_uninit(*path)) {
+    if (!sv_eq(file, fs_path_parent_dir)) sb_append(&path->buffer, '.', '/');
+  } else if (path->segments.count && !fs_path_is_root(*path)) {
+    sb_append(&path->buffer, '/');
   }
-  da_append(path, sv_from_parts(path->cstr.data + start, file.count));
+  String_Segment segment = {.index = path->buffer.count, .count = file.count};
+  sb_append_sv(&path->buffer, file);
+  sb_append_null(&path->buffer);
+  da_append(&path->segments, segment);
 }
 
-void fs_path_pop(Fs_Path *path) {
-  fs_path__append_file(path, sv_from_like(fs_path__parent_dir));
+void fs_path__parse_to(Fs_Path *path, String_View sv) {
+  if (sv.count && sv.data[0] == '/') fs_path_append_root(path);
+  seg_str__parse_to(path, sv);
 }
 
-void fs_path_append_root(Fs_Path *path) {
-  path->count = 0;
-  path->cstr.count = 0;
-  sb_append(&path->cstr, '/');
-  sb_append_null(&path->cstr);
-  da_append(path, sv_from_parts(path->cstr.data, 0));
-}
-
-void fs_path_append_many_n(Fs_Path *path, String_View *files, size_t n) {
-  for (size_t index = 0; index < n; index += 1) {
-    if (!files[index].count) continue;
-    fs_path__append_file(path, files[index]);
-  }
-}
-
-void fs_path_append_path(Fs_Path *path, Fs_Path other) {
-  if (fs_path_is_absolute(other)) fs_path_append_root(path);
-  fs_path_append_many_n(path, other.data, other.count);
-}
-
-Fs_Path fs_path__parse(String_View str) {
+Fs_Path fs_path__parse(String_View sv) {
   Fs_Path path = {0};
-  if (str.count && *str.data == '/') fs_path_append_root(&path);
-  String_View start = sv_from_like(str);
-  for (String_View it = sv_from_like(str); it.count; sv_chop_left(&it)) {
-    if (*it.data != '/') continue;
-    size_t count = it.data - start.data;
-    if (count) fs_path__append_file(&path, sv_from_parts(start.data, count));
-    start = sv_from_parts(it.data + 1, it.count - 1);
-  }
-  if (start.count) fs_path__append_file(&path, start);
+  fs_path__parse_to(&path, sv);
   return path;
 }
 
+ssize_t fs_path_append_file(Fs_Path *path, String_View file) {
+  return seg_str_append(path, file);
+}
+ssize_t fs_path_append_files(Fs_Path *path, String_View *files, size_t count) {
+  return seg_str_append_many_n(path, files, count);
+}
+ssize_t fs_path_append_path(Fs_Path *dst, Fs_Path src) {
+  if (fs_path_is_absolute(src)) fs_path_append_root(dst);
+  return seg_str_append_seg_str(dst, src);
+}
+
+String_View fs_path_file_name(Fs_Path path) {
+  if (!path.segments.count) return sv_from_parts(NULL, 0);
+  return fs_path_last(path);
+}
+String_View fs_file_name_chop_extension(String_View *file_name) {
+  String_View ext = sv_chop_right_by_char_delim(file_name, '.');
+  if (ext.data == NULL) return sv_from_parts(NULL, 0);
+  if (ext.data - file_name->data == 1) {
+    file_name->count += ext.count + 1;
+    return sv_from_parts(NULL, 0);
+  }
+  return ext;
+}
+String_View fs_path_file_ext(Fs_Path path) {
+  String_View file_name = fs_path_file_name(path);
+  if (!file_name.count) return sv_from_parts(NULL, 0);
+  return fs_file_name_chop_extension(&file_name);
+}
+Fs_Path fs_path_dir_name(Fs_Path path) {
+  if (!path.segments.count) {
+    Fs_Path result = {0};
+    fs_path_append_relative(&result);
+    return result;
+  }
+  if (fs_path_is_root(path)) {
+    Fs_Path result = {0};
+    fs_path_append_root(&result);
+    return result;
+  }
+  Fs_Path result = fs_path_clone(path);
+  fs_path_pop(&result);
+  return result;
+}
 Fs_Parsed_File_Name fs_parse_file_name(Fs_Path path) {
   Fs_Parsed_File_Name file = {0};
-  if (!path.count) {
+  if (!path.segments.count) {
     file.dir_name = sv_from_strlit(".");
   } else if (fs_path_is_root(path)) {
     file.dir_name = sv_from_strlit("/");
   } else {
-    file.file_name = path.data[path.count - 1];
-    file.dir_name = sv_from_parts(path.cstr.data, file.file_name.data - path.cstr.data);
+    file.file_name = fs_path_last(path);
+    file.dir_name = sv_from_parts(path.buffer.data, file.file_name.data - path.buffer.data);
     file.file_stem = file.file_name;
     file.file_ext = sv_chop_right_by_char_delim(&file.file_stem, '.');
     if (file.file_ext.data == NULL) {
@@ -4027,41 +4208,16 @@ Fs_Parsed_File_Name fs_parse_file_name(Fs_Path path) {
   return file;
 }
 
-String_View fs_path_file_name(Fs_Path path) {
-  if (!path.count || fs_path_is_root(path)) return sv_from_parts(NULL, 0);
-  return path.data[path.count - 1];
+void fs_path__set_file_name(Fs_Path *path, String_View file_name) {
+  fs_path_pop(path);
+  fs_path_append_file(path, file_name);
 }
 
-String_View fs_file_name_chop_extension(String_View *file_name) {
-  String_View ext = sv_chop_right_by_char_delim(file_name, '.');
-  if (ext.data == NULL) return sv_from_parts(NULL, 0);
-  if (ext.data - file_name->data == 1) return sv_from_parts(NULL, 0);
-  return ext;
-}
-
-String_View fs_path_file_ext(Fs_Path path) {
-  String_View file_name = fs_path_file_name(path);
-  if (!file_name.count) return sv_from_parts(NULL, 0);
-  return fs_file_name_chop_extension(&file_name);
-}
-
-Fs_Path fs_path_dir_name(Fs_Path path) {
-  if (!path.count) return fs_path_relative_root;
-  if (fs_path_is_root(path)) {
-    Fs_Path result = {0};
-    fs_path_append_root(&result);
-    return result;
-  }
-  Fs_Path result = fs_path_clone(path);
-  fs_path_pop(&result);
-  return result;
-}
-
-Fs_Path fs_path__set_file_name(Fs_Path path, String_View file_name) {
-  fs_path__append_file(&path, sv_from_like(fs_path__parent_dir));
-  fs_path__append_file(&path, file_name);
-  return path;
-}
+#pragma pop_macro("SEG_STR_SEPARATOR_STRLIT")
+#pragma pop_macro("SEG_STR_SEPARATOR_COUNT")
+#pragma pop_macro("SEG_STR_SEPARATOR_SV")
+#pragma pop_macro("SEG_STR_APPEND")
+#pragma pop_macro("SEG_STR_PARSE_TO")
 
 #endif // FS_PATH_IMPL_C
 #endif // C_TOOLS_FS_PATH
@@ -4364,7 +4520,7 @@ Fs_Path fs_executable_path() {
 #else
   TODO("fs_executable_path is not implemented for this platform\n");
 #endif
-  return fs_path_with_path(fs_path_block(sv, path), fs_real_path(path));
+  return BLOCK_WRAP(BLOCK_WITH_DEFERRED_FS_PATH(sv, path), fs_real_path(path), Fs_Path);
 }
 
 int fs_make_dir(Fs_Path path) {
@@ -4954,7 +5110,8 @@ typedef struct Run_IO {
   String_Builder *sb_stdout, *sb_stderr;
 } Run_IO;
 typedef struct Run_Cmd {
-  struct Da_Fields(const char *);
+  struct Da_Fields(size_t) argi;
+  struct Da_Fields(char) buf;
   pid_t cpid;
   Run_Result result;
   union {
@@ -4975,11 +5132,15 @@ static inline void run_cmd_reset(Run_Cmd *cmd) {
   cmd->result = RUN_RESULT_UNSET;
 }
 
-static inline size_t run_cmd_append_one(Run_Cmd *cmd, char *arg) {
+static inline size_t run_cmd_append_one(Run_Cmd *cmd, String_View arg) {
   run_cmd_reset(cmd);
-  da_reserve(cmd, cmd->count + 1 + 1);
-  cmd->data[cmd->count] = arg;
-  cmd->count += 1;
+  da_reserve(&cmd->argi, cmd->argi.count + 1);
+  cmd->argi.data[cmd->argi.count] = cmd->buf.count + arg.count;
+  cmd->argi.count += 1;
+  da_reserve(&cmd->buf, cmd->buf.count + arg.count + 1);
+  memcpy(cmd->buf.data + cmd->buf.count, arg.data, sizeof(char) * arg.count);
+  cmd->buf.count += arg.count + 1;
+  cmd->buf.data[cmd->buf.count - 1] = '\0';
   return 1;
 }
 #define run_cmd_append_sb(cmd, some_sb_append, ...) ({ \
@@ -4989,21 +5150,33 @@ static inline size_t run_cmd_append_one(Run_Cmd *cmd, char *arg) {
   sb;                                                  \
 })
 
-static inline size_t run_cmd_append_many_n(Run_Cmd *cmd, const char **argv, size_t argc) {
+static inline size_t run_cmd_append_many_n(Run_Cmd *cmd, String_View *argv, size_t argc) {
   run_cmd_reset(cmd);
   if (!argc) return 0;
-  da_reserve(cmd, cmd->count + argc + 1);
-  memcpy(cmd->data + cmd->count, argv, argc * sizeof(char *));
-  cmd->count += argc;
+  da_reserve(&cmd->argi, cmd->argi.count + argc);
+  size_t count = 0;
+  for (size_t index = 0; index < argc; index += 1) {
+    String_View *arg = argv + index;
+    cmd->argi.data[cmd->argi.count] = count + arg->count;
+    cmd->argi.count += 1;
+    count += arg->count + 1;
+  }
+  da_reserve(&cmd->buf, cmd->buf.count + count);
+  for (size_t index = 0; index < argc; index += 1) {
+    String_View *arg = argv + index;
+    memcpy(cmd->buf.data + cmd->buf.count, arg->data, sizeof(char) * arg->count);
+    cmd->buf.count += arg->count + 1;
+    cmd->buf.data[cmd->buf.count - 1] = '\0';
+  }
   return argc;
 }
-#define run_cmd_append_many(cmd, ...) ({                \
-  size_t _rca_argc = 0;                                 \
-  __VA_OPT__(                                           \
-      const char *items[] = {__VA_ARGS__};              \
-      _rca_argc = sizeof(items) / sizeof(const char *); \
-      run_cmd_append_many_n((cmd), items, _rca_argc);)  \
-  _rca_argc;                                            \
+#define run_cmd_append_many(cmd, ...) ({               \
+  size_t _rca_argc = 0;                                \
+  __VA_OPT__(                                          \
+      String_View items[] = {__VA_ARGS__};             \
+      _rca_argc = sizeof(items) / sizeof(String_View); \
+      run_cmd_append_many_n((cmd), items, _rca_argc);) \
+  _rca_argc;                                           \
 })
 
 #define _run_cmd_append_p0(cmd, ...) run_cmd_append_many(cmd __VA_OPT__(, ) __VA_ARGS__)              /* not parenthesized */
@@ -5265,10 +5438,16 @@ Run_Result run__cmd(Run_Cmd *cmd, Run_Cmd_Opt opt) {
   Fd out_wr = FD_INVALID;
   Fd err_wr = FD_INVALID;
   rt_defer_init(Run_Result, RUN_RESULT_RUNNING);
-  if (!cmd->count) rt_defer_return(RUN_RESULT_CMD_MALFORMED);
-  if (!(cmd->capacity > cmd->count)) rt_defer_return(RUN_RESULT_CMD_MALFORMED);
-  cmd->data[cmd->count] = NULL;
+  if (!cmd->argi.count) rt_defer_return(RUN_RESULT_CMD_MALFORMED);
   cmd->result = RUN_RESULT_RUNNING;
+
+  Da(const char *) argv = {0};
+  da_reserve(&argv, cmd->argi.count + 1);
+  da_foreach(cmd->argi, argi) {
+    argv.data[argi_index] = cmd->buf.data + *argi;
+  }
+  argv.data[cmd->argi.count] = NULL;
+  argv.count = cmd->argi.count;
 
   if (opt.async) run_async_wait_if_max_reached(opt.async, opt.max_async);
 
@@ -5309,7 +5488,7 @@ Run_Result run__cmd(Run_Cmd *cmd, Run_Cmd_Opt opt) {
     if (_fdin && fd_dup_to(*_fdin, STDIN_FILENO) != 0) _exit(RUN_EXIT_STATUS_STDIN);
     if (_fdout && fd_dup_to(*_fdout, STDOUT_FILENO) != 0) _exit(RUN_EXIT_STATUS_STDOUT);
     if (_fderr && fd_dup_to(*_fderr, STDERR_FILENO) != 0) _exit(RUN_EXIT_STATUS_STDERR);
-    execvp(cmd->data[0], (char *const *)cmd->data);
+    execvp(argv.data[0], (char *const *)argv.data);
     _exit(run__exec_failure_code(errno));
   }
   fd_close(&in_rd);
@@ -5326,7 +5505,10 @@ Run_Result run__cmd(Run_Cmd *cmd, Run_Cmd_Opt opt) {
 rt_defer_label:
   int saved_errno = errno;
   cmd->result = rt_deferred_storage;
-  if (!opt.do_not_reset) cmd->count = 0;
+  if (!opt.do_not_reset) {
+    cmd->buf.count = 0;
+    cmd->argi.count = 0;
+  }
   fd_close(&in_rd);
   fd_close(&out_wr);
   fd_close(&err_wr);
@@ -5372,11 +5554,16 @@ Run_Cmd *run_async_move(Run_Async *async, Run_Cmd *cmd, bool copy_source) {
   da_append(async, *cmd);
   async->running_count += 1;
   run_cmd_reset(cmd);
-  *da__reassign(cmd) = NULL;
-  cmd->capacity = 0;
-  cmd->count = 0;
+  *da__reassign(&cmd->argi) = NULL;
+  cmd->argi.capacity = 0;
+  cmd->argi.count = 0;
+  *da__reassign(&cmd->buf) = NULL;
+  cmd->buf.capacity = 0;
+  cmd->buf.count = 0;
   Run_Cmd *async_cmd = async->data + (async->count - 1);
-  if (copy_source) run_cmd_append_many_n(cmd, async_cmd->data, async_cmd->count);
+  if (copy_source) {
+    run_cmd_append_many_n(cmd, async_cmd->data, async_cmd->count);
+  }
   return async_cmd;
 }
 

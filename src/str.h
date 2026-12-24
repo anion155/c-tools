@@ -1,5 +1,5 @@
 /**
- * str.h - 0.6.1 - Public Domain - https://github.com/anion155/c-tools
+ * str.h - 0.7.0 - Public Domain - https://github.com/anion155/c-tools
  *
  * String utilities for c23.
  *
@@ -70,9 +70,19 @@ String_Builder *sb_null_terminate(String_Builder *sb);
  * Appends a single character.
  * Returns number of characters added.
  */
-#define sb_append(sb, ...) ({                                                                            \
-  if (sb) da_append_many_n(sb, ((char[]){__VA_ARGS__}), (sizeof((char[]){__VA_ARGS__}) / sizeof(char))); \
-  sizeof((char[]){__VA_ARGS__}) / sizeof(char);                                                          \
+#define sb_append(sb, ...) ({                                                   \
+  String_Builder *_sa_sb = (sb);                                                \
+  size_t _sa_count = sizeof((char[]){__VA_ARGS__}) / sizeof(char);              \
+  switch (_sa_count) {                                                          \
+    case 0: break;                                                              \
+    case 1:                                                                     \
+      if (_sa_sb) da_append(_sa_sb, ARG_1(__VA_ARGS__));                        \
+      break;                                                                    \
+    default:                                                                    \
+      if (_sa_sb) da_append_many_n(_sa_sb, ((char[]){__VA_ARGS__}), _sa_count); \
+      break;                                                                    \
+  }                                                                             \
+  _sa_count;                                                                    \
 })
 /** Appends `separator` string if `sb` isn't already ends with it. */
 #define sb_append_separator(sb, separator) ({                                                \
@@ -85,8 +95,15 @@ String_Builder *sb_null_terminate(String_Builder *sb);
  * Returns number of characters added.
  */
 static inline size_t sb_append_buf(String_Builder *sb, const char *buffer, size_t count) {
-  if (sb) da_append_many_n(sb, buffer, count);
-  return count;
+  switch (count) {
+    case 0: return 0;
+    case 1:
+      if (sb) da_append(sb, buffer[0]);
+      return 1;
+    default:
+      if (sb) da_append_many_n(sb, buffer, count);
+      return count;
+  }
 }
 /**
  * Appends formatted string, va_list argument version.
@@ -137,10 +154,8 @@ static inline size_t sb_append_repeat(String_Builder *sb, char character, size_t
  */
 static inline size_t sb_append_null(String_Builder *sb) {
   if (!sb) return 0;
-  if (sb->capacity <= sb->count || sb->data[sb->count] != '\0') {
-    da_append(sb, '\0');
-    sb->count -= 1;
-  }
+  da_reserve(sb, sb->count + 1);
+  sb->data[sb->count] = '\0';
   return 0;
 }
 size_t sb__append_pad_align(String_Builder *sb, size_t size, char filler);
@@ -263,7 +278,7 @@ static inline void string__assign(String *dst, String_View src) {
 /** Assign `src` to `dst`, `dst` must be empty. */
 #define string_assign(dst, src) string__assign((dst), sv_from(src))
 /** Copy `src` to `dst`, `dst` must be empty. */
-#define string_copy_to(dst, src) string__assign((dst), sv_from_like(string_dup(src)))
+#define string_clone_to(dst, src) string__assign((dst), sv_from_like(string_dup(src)))
 /** Frees the heap allocation backing `str` and zeroes out the struct. */
 #define string_free(str) da_const_free((str))
 
@@ -523,6 +538,181 @@ String_View sv_chop_right_by_sv(String_View *sv, String_View delimeter);
 /** Expands to `(str), (sizeof(str) - 1)` for use with `write`. */
 #define sv_wrt_lit(str) (str), (sizeof(str) - 1)
 
+typedef struct String_Segment {
+  size_t index;
+  size_t count;
+} String_Segment;
+#define Segmented_String_Fields()              \
+  {                                            \
+    String_Builder buffer;                     \
+    struct Da_Fields(String_Segment) segments; \
+  }
+typedef struct Segmented_String Segmented_String_Fields() Segmented_String;
+#define seg_str_reset(ss) ({     \
+  typeof(*(ss)) *_ssa_ss = (ss); \
+  _ssa_ss->buffer.count = 0;     \
+  _ssa_ss->segments.count = 0;   \
+})
+#define seg_str_trim_realloc(ss) ({    \
+  typeof(*(ss)) *_ssf_ss = (ss);       \
+  da_trim_realloc(&_ssf_ss->buffer);   \
+  da_trim_realloc(&_ssf_ss->segments); \
+})
+#define seg_str_free(ss) ({      \
+  typeof(*(ss)) *_ssf_ss = (ss); \
+  da_free(&_ssf_ss->buffer);     \
+  da_free(&_ssf_ss->segments);   \
+})
+void seg_str_destructor(void *data);
+
+#define seg_str_clone(src) ({                                                                                   \
+  typeof((src)) *_ssc_src = &(src);                                                                             \
+  typeof((src)) _ssc_dst = {0};                                                                                 \
+  if (_ssc_src->buffer.count) {                                                                                 \
+    da_reserve(&_ssc_dst.buffer, _ssc_src->buffer.count);                                                       \
+    memcpy(_ssc_dst.buffer.data, _ssc_src->buffer.data, sizeof(char) * _ssc_src->buffer.count);                 \
+    _ssc_dst.buffer.count = _ssc_src->buffer.count;                                                             \
+  }                                                                                                             \
+  if (_ssc_src->segments.count) {                                                                               \
+    da_reserve(&_ssc_dst.segments, _ssc_src->segments.count);                                                   \
+    memcpy(_ssc_dst.segments.data, _ssc_src->segments.data, sizeof(String_Segment) * _ssc_src->segments.count); \
+    _ssc_dst.segments.count = _ssc_src->segments.count;                                                         \
+  }                                                                                                             \
+  _ssc_dst;                                                                                                     \
+})
+#define seg_str_assign(dst, src) ({                                       \
+  typeof(*(dst)) *_ssa_dst = (dst);                                       \
+  typeof(*(dst)) *_ssa_src = &(src);                                      \
+  ASSERT(_ssa_dst && !_ssa_dst->buffer.data && !_ssa_dst->segments.data); \
+  *da__reassign(&_ssa_dst->buffer) = _ssa_src->buffer.data;               \
+  _ssa_dst->buffer.count = _ssa_src->buffer.count;                        \
+  _ssa_dst->buffer.capacity = _ssa_src->buffer.capacity;                  \
+  *da__reassign(&_ssa_dst->segments) = _ssa_src->segments.data;           \
+  _ssa_dst->segments.count = _ssa_src->segments.count;                    \
+  _ssa_dst->segments.capacity = _ssa_src->segments.capacity;              \
+})
+#define seg_str_clone_to(dst, src) ({            \
+  typeof(*(dst)) _ssct_src = seg_str_clone(src); \
+  seg_str_assign(dst, _ssct_src);                \
+})
+#define seg_str_move_to(dst, src) ({         \
+  typeof(*(dst)) *_ssm_dst = (dst);          \
+  typeof(*(dst)) *_ssm_src = (src);          \
+  seg_str_assign(_ssm_dst, *_ssm_src);       \
+  *da__reassign(&_ssm_src->buffer) = NULL;   \
+  _ssm_src->buffer.count = 0;                \
+  _ssm_src->buffer.capacity = 0;             \
+  *da__reassign(&_ssm_src->segments) = NULL; \
+  _ssm_src->segments.count = 0;              \
+  _ssm_src->segments.capacity = 0;           \
+})
+
+#define seg_str_get(ss, _index) ({                                      \
+  typeof(ss) *_ssg_ss = &(ss);                                          \
+  size_t _ssg_i = (_index);                                             \
+  ASSERT(_ssg_i < _ssg_ss->segments.count);                             \
+  String_Segment _ssg_seg = _ssg_ss->segments.data[_ssg_i];             \
+  sv_from_parts(_ssg_ss->buffer.data + _ssg_seg.index, _ssg_seg.count); \
+})
+#define seg_str_first(ss) ({       \
+  typeof(ss) *_ssf_ss = &(ss);     \
+  ASSERT(_ssf_ss->segments.count); \
+  seg_str_get(*_ssf_ss, 0);        \
+})
+#define seg_str_last(ss) ({                           \
+  typeof(ss) *_ssl_ss = &(ss);                        \
+  ASSERT(_ssl_ss->segments.count);                    \
+  seg_str_get(*_ssl_ss, _ssl_ss->segments.count - 1); \
+})
+
+#define seg_str_foreach(ss, id)                                                                                                             \
+  for (typeof(ss) *_ssf_ss = &(ss), **_ssf_for1_flag = &_ssf_ss; _ssf_for1_flag; _ssf_for1_flag = NULL)                                     \
+    for (size_t id##_index = 0, id##_count = _ssf_ss->segments.count, *_ssf_for2_flag = &id##_index; _ssf_for2_flag; _ssf_for2_flag = NULL) \
+      for (String_View id; (id##_index < id##_count ? (id = seg_str_get(*_ssf_ss, id##_index), true) : false); id##_index += 1)
+
+#define SEG_STR_SEPARATOR_STRLIT " "
+#define SEG_STR_SEPARATOR_COUNT (sizeof(SEG_STR_SEPARATOR_STRLIT) - 1)
+#define SEG_STR_SEPARATOR_SV sv_from_parts(SEG_STR_SEPARATOR_STRLIT, SEG_STR_SEPARATOR_COUNT)
+
+#define seg_str__append(ss, sv) ({                                                                           \
+  if ((ss)->segments.count) sb_append_buf(&(ss)->buffer, SEG_STR_SEPARATOR_STRLIT, SEG_STR_SEPARATOR_COUNT); \
+  String_Segment _ss_a_seg = {.index = (ss)->buffer.count, .count = (sv).count};                             \
+  sb_append_buf(&(ss)->buffer, (sv).data, (sv).count);                                                       \
+  da_append(&(ss)->segments, _ss_a_seg);                                                                     \
+})
+#define SEG_STR_APPEND seg_str__append
+
+#define seg_str__parse_to(ss, sv) ({                                    \
+  while ((sv).count) {                                                  \
+    String_View _sspt_seg = sv_chop_by_sv(&(sv), SEG_STR_SEPARATOR_SV); \
+    if (!_sspt_seg.data) _sspt_seg.data = (sv).data - _sspt_seg.count;  \
+    SEG_STR_APPEND(ss, _sspt_seg);                                      \
+  }                                                                     \
+})
+#define SEG_STR_PARSE_TO seg_str__parse_to
+
+#define seg_str__modify(ss, id, modify) ({   \
+  typeof(*(ss)) *id = (ss);                  \
+  ssize_t _ssm_start = id->segments.count;   \
+  (modify);                                  \
+  (ssize_t) id->segments.count - _ssm_start; \
+})
+
+#define seg_str_append(ss, sv) seg_str__modify(                   \
+    (ss), _ssa_ss,                                                \
+    ({                                                            \
+      String_View _ssa_sv = sv_from(sv);                          \
+      if (sv_find_right_sv(_ssa_sv, SEG_STR_SEPARATOR_SV) != 0) { \
+        SEG_STR_PARSE_TO(_ssa_ss, _ssa_sv);                       \
+      } else {                                                    \
+        SEG_STR_APPEND(_ssa_ss, _ssa_sv);                         \
+      }                                                           \
+    }))
+#define seg_str_parse_to(ss, sv) seg_str__modify( \
+    (ss), _ssp_ss, ({                             \
+      String_View _ssp_sv = sv_from(sv);          \
+      SEG_STR_PARSE_TO(_ssp_ss, _ssp_sv);         \
+    }))
+#define seg_str_append_many_n(ss, items, count) seg_str__modify( \
+    (ss), _ssamn_ss,                                             \
+    ({                                                           \
+      String_View *_ssamn_items = (items);                       \
+      size_t _ssamn_count = (count);                             \
+      for (size_t index = 0; index < _ssamn_count; index += 1) { \
+        seg_str_append(_ssamn_ss, _ssamn_items[index]);          \
+      }                                                          \
+    }))
+#define seg_str_append_many(ss, ...) seg_str_append_many_n( \
+    ss,                                                     \
+    ((String_View[]){FOR_EACH(sv_from, __VA_ARGS__)}),      \
+    (sizeof((String_View[]){FOR_EACH(sv_from, __VA_ARGS__)}) / sizeof(String_View)))
+#define seg_str_append_seg_str(dst, src) seg_str__modify( \
+    (dst), _ssass_dst,                                    \
+    ({                                                    \
+      typeof((src)) *_ssass_src = &(src);                 \
+      seg_str_foreach(*_ssass_src, _ssass_seg) {          \
+        SEG_STR_APPEND(_ssass_dst, _ssass_seg);           \
+      }                                                   \
+    }))
+
+#define seg_str_pop(ss) ({                                                         \
+  typeof(*(ss)) *_ssp_ss = (ss);                                                   \
+  String_View _ssp_last = {0};                                                     \
+  if (_ssp_ss->segments.count) {                                                   \
+    _ssp_last = seg_str_last(*_ssp_ss);                                            \
+    _ssp_ss->buffer.count -= _ssp_last.count;                                      \
+    _ssp_ss->segments.count -= 1;                                                  \
+    if (_ssp_ss->segments.count) _ssp_ss->buffer.count -= SEG_STR_SEPARATOR_COUNT; \
+  }                                                                                \
+  _ssp_last;                                                                       \
+})
+
+#define seg_str_clone_and_modify(ss, id, modify_expr) ({ \
+  typeof((ss)) id = seg_str_clone(ss);                   \
+  (modify_expr);                                         \
+  id;                                                    \
+})
+
 #endif // STR_H
 
 #if defined(STR_IMPL) && !defined(STR_IMPL_C)
@@ -616,12 +806,14 @@ ssize_t sv__find_right_char(String_View sv, char character) {
 ssize_t sv__find_sv(String_View sv, String_View subsv) {
   if (sv.count < subsv.count) return sv.count;
   if (sv_eq(sv, subsv)) return 0;
+  if (subsv.count == 1) return sv__find_char(sv, subsv.data[0]);
   return sv_find_expr(sv, it, ((it_count - it_index) >= subsv.count) && memcmp(it, subsv.data, subsv.count) == 0);
 }
 
 ssize_t sv__find_right_sv(String_View sv, String_View subsv) {
   if (sv.count < subsv.count) return 0;
   if (sv_eq(sv, subsv)) return 1;
+  if (subsv.count == 1) return sv__find_right_char(sv, subsv.data[0]);
   return sv_find_right_expr(sv, it, ((it_count - it_index + 1) >= subsv.count) && memcmp(it, subsv.data, subsv.count) == 0);
 }
 
@@ -746,6 +938,11 @@ not_found:
   String_View error = {.data = NULL, .count = sv->count};
   sv->count = 0;
   return error;
+}
+
+void seg_str_destructor(void *data) {
+  Segmented_String *ss = data;
+  seg_str_free(ss);
 }
 
 #endif // STR_IMPL_C
