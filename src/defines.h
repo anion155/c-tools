@@ -163,11 +163,14 @@
       typeof(init) id = (init), *_db_flag = &id; \
       _db_flag;                                  \
       (_db_flag = NULL, (free)))
-#define BLOCK_WRAP(header, block, ...) ({               \
-  DEFAULT_ARG_1(typeof(block), __VA_ARGS__)             \
-  result = {0};                                         \
-  header { memcpy(&result, (block), sizeof(result)); }; \
-  result;                                               \
+#define BLOCK_WRAP(header, block, ...) ({    \
+  DEFAULT_ARG_1(typeof(block), __VA_ARGS__)  \
+  result = {0};                              \
+  header {                                   \
+    auto inner = (block);                    \
+    memcpy(&result, &inner, sizeof(result)); \
+  };                                         \
+  result;                                    \
 })
 
 #endif // DEFINES_H

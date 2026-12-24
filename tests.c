@@ -1,5 +1,6 @@
 #define FLOATS_IGNORE_F16_WARNINGS
 #define C_TOOLS_FS_PATH
+#define C_TOOLS_FS
 #define C_TOOLS_IMPL
 #include "c_tools.h"
 

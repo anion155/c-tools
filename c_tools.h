@@ -361,11 +361,14 @@
       typeof(init) id = (init), *_db_flag = &id; \
       _db_flag;                                  \
       (_db_flag = NULL, (free)))
-#define BLOCK_WRAP(header, block, ...) ({               \
-  DEFAULT_ARG_1(typeof(block), __VA_ARGS__)             \
-  result = {0};                                         \
-  header { memcpy(&result, (block), sizeof(result)); }; \
-  result;                                               \
+#define BLOCK_WRAP(header, block, ...) ({    \
+  DEFAULT_ARG_1(typeof(block), __VA_ARGS__)  \
+  result = {0};                              \
+  header {                                   \
+    auto inner = (block);                    \
+    memcpy(&result, &inner, sizeof(result)); \
+  };                                         \
+  result;                                    \
 })
 
 #endif // DEFINES_H
@@ -4365,7 +4368,7 @@ int fs_delete_dir(Fs_Path path);
 
 Fs_File_Kind fs_file_kind(Fs_Path path) {
   struct stat statbuf;
-  if (lstat(path.cstr.data, &statbuf) < 0) return FS_FILE_KIND_ERROR;
+  if (lstat(path.buffer.data, &statbuf) < 0) return FS_FILE_KIND_ERROR;
   if (S_ISREG(statbuf.st_mode)) return FS_FILE_KIND_REGULAR;
   if (S_ISDIR(statbuf.st_mode)) return FS_FILE_KIND_DIRECTORY;
   if (S_ISLNK(statbuf.st_mode)) return FS_FILE_KIND_SYMLINK;
@@ -4438,17 +4441,15 @@ defer:
 #undef defer_return
 
 Fs_Path fs_read_link(Fs_Path path) {
-  char buf[PATH_MAX + 1];
-  ssize_t count = readlink(path.cstr.data, buf, PATH_MAX);
-  if (count < 0) return fs_path_relative_root;
+  char buf[PATH_MAX + 1] = {0};
+  ssize_t count = readlink(path.buffer.data, buf, PATH_MAX);
   buf[count] = '\0';
   return fs_path_parse((buf, count));
 }
 
 Fs_Path fs_real_path(Fs_Path path) {
-  char buf[PATH_MAX + 1];
-  char *result = realpath(path.cstr.data, buf);
-  if (!result) return fs_path_relative_root;
+  char buf[PATH_MAX + 1] = {0};
+  realpath(path.buffer.data, buf);
   return fs_path_parse((buf, strlen(buf)));
 }
 
@@ -4458,11 +4459,11 @@ int fs_copy_file(Fs_Path src_path, Fs_Path dst_path) {
   int src_fd = -1;
   int dst_fd = -1;
   char *read_buf = NULL;
-  src_fd = open(src_path.cstr.data, O_RDONLY);
+  src_fd = open(src_path.buffer.data, O_RDONLY);
   if (src_fd < 0) defer_return(-1);
   struct stat src_stat;
   if (fstat(src_fd, &src_stat) < 0) defer_return(-2);
-  dst_fd = open(dst_path.cstr.data, O_CREAT | O_TRUNC | O_WRONLY, src_stat.st_mode);
+  dst_fd = open(dst_path.buffer.data, O_CREAT | O_TRUNC | O_WRONLY, src_stat.st_mode);
   if (dst_fd < 0) defer_return(-3);
   size_t buf_size = src_stat.st_blksize * sizeof(char);
   read_buf = malloc(buf_size);
@@ -4488,7 +4489,7 @@ defer:
 #undef defer_return
 
 int fs_delete_file(Fs_Path path) {
-  int res = remove(path.cstr.data);
+  int res = remove(path.buffer.data);
   if (res == 0) return 0;
   if (errno == ENOENT) return 0;
   return res;
@@ -4524,17 +4525,17 @@ Fs_Path fs_executable_path() {
 }
 
 int fs_make_dir(Fs_Path path) {
-  if (mkdir(path.cstr.data, 0755) == 0) return 0;
+  if (mkdir(path.buffer.data, 0755) == 0) return 0;
   if (errno != EEXIST) return -1;
   struct stat statbuf;
-  if (lstat(path.cstr.data, &statbuf) < 0) return -2;
+  if (lstat(path.buffer.data, &statbuf) < 0) return -2;
   if (!S_ISDIR(statbuf.st_mode)) return -3;
   return 0;
 }
 
 int fs_make_dir_recursive(Fs_Path path) {
-  for (size_t index = 0; index < path.count; index += 1) {
-    String_View part = path.data[index];
+  for (size_t index = 0; index < path.segments.count; index += 1) {
+    String_View part = fs_path_get(path, index);
     if (index == 0 && !part.count) continue;
     char value = part.data[part.count];
     part.data[part.count] = '\0';
@@ -4547,8 +4548,8 @@ int fs_make_dir_recursive(Fs_Path path) {
 
 int fs_dir_iterator_open(Fs_Path path, Fs_Dir_Iterator *it) {
   memset(it, 0, sizeof(Fs_Dir_Iterator));
-  fs_path_copy_to(&it->dir_path, path);
-  it->dir = opendir(path.cstr.data);
+  fs_path_clone_to(&it->dir_path, path);
+  it->dir = opendir(path.buffer.data);
   it->dirent = NULL;
   if (it->dir == NULL) return -1;
   return 0;
@@ -4564,20 +4565,20 @@ int fs_dir_iterator_next(Fs_Dir_Iterator *it) {
 #else
   String_View dir_name = sv_from_cstr(it->dirent->d_name);
 #endif
-  if (sv_eq(dir_name, fs_path__current_dir)) {
-    it->dir_name = sv_from_like(fs_path__current_dir);
+  if (sv_eq(dir_name, fs_path_current_dir)) {
+    it->dir_name = sv_from_like(fs_path_current_dir);
     Fs_Path parent_path = fs_path_clone(it->dir_path);
     fs_path_free(&it->absolute_path);
-    fs_path_move(&it->absolute_path, &parent_path);
+    fs_path_move_to(&it->absolute_path, &parent_path);
     it->kind = FS_FILE_KIND_CURRENT_DIRECTORY;
     return 0;
   }
-  if (sv_eq(dir_name, fs_path__parent_dir)) {
-    it->dir_name = sv_from_like(fs_path__parent_dir);
+  if (sv_eq(dir_name, fs_path_parent_dir)) {
+    it->dir_name = sv_from_like(fs_path_parent_dir);
     Fs_Path parent_path = fs_path_clone(it->dir_path);
     fs_path_pop(&parent_path);
     fs_path_free(&it->absolute_path);
-    fs_path_move(&it->absolute_path, &parent_path);
+    fs_path_move_to(&it->absolute_path, &parent_path);
     it->kind = FS_FILE_KIND_PARENT_DIRECTORY;
     return 0;
   }
@@ -4586,7 +4587,7 @@ int fs_dir_iterator_next(Fs_Dir_Iterator *it) {
   fs_path_append_path(&absolute_path, it->dir_path);
   fs_path_append(&absolute_path, (dir_name));
   fs_path_free(&it->absolute_path);
-  fs_path_move(&it->absolute_path, &absolute_path);
+  fs_path_move_to(&it->absolute_path, &absolute_path);
   switch (it->dirent->d_type) {
     case DT_REG: it->kind = FS_FILE_KIND_REGULAR; break;
     case DT_DIR: it->kind = FS_FILE_KIND_DIRECTORY; break;
@@ -4598,7 +4599,7 @@ int fs_dir_iterator_next(Fs_Dir_Iterator *it) {
 }
 
 int fs_dir_iterator_close(Fs_Dir_Iterator *it) {
-  if (it->dir_path.data) fs_path_free(&it->dir_path);
+  if (it->dir_path.segments.data) fs_path_free(&it->dir_path);
   if (!it->dir) return -1;
   int result = 0;
   if (closedir(it->dir) < 0) result = -2;
@@ -4655,7 +4656,7 @@ Fs_Walk_Kind fs_walk_dir_opt(Fs_Path path, Fs_File_Kind kind, Fs_Walk_Dir_Opt op
           .relative_path = relative_path,
       };
       Fs_Walk_Kind walk = fs_walk_dir_opt(child->path, child->kind, child_opt);
-      relative_path.count -= 1;
+      relative_path.segments.count -= 1;
       switch (walk) {
         case FS_WALK_KIND_CONTINUE: break;
         case FS_WALK_KIND_STOP: {
