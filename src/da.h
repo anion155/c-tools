@@ -270,14 +270,12 @@
 })
 
 /** Frees `data` buffer, zeroes `capacity` and `count`, and resets pointer to `NULL`. */
-#define da_free(da) ({            \
-  typeof(*(da)) *_da_f_ = (da);   \
-  if (_da_f_->data) {             \
-    free(_da_f_->data);           \
-    *da__reassign(_da_f_) = NULL; \
-    _da_f_->capacity = 0;         \
-    _da_f_->count = 0;            \
-  }                               \
+#define da_free(da) ({                  \
+  typeof(*(da)) *_da_f_ = (da);         \
+  if (_da_f_->data) free(_da_f_->data); \
+  *da__reassign(_da_f_) = NULL;         \
+  _da_f_->capacity = 0;                 \
+  _da_f_->count = 0;                    \
 })
 
 /** Ensures capacity is at least `target_capacity` by doubling capacity geometrically. */

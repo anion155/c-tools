@@ -51,7 +51,7 @@ typedef struct Run_IO {
   String_Builder *sb_stdout, *sb_stderr;
 } Run_IO;
 typedef struct Run_Cmd {
-  struct Da_Fields(const char *);
+  struct Segmented_String_Fields();
   pid_t cpid;
   Run_Result result;
   union {
@@ -60,59 +60,29 @@ typedef struct Run_Cmd {
   };
   Run_IO io;
 } Run_Cmd;
-#define run_cmd_is_exec_failure(cmd) ({                                           \
-  Run_Cmd *_rcief_c = (cmd);                                                      \
-  _rcief_c->result == RUN_RESULT_FAILED &&                                        \
-                          run_exit_status_is_exec_failure(_rcief_c->exit_status); \
-})
-static inline void run_cmd_reset(Run_Cmd *cmd) {
-  ASSERT(cmd->result != RUN_RESULT_RUNNING);
-  cmd->cpid = 0;
-  cmd->exit_status = 0;
-  cmd->result = RUN_RESULT_UNSET;
-}
 
-static inline size_t run_cmd_append_one(Run_Cmd *cmd, char *arg) {
-  run_cmd_reset(cmd);
-  da_reserve(cmd, cmd->count + 1 + 1);
-  cmd->data[cmd->count] = arg;
-  cmd->count += 1;
-  return 1;
-}
-#define run_cmd_append_sb(cmd, some_sb_append, ...) ({ \
-  String_Builder sb = {0};                             \
-  some_sb_append(&sb __VA_OPT__(, ) __VA_ARGS__);      \
-  run_cmd_append_one((cmd), sb.data);                  \
-  sb;                                                  \
-})
+void run_cmd_reset(Run_Cmd *cmd);
+void run_cmd_free(Run_Cmd *cmd);
+Run_Cmd run_cmd_clone(Run_Cmd cmd);
+void run_cmd_assign(Run_Cmd *dst, Run_Cmd src);
+void run_cmd_clone_to(Run_Cmd *dst, Run_Cmd src);
+void run_cmd_move_to(Run_Cmd *dst, Run_Cmd *src);
 
-static inline size_t run_cmd_append_many_n(Run_Cmd *cmd, const char **argv, size_t argc) {
-  run_cmd_reset(cmd);
-  if (!argc) return 0;
-  da_reserve(cmd, cmd->count + argc + 1);
-  memcpy(cmd->data + cmd->count, argv, argc * sizeof(char *));
-  cmd->count += argc;
-  return argc;
-}
-#define run_cmd_append_many(cmd, ...) ({                \
-  size_t _rca_argc = 0;                                 \
-  __VA_OPT__(                                           \
-      const char *items[] = {__VA_ARGS__};              \
-      _rca_argc = sizeof(items) / sizeof(const char *); \
-      run_cmd_append_many_n((cmd), items, _rca_argc);)  \
-  _rca_argc;                                            \
-})
+static inline bool run_cmd_is_exec_failure(Run_Cmd *cmd) { return cmd->result == RUN_RESULT_FAILED && run_exit_status_is_exec_failure(cmd->exit_status); }
 
-#define _run_cmd_append_p0(cmd, ...) run_cmd_append_many(cmd __VA_OPT__(, ) __VA_ARGS__)              /* not parenthesized */
-#define _run_cmd_append_p1(cmd, _sb_command) EXPAND_MACRO(run_cmd_append_sb, cmd, EXPAND _sb_command) /* parenthesized     */
-#define run_cmd_append(cmd, ...) CONCAT(_run_cmd_append_p, IS_PAREN(ARG_1(__VA_ARGS__)))(cmd __VA_OPT__(, ) __VA_ARGS__)
+#define run_cmd_parse_to(path, sv) seg_str_parse_to(path, sv)
+#define run_cmd_parse(sv) seg_str_parse(sv)
 
-#define run_cmd_extend(target, source) ({                     \
-  auto _rca_s = (source);                                     \
-  run_cmd_append_many_n((target), _rca_s.data, _rca_s.count); \
-})
-
-#define run_cmd_free(cmd) da_free(cmd)
+ssize_t run_cmd_append_arg(Run_Cmd *path, String_View arg);
+ssize_t run_cmd_append_argv(Run_Cmd *path, String_View *argv, size_t argc);
+ssize_t run_cmd_append_cmd(Run_Cmd *dst, Run_Cmd src);
+#define _run_cmd__append_p0(path, part) run_cmd_append_cmd(path, part)
+#define _run_cmd__append_p1(path, part) run_cmd_append_arg(path, sv_from(part))
+#define _run_cmd_append(part) CONCAT(_run_cmd__append_p, IS_PAREN(part))(_fpa_path, part)
+#define run_cmd_append(path, ...) seg_str__modify( \
+    (path), _fpa_path,                             \
+    FOR_EACH(_run_cmd_append, __VA_ARGS__))
+#define run_cmd_append_sb(cmd, some_sb_append, ...) seg_str_append_sb(cmd, some_sb_append __VA_OPT__(, ) __VA_ARGS__)
 
 typedef struct Run_Async {
   struct Da_Fields(Run_Cmd);
@@ -141,8 +111,8 @@ typedef struct Run_Cmd_Opt {
 } Run_Cmd_Opt;
 Run_Result run__cmd(Run_Cmd *cmd, Run_Cmd_Opt opt);
 #define run_cmd(cmd, ...) run__cmd((cmd), ((Run_Cmd_Opt){__VA_ARGS__}))
-Run_Result run_cmd__wait(Run_Cmd *cmd, int flags);
-#define run_cmd_wait(cmd, ...) run_cmd__wait((cmd), DEFAULT_ARG_1(0, __VA_ARGS__))
+Run_Result run__wait(Run_Cmd *cmd, int flags);
+#define run_wait(cmd, ...) run__wait((cmd), DEFAULT_ARG_1(0, __VA_ARGS__))
 
 Run_Cmd *run_async_move(Run_Async *async, Run_Cmd *cmd, bool copy_source);
 void run_async_poll(Run_Async *async);
@@ -166,12 +136,48 @@ int run_async_wait_if_max_reached(Run_Async *async, size_t max_count);
 #include <time.h>
 #include <unistd.h>
 
+const String_View run_separator = {.data = {'\0'}, .count = 1};
+
+#pragma push_macro("SEG_STR_SEPARATOR_STRLIT")
+#undef SEG_STR_SEPARATOR_STRLIT
+#define SEG_STR_SEPARATOR_STRLIT run_separator.data
+#pragma push_macro("SEG_STR_SEPARATOR_COUNT")
+#undef SEG_STR_SEPARATOR_COUNT
+#define SEG_STR_SEPARATOR_COUNT run_separator.count
+#pragma push_macro("SEG_STR_SEPARATOR_SV")
+#undef SEG_STR_SEPARATOR_SV
+#define SEG_STR_SEPARATOR_SV run_separator
+#pragma push_macro("SEG_STR_ON_BUFFER_CHANGE")
+#undef SEG_STR_ON_BUFFER_CHANGE
+#define run_cmd__on_buffer_change(path) sb_append_null(&(path)->buffer)
+#define SEG_STR_ON_BUFFER_CHANGE run_cmd__on_buffer_change
+
+void run_cmd_reset(Run_Cmd *cmd) {
+  ASSERT(cmd->result != RUN_RESULT_RUNNING);
+  seg_str_reset(cmd);
+  cmd->cpid = 0;
+  cmd->exit_status = 0;
+  cmd->result = RUN_RESULT_UNSET;
+}
+void run_cmd_free(Run_Cmd *cmd) {
+  if (cmd->result == RUN_RESULT_RUNNING) run_wait(cmd);
+  seg_str_free(cmd);
+}
+Run_Cmd run_cmd_clone(Run_Cmd cmd) { return seg_str_clone(cmd); }
+void run_cmd_assign(Run_Cmd *dst, Run_Cmd src) { seg_str_assign(dst, src); }
+void run_cmd_clone_to(Run_Cmd *dst, Run_Cmd src) { run_cmd_assign(dst, run_cmd_clone(src)); }
+void run_cmd_move_to(Run_Cmd *dst, Run_Cmd *src) { seg_str_move_to(dst, src); }
+
+ssize_t run_cmd_append_arg(Run_Cmd *cmd, String_View arg) { return seg_str_append(cmd, arg); }
+ssize_t run_cmd_append_argv(Run_Cmd *cmd, String_View *argv, size_t argc) { return seg_str_append_many_n(cmd, argv, argc); }
+ssize_t run_cmd_append_cmd(Run_Cmd *dst, Run_Cmd src) { return seg_str_append_seg_str(dst, src); }
+
 Fd fd_open_to_read(Fs_Path path) {
-  return open(path.cstr.data, O_RDONLY | O_CLOEXEC);
+  return open(path.buffer.data, O_RDONLY | O_CLOEXEC);
 }
 
 Fd fd_open_to_write(Fs_Path path) {
-  return open(path.cstr.data, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH);
+  return open(path.buffer.data, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH);
 }
 
 int fd_close(Fd *fd) {
@@ -363,10 +369,14 @@ Run_Result run__cmd(Run_Cmd *cmd, Run_Cmd_Opt opt) {
   Fd out_wr = FD_INVALID;
   Fd err_wr = FD_INVALID;
   rt_defer_init(Run_Result, RUN_RESULT_RUNNING);
-  if (!cmd->count) rt_defer_return(RUN_RESULT_CMD_MALFORMED);
-  if (!(cmd->capacity > cmd->count)) rt_defer_return(RUN_RESULT_CMD_MALFORMED);
-  cmd->data[cmd->count] = NULL;
+  if (!cmd->segments.count) rt_defer_return(RUN_RESULT_CMD_MALFORMED);
   cmd->result = RUN_RESULT_RUNNING;
+
+  Da(const char *) argv = {0};
+  da_reserve(&argv, cmd->segments.count + 1);
+  seg_str_foreach(*cmd, arg) argv.data[arg_index] = arg.data;
+  argv.data[cmd->segments.count] = NULL;
+  argv.count = cmd->segments.count;
 
   if (opt.async) run_async_wait_if_max_reached(opt.async, opt.max_async);
 
@@ -407,7 +417,7 @@ Run_Result run__cmd(Run_Cmd *cmd, Run_Cmd_Opt opt) {
     if (_fdin && fd_dup_to(*_fdin, STDIN_FILENO) != 0) _exit(RUN_EXIT_STATUS_STDIN);
     if (_fdout && fd_dup_to(*_fdout, STDOUT_FILENO) != 0) _exit(RUN_EXIT_STATUS_STDOUT);
     if (_fderr && fd_dup_to(*_fderr, STDERR_FILENO) != 0) _exit(RUN_EXIT_STATUS_STDERR);
-    execvp(cmd->data[0], (char *const *)cmd->data);
+    execvp(argv.data[0], (char *const *)argv.data);
     _exit(run__exec_failure_code(errno));
   }
   fd_close(&in_rd);
@@ -418,13 +428,13 @@ Run_Result run__cmd(Run_Cmd *cmd, Run_Cmd_Opt opt) {
     cmd = run_async_move(opt.async, cmd, opt.do_not_reset);
   } else {
     run__io_poll(&cmd->io);
-    rt_deferred_storage = run_cmd_wait(cmd);
+    rt_deferred_storage = run_wait(cmd);
   }
 
 rt_defer_label:
   int saved_errno = errno;
   cmd->result = rt_deferred_storage;
-  if (!opt.do_not_reset) cmd->count = 0;
+  if (!opt.do_not_reset) seg_str_reset(cmd);
   fd_close(&in_rd);
   fd_close(&out_wr);
   fd_close(&err_wr);
@@ -437,7 +447,7 @@ rt_defer_label:
 #pragma pop_macro("RT_CREATE_ERROR_METHOD")
 #pragma pop_macro("RT_WRAP_METHOD")
 
-Run_Result run_cmd__wait(Run_Cmd *cmd, int flags) {
+Run_Result run__wait(Run_Cmd *cmd, int flags) {
   if (cmd->result != RUN_RESULT_RUNNING) return cmd->result;
   for (;;) {
     int wstatus = 0;
@@ -470,11 +480,12 @@ Run_Cmd *run_async_move(Run_Async *async, Run_Cmd *cmd, bool copy_source) {
   da_append(async, *cmd);
   async->running_count += 1;
   run_cmd_reset(cmd);
-  *da__reassign(cmd) = NULL;
-  cmd->capacity = 0;
-  cmd->count = 0;
+  *da__reassign(&cmd->buffer) = NULL;
+  da_free(&cmd->buffer);
+  *da__reassign(&cmd->segments) = NULL;
+  da_free(&cmd->segments);
   Run_Cmd *async_cmd = async->data + (async->count - 1);
-  if (copy_source) run_cmd_append_many_n(cmd, async_cmd->data, async_cmd->count);
+  if (copy_source) run_cmd_append_cmd(cmd, *async_cmd);
   return async_cmd;
 }
 
@@ -580,7 +591,7 @@ static Run_Cmd *run_async__wait_next(Run_Async *async) {
       Run_Cmd *cmd = async->data + index;
       if (cmd->result != RUN_RESULT_RUNNING) continue;
       if (cmd->io.in_wr != FD_INVALID || cmd->io.out_rd != FD_INVALID || cmd->io.err_rd != FD_INVALID) continue;
-      run_cmd_wait(cmd, WNOHANG);
+      run_wait(cmd, WNOHANG);
       if (cmd->result == RUN_RESULT_RUNNING) {
         running += 1;
         continue;
@@ -628,6 +639,11 @@ int run_async_wait_if_max_reached(Run_Async *async, size_t max_count) {
   }
   return result;
 }
+
+#pragma pop_macro("SEG_STR_ON_BUFFER_CHANGE")
+#pragma pop_macro("SEG_STR_SEPARATOR_SV")
+#pragma pop_macro("SEG_STR_SEPARATOR_COUNT")
+#pragma pop_macro("SEG_STR_SEPARATOR_STRLIT")
 
 #endif // RUN_IMPL_C
 

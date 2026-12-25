@@ -634,6 +634,9 @@ void seg_str_destructor(void *data);
 #define SEG_STR_SEPARATOR_COUNT (sizeof(SEG_STR_SEPARATOR_STRLIT) - 1)
 #define SEG_STR_SEPARATOR_SV sv_from_parts(SEG_STR_SEPARATOR_STRLIT, SEG_STR_SEPARATOR_COUNT)
 
+#define seg_str__noop(ss) UNUSED(ss)
+#define SEG_STR_ON_BUFFER_CHANGE seg_str__noop
+
 #define seg_str__append(ss, sv) ({                                                                           \
   if ((ss)->segments.count) sb_append_buf(&(ss)->buffer, SEG_STR_SEPARATOR_STRLIT, SEG_STR_SEPARATOR_COUNT); \
   String_Segment _ss_a_seg = {.index = (ss)->buffer.count, .count = (sv).count};                             \
@@ -664,8 +667,10 @@ void seg_str_destructor(void *data);
       String_View _ssa_sv = sv_from(sv);                          \
       if (sv_find_right_sv(_ssa_sv, SEG_STR_SEPARATOR_SV) != 0) { \
         SEG_STR_PARSE_TO(_ssa_ss, _ssa_sv);                       \
+        SEG_STR_ON_BUFFER_CHANGE(ss);                             \
       } else {                                                    \
         SEG_STR_APPEND(_ssa_ss, _ssa_sv);                         \
+        SEG_STR_ON_BUFFER_CHANGE(ss);                             \
       }                                                           \
     }))
 #define seg_str_parse_to(ss, sv) seg_str__modify( \
@@ -673,6 +678,11 @@ void seg_str_destructor(void *data);
       String_View _ssp_sv = sv_from(sv);          \
       SEG_STR_PARSE_TO(_ssp_ss, _ssp_sv);         \
     }))
+#define seg_str_parse(sv, Type) ({  \
+  Type _ssp_ss = {0};               \
+  SEG_STR_PARSE_TO(&_ssp_ss, (sv)); \
+  _ssp_ss;                          \
+})
 #define seg_str_append_many_n(ss, items, count) seg_str__modify( \
     (ss), _ssamn_ss,                                             \
     ({                                                           \
@@ -693,6 +703,14 @@ void seg_str_destructor(void *data);
       seg_str_foreach(*_ssass_src, _ssass_seg) {          \
         SEG_STR_APPEND(_ssass_dst, _ssass_seg);           \
       }                                                   \
+      SEG_STR_ON_BUFFER_CHANGE(_ssass_dst);               \
+    }))
+#define seg_str_append_sb(ss, some_sb_append, ...) seg_str__modify(           \
+    (ss), _ssas_ss,                                                           \
+    ({                                                                        \
+      String_Builder sb = sb_from(some_sb_append __VA_OPT__(, ) __VA_ARGS__); \
+      seg_str_append(_ssas_ss, sv_from_like(sb));                             \
+      sb_free(&sb);                                                           \
     }))
 
 #define seg_str_pop(ss) ({                                                         \
@@ -703,6 +721,7 @@ void seg_str_destructor(void *data);
     _ssp_ss->buffer.count -= _ssp_last.count;                                      \
     _ssp_ss->segments.count -= 1;                                                  \
     if (_ssp_ss->segments.count) _ssp_ss->buffer.count -= SEG_STR_SEPARATOR_COUNT; \
+    SEG_STR_ON_BUFFER_CHANGE(ss);                                                  \
   }                                                                                \
   _ssp_last;                                                                       \
 })
@@ -710,6 +729,7 @@ void seg_str_destructor(void *data);
 #define seg_str_clone_and_modify(ss, id, modify_expr) ({ \
   typeof((ss)) id = seg_str_clone(ss);                   \
   (modify_expr);                                         \
+  SEG_STR_ON_BUFFER_CHANGE(&id);                         \
   id;                                                    \
 })
 
