@@ -344,7 +344,7 @@ f16_canonical_t f16_canonical_from_native(_Float16 value) {
 #else
 f16_canonical_t f16_canonical_from_native(float value) {
   UNUSED(value);
-  TODO("TASK(20260913-080138)");
+  TODO("TASK(20261226-003453)");
 }
 #endif
 
@@ -352,7 +352,7 @@ f16_canonical_t f16_canonical_from_float(float value) {
 #if defined(__FLT16_MAX__)
   return f16_canonical_from_native(value);
 #else
-  TODO("TASK(20260913-080156)");
+  TODO("TASK(20261226-003453)");
 #endif
   UNUSED(value);
 }
@@ -361,7 +361,7 @@ f16_canonical_t f16_canonical_from_double(double value) {
 #if defined(__FLT16_MAX__)
   return f16_canonical_from_native(value);
 #else
-  TODO("TASK(20260913-080204)");
+  TODO("TASK(20261226-003453)");
 #endif
   UNUSED(value);
 }
@@ -370,13 +370,13 @@ f16_canonical_t f16_canonical_from_long_double(long double value) {
 #if defined(__FLT16_MAX__)
   return f16_canonical_from_native(value);
 #elif FLOATS_LD_KIND == FLOATS_LD_KIND_F64
-  TODO("TASK(20260913-080213)");
+  TODO("TASK(20261226-003453)");
 #elif FLOATS_LD_KIND == FLOATS_LD_KIND_F80
-  TODO("TASK(20260913-080213)");
+  TODO("TASK(20261226-003453)");
 #elif FLOATS_LD_KIND == FLOATS_LD_KIND_F128
-  TODO("TASK(20260913-080213)");
+  TODO("TASK(20261226-003453)");
 #elif FLOATS_LD_KIND == FLOATS_LD_KIND_F64PAIR
-  TODO("TASK(20260913-080213)");
+  TODO("TASK(20261226-003453)");
 #else
 #  error "Unsupported or unknown long double architecture."
 #endif
@@ -385,15 +385,15 @@ f16_canonical_t f16_canonical_from_long_double(long double value) {
 
 f16_canonical_t f16_canonical_from_f80_canonical(f80_canonical_t value) {
 #if !defined(__FLT16_MAX__)
-  TODO("TASK(20260913-080222)");
+  TODO("TASK(20261226-003453)");
 #elif FLOATS_LD_KIND == FLOATS_LD_KIND_F64
-  TODO("TASK(20260913-080222)");
+  TODO("TASK(20261226-003453)");
 #elif FLOATS_LD_KIND == FLOATS_LD_KIND_F80
   return f16_canonical_from_native(FLOATS_MEMORYCOPY(value, long double));
 #elif FLOATS_LD_KIND == FLOATS_LD_KIND_F128
-  TODO("TASK(20260913-080222)");
+  TODO("TASK(20261226-003453)");
 #elif FLOATS_LD_KIND == FLOATS_LD_KIND_F64PAIR
-  TODO("TASK(20260913-080222)");
+  TODO("TASK(20261226-003453)");
 #else
 #  error "Unsupported or unknown long double architecture."
 #endif
@@ -402,15 +402,15 @@ f16_canonical_t f16_canonical_from_f80_canonical(f80_canonical_t value) {
 
 f16_canonical_t f16_canonical_from_f128_canonical(f128_canonical_t value) {
 #if !defined(__FLT16_MAX__)
-  TODO("TASK(20260913-080229)");
+  TODO("TASK(20261226-003453)");
 #elif FLOATS_LD_KIND == FLOATS_LD_KIND_F64
-  TODO("TASK(20260913-080229)");
+  TODO("TASK(20261226-003453)");
 #elif FLOATS_LD_KIND == FLOATS_LD_KIND_F80
-  TODO("TASK(20260913-080229)");
+  TODO("TASK(20261226-003453)");
 #elif FLOATS_LD_KIND == FLOATS_LD_KIND_F128
   return f16_canonical_from_native(FLOATS_MEMORYCOPY(value, long double));
 #elif FLOATS_LD_KIND == FLOATS_LD_KIND_F64PAIR
-  TODO("TASK(20260913-080229)");
+  TODO("TASK(20261226-003453)");
 #else
 #  error "Unsupported or unknown long double architecture."
 #endif
@@ -419,13 +419,13 @@ f16_canonical_t f16_canonical_from_f128_canonical(f128_canonical_t value) {
 
 f16_canonical_t f16_canonical_from_f64pair_canonical(f64pair_canonical_t value) {
 #if !defined(__FLT16_MAX__)
-  TODO("TASK(20260913-080235)");
+  TODO("TASK(20261226-003453)");
 #elif FLOATS_LD_KIND == FLOATS_LD_KIND_F64
-  TODO("TASK(20260913-080235)");
+  TODO("TASK(20261226-003453)");
 #elif FLOATS_LD_KIND == FLOATS_LD_KIND_F80
-  TODO("TASK(20260913-080235)");
+  TODO("TASK(20261226-003453)");
 #elif FLOATS_LD_KIND == FLOATS_LD_KIND_F128
-  TODO("TASK(20260913-080235)");
+  TODO("TASK(20261226-003453)");
 #elif FLOATS_LD_KIND == FLOATS_LD_KIND_F64PAIR
   return f16_canonical_from_native(FLOATS_MEMORYCOPY(value, long double));
 #else
@@ -444,7 +444,7 @@ float f16_canonical_to_float(f16_canonical_t value) {
 #if defined(__FLT16_MAX__)
   return f16_canonical_to_half(value);
 #else
-  TODO("TASK(20260913-080244)");
+  TODO("TASK(20261226-003453)");
 #endif
   UNUSED(value);
 }
@@ -453,7 +453,7 @@ double f16_canonical_to_double(f16_canonical_t value) {
 #if defined(__FLT16_MAX__)
   return f16_canonical_to_half(value);
 #else
-  TODO("TASK(20260913-080251)");
+  TODO("TASK(20261226-003453)");
 #endif
   UNUSED(value);
 }
@@ -462,7 +462,7 @@ long double f16_canonical_to_long_double(f16_canonical_t value) {
 #if defined(__FLT16_MAX__)
   return f16_canonical_to_half(value);
 #else
-  TODO("TASK(20260913-080300)");
+  TODO("TASK(20261226-003453)");
 #endif
   UNUSED(value);
 }
@@ -477,13 +477,13 @@ f80_canonical_t f80_canonical_from_double(double value) {
 
 f80_canonical_t f80_canonical_from_long_double(long double value) {
 #if FLOATS_LD_KIND == FLOATS_LD_KIND_F64
-  TODO("TASK(20260913-080306)");
+  TODO("TASK(20261226-003453)");
 #elif FLOATS_LD_KIND == FLOATS_LD_KIND_F80
   return FLOATS_MEMORYCOPY(value, f80_canonical_t);
 #elif FLOATS_LD_KIND == FLOATS_LD_KIND_F128
-  TODO("TASK(20260913-080306)");
+  TODO("TASK(20261226-003453)");
 #elif FLOATS_LD_KIND == FLOATS_LD_KIND_F64PAIR
-  TODO("TASK(20260913-080306)");
+  TODO("TASK(20261226-003453)");
 #else
 #  error "Unsupported or unknown long double architecture."
 #endif
@@ -494,18 +494,18 @@ f80_canonical_t f80_canonical_from_f16_canonical(f16_canonical_t value) {
 #if defined(__FLT16_MAX__) && FLOATS_LD_KIND == FLOATS_LD_KIND_F80
   return f80_canonical_from_long_double(FLOATS_MEMORYCOPY(value, _Float16));
 #else
-  TODO("TASK(20260913-080313)");
+  TODO("TASK(20261226-003453)");
 #endif
   UNUSED(value);
 }
 
 f80_canonical_t f80_canonical_from_f128_canonical(f128_canonical_t value) {
-  TODO("TASK(20260913-080325)");
+  TODO("TASK(20261226-003453)");
   UNUSED(value);
 }
 
 f80_canonical_t f80_canonical_from_f64pair_canonical(f64pair_canonical_t value) {
-  TODO("TASK(20260913-080339)");
+  TODO("TASK(20261226-003453)");
   UNUSED(value);
 }
 
@@ -527,7 +527,7 @@ long double f80_canonical_to_long_double(f80_canonical_t value) {
 #if FLOATS_LD_KIND == FLOATS_LD_KIND_F80
   return FLOATS_MEMORYCOPY(value, long double);
 #else
-  TODO("TASK(20260913-080347)");
+  TODO("TASK(20261226-003453)");
 #endif
   UNUSED(value);
 }
@@ -542,13 +542,13 @@ f128_canonical_t f128_canonical_from_double(double value) {
 
 f128_canonical_t f128_canonical_from_long_double(long double value) {
 #if FLOATS_LD_KIND == FLOATS_LD_KIND_F64
-  TODO("TASK(20260913-080353)");
+  TODO("TASK(20261226-003453)");
 #elif FLOATS_LD_KIND == FLOATS_LD_KIND_F80
-  TODO("TASK(20260913-080353)");
+  TODO("TASK(20261226-003453)");
 #elif FLOATS_LD_KIND == FLOATS_LD_KIND_F128
   return FLOATS_MEMORYCOPY(value, f128_canonical_t);
 #elif FLOATS_LD_KIND == FLOATS_LD_KIND_F64PAIR
-  TODO("TASK(20260913-080353)");
+  TODO("TASK(20261226-003453)");
 #else
 #  error "Unsupported or unknown long double architecture."
 #endif
@@ -559,18 +559,18 @@ f128_canonical_t f128_canonical_from_f16_canonical(f16_canonical_t value) {
 #if defined(__FLT16_MAX__) && FLOATS_LD_KIND == FLOATS_LD_KIND_F128
   return f128_canonical_from_long_double(FLOATS_MEMORYCOPY(value, _Float16));
 #else
-  TODO("TASK(20260913-080414)");
+  TODO("TASK(20261226-003453)");
 #endif
   UNUSED(value);
 }
 
 f128_canonical_t f128_canonical_from_f80_canonical(f80_canonical_t value) {
-  TODO("TASK(20260913-080420)");
+  TODO("TASK(20261226-003453)");
   UNUSED(value);
 }
 
 f128_canonical_t f128_canonical_from_f64pair_canonical(f64pair_canonical_t value) {
-  TODO("TASK(20260913-080424)");
+  TODO("TASK(20261226-003453)");
   UNUSED(value);
 }
 
@@ -592,7 +592,7 @@ long double f128_canonical_to_long_double(f128_canonical_t value) {
 #if FLOATS_LD_KIND == FLOATS_LD_KIND_F128
   return FLOATS_MEMORYCOPY(value, long double);
 #else
-  TODO("TASK(20260913-080430)");
+  TODO("TASK(20261226-003453)");
 #endif
   UNUSED(value);
 }
@@ -607,11 +607,11 @@ f64pair_canonical_t f64pair_canonical_from_double(double value) {
 
 f64pair_canonical_t f64pair_canonical_from_long_double(long double value) {
 #if FLOATS_LD_KIND == FLOATS_LD_KIND_F64
-  TODO("TASK(20260913-080437)");
+  TODO("TASK(20261226-003453)");
 #elif FLOATS_LD_KIND == FLOATS_LD_KIND_F80
-  TODO("TASK(20260913-080437)");
+  TODO("TASK(20261226-003453)");
 #elif FLOATS_LD_KIND == FLOATS_LD_KIND_F128
-  TODO("TASK(20260913-080437)");
+  TODO("TASK(20261226-003453)");
 #elif FLOATS_LD_KIND == FLOATS_LD_KIND_F64PAIR
   return FLOATS_MEMORYCOPY(value, f64pair_canonical_t);
 #else
@@ -624,18 +624,18 @@ f64pair_canonical_t f64pair_canonical_from_f16_canonical(f16_canonical_t value) 
 #if defined(__FLT16_MAX__) && FLOATS_LD_KIND == FLOATS_LD_KIND_F64PAIR
   return f64pair_canonical_from_long_double(FLOATS_MEMORYCOPY(value, _Float16));
 #else
-  TODO("TASK(20260913-080443)");
+  TODO("TASK(20261226-003453)");
 #endif
   UNUSED(value);
 }
 
 f64pair_canonical_t f64pair_canonical_from_f80_canonical(f80_canonical_t value) {
-  TODO("TASK(20260913-080448)");
+  TODO("TASK(20261226-003453)");
   UNUSED(value);
 }
 
 f64pair_canonical_t f64pair_canonical_from_f128_canonical(f128_canonical_t value) {
-  TODO("TASK(20260913-080453)");
+  TODO("TASK(20261226-003453)");
   UNUSED(value);
 }
 
@@ -657,7 +657,7 @@ long double f64pair_canonical_to_long_double(f64pair_canonical_t value) {
 #if FLOATS_LD_KIND == FLOATS_LD_KIND_F64PAIR
   return FLOATS_MEMORYCOPY(value, long double);
 #else
-  TODO("TASK(20260913-080500)");
+  TODO("TASK(20261226-003453)");
 #endif
   UNUSED(value);
 }
