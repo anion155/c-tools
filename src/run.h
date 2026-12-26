@@ -90,9 +90,13 @@ typedef struct Run_Async {
   struct Da_Fields(Run_Cmd);
   size_t running_count;
 } Run_Async;
-#define run_async_free(async) da_free(async)
+#define run_async_free(async) ({ \
+  run_async_wait(_rar_a);        \
+  da_free(async);                \
+})
 #define run_async_reset(async) ({ \
   Run_Async *_rar_a = (async);    \
+  run_async_wait(_rar_a);         \
   _rar_a->count = 0;              \
   _rar_a->running_count = 0;      \
 })
@@ -425,6 +429,7 @@ Run_Result run__cmd(Run_Cmd *cmd, Run_Cmd_Opt opt) {
     execvp(argv.data[0], (char *const *)argv.data);
     _exit(run__exec_failure_code(errno));
   }
+  da_free(&argv);
   fd_close(&in_rd);
   fd_close(&out_wr);
   fd_close(&err_wr);
@@ -443,6 +448,11 @@ rt_defer_label:
   fd_close(&in_rd);
   fd_close(&out_wr);
   fd_close(&err_wr);
+  if (rt_deferred_storage != RUN_RESULT_RUNNING) {
+    fd_close(&cmd->io.in_wr);
+    fd_close(&cmd->io.out_rd);
+    fd_close(&cmd->io.err_rd);
+  }
   errno = saved_errno;
   return cmd->result;
 }
