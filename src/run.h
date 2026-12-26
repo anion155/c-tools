@@ -91,14 +91,9 @@ typedef struct Run_Async {
   size_t running_count;
 } Run_Async;
 #define run_async_free(async) ({ \
-  run_async_wait(_rar_a);        \
-  da_free(async);                \
-})
-#define run_async_reset(async) ({ \
-  Run_Async *_rar_a = (async);    \
-  run_async_wait(_rar_a);         \
-  _rar_a->count = 0;              \
-  _rar_a->running_count = 0;      \
+  Run_Async *_raf_a = (async);   \
+  run_async_wait(_raf_a);        \
+  da_free(_raf_a);               \
 })
 
 typedef struct Run_Cmd_Opt {
@@ -117,13 +112,21 @@ typedef struct Run_Cmd_Opt {
 } Run_Cmd_Opt;
 Run_Result run__cmd(Run_Cmd *cmd, Run_Cmd_Opt opt);
 #define run_cmd(cmd, ...) run__cmd((cmd), ((Run_Cmd_Opt){__VA_ARGS__}))
-Run_Result run__wait(Run_Cmd *cmd, int flags);
-#define run_wait(cmd, ...) run__wait((cmd), DEFAULT_ARG_1(0, __VA_ARGS__))
+typedef struct Run_Wait_Opt {
+  bool do_not_reset;
+  int flags;
+} Run_Wait_Opt;
+Run_Result run__wait(Run_Cmd *cmd, Run_Wait_Opt opt);
+#define run_wait(cmd, ...) run__wait((cmd), ((Run_Wait_Opt){__VA_ARGS__}))
 
 Run_Cmd *run_async_move(Run_Async *async, Run_Cmd *cmd, bool copy_source);
 void run_async_poll(Run_Async *async);
-int run_async_wait(Run_Async *async);
-int run_async_wait_if_max_reached(Run_Async *async, size_t max_count);
+ssize_t run_async__wait_first(Run_Async *async, bool do_not_reset);
+#define run_async_wait_first(async, ...) run_async__wait_first((async), DEFAULT_ARG_1(false, __VA_ARGS__))
+int run__async_wait(Run_Async *async, bool do_not_reset);
+#define run_async_wait(async, ...) run__async_wait((async), DEFAULT_ARG_1(false, __VA_ARGS__))
+int run__async_wait_if_max_reached(Run_Async *async, size_t max_count, bool do_not_reset);
+#define run_async_wait_if_max_reached(async, max_count, ...) run__async_wait_if_max_reached((async), (max_count), DEFAULT_ARG_1(false, __VA_ARGS__))
 
 #endif // RUN_H
 
@@ -142,7 +145,7 @@ int run_async_wait_if_max_reached(Run_Async *async, size_t max_count);
 #include <time.h>
 #include <unistd.h>
 
-const String_View run_separator = {.data = {'\0'}, .count = 1};
+const String_View run_separator = {.data = "\0", .count = 1};
 
 #pragma push_macro("SEG_STR_SEPARATOR_STRLIT")
 #undef SEG_STR_SEPARATOR_STRLIT
@@ -163,7 +166,6 @@ void run_cmd_reset(Run_Cmd *cmd) {
   seg_str_reset(cmd);
   cmd->cpid = 0;
   cmd->exit_status = 0;
-  cmd->result = RUN_RESULT_UNSET;
 }
 void run_cmd_free(Run_Cmd *cmd) {
   if (cmd->result == RUN_RESULT_RUNNING) run_wait(cmd);
@@ -266,7 +268,7 @@ static void run__poll(
   bool sigpipe_ignore = false;
   for (size_t index = 0; index < poll_fds_count; index += 1) {
     if (poll_fds[index].events != POLLOUT || poll_fds[index].fd == FD_INVALID) continue;
-    sigpipe_ignore = false;
+    sigpipe_ignore = true;
     break;
   }
 
@@ -374,6 +376,7 @@ static int run__exec_failure_code(int e) {
 #define RT_RTRN RT_RTRN__DEFER
 Run_Result run__cmd(Run_Cmd *cmd, Run_Cmd_Opt opt) {
   cmd->io = (Run_IO){.in_wr = FD_INVALID, .out_rd = FD_INVALID, .err_rd = FD_INVALID, .sv_stdin = opt.sv_stdin, .sb_stdout = opt.sb_stdout, .sb_stderr = opt.sb_stderr};
+  Da(const char *) argv = {0};
   Fd in_rd = FD_INVALID;
   Fd out_wr = FD_INVALID;
   Fd err_wr = FD_INVALID;
@@ -381,13 +384,12 @@ Run_Result run__cmd(Run_Cmd *cmd, Run_Cmd_Opt opt) {
   if (!cmd->segments.count) rt_defer_return(RUN_RESULT_CMD_MALFORMED);
   cmd->result = RUN_RESULT_RUNNING;
 
-  Da(const char *) argv = {0};
   da_reserve(&argv, cmd->segments.count + 1);
   seg_str_foreach(*cmd, arg) argv.data[arg_index] = arg.data;
   argv.data[cmd->segments.count] = NULL;
   argv.count = cmd->segments.count;
 
-  if (opt.async) run_async_wait_if_max_reached(opt.async, opt.max_async);
+  if (opt.async) run_async_wait_if_max_reached(opt.async, opt.max_async, true);
 
   Fd *_fdin = NULL;
   Fd *_fdout = NULL;
@@ -429,7 +431,6 @@ Run_Result run__cmd(Run_Cmd *cmd, Run_Cmd_Opt opt) {
     execvp(argv.data[0], (char *const *)argv.data);
     _exit(run__exec_failure_code(errno));
   }
-  da_free(&argv);
   fd_close(&in_rd);
   fd_close(&out_wr);
   fd_close(&err_wr);
@@ -438,16 +439,17 @@ Run_Result run__cmd(Run_Cmd *cmd, Run_Cmd_Opt opt) {
     cmd = run_async_move(opt.async, cmd, opt.do_not_reset);
   } else {
     run__io_poll(&cmd->io);
-    rt_deferred_storage = run_wait(cmd);
+    rt_deferred_storage = run_wait(cmd, .do_not_reset = true);
   }
 
 rt_defer_label:
   int saved_errno = errno;
+  if (!opt.do_not_reset && !(opt.async && rt_deferred_storage == RUN_RESULT_RUNNING)) seg_str_reset(cmd);
   cmd->result = rt_deferred_storage;
-  if (!opt.do_not_reset) seg_str_reset(cmd);
   fd_close(&in_rd);
   fd_close(&out_wr);
   fd_close(&err_wr);
+  da_free(&argv);
   if (rt_deferred_storage != RUN_RESULT_RUNNING) {
     fd_close(&cmd->io.in_wr);
     fd_close(&cmd->io.out_rd);
@@ -462,12 +464,12 @@ rt_defer_label:
 #pragma pop_macro("RT_CREATE_ERROR_METHOD")
 #pragma pop_macro("RT_WRAP_METHOD")
 
-Run_Result run__wait(Run_Cmd *cmd, int flags) {
+Run_Result run__wait(Run_Cmd *cmd, Run_Wait_Opt opt) {
   if (cmd->result != RUN_RESULT_RUNNING) return cmd->result;
   for (;;) {
     int wstatus = 0;
     for (;;) {
-      int ret = waitpid(cmd->cpid, &wstatus, flags);
+      int ret = waitpid(cmd->cpid, &wstatus, opt.flags);
       if (ret == 0) return RUN_RESULT_RUNNING;
       if (ret > 0) break;
       if (errno == EINTR) continue;
@@ -488,6 +490,7 @@ Run_Result run__wait(Run_Cmd *cmd, int flags) {
   fd_close(&cmd->io.in_wr);
   fd_close(&cmd->io.out_rd);
   fd_close(&cmd->io.err_rd);
+  if (!opt.do_not_reset) seg_str_reset(cmd);
   return cmd->result;
 }
 
@@ -498,6 +501,8 @@ Run_Cmd *run_async_move(Run_Async *async, Run_Cmd *cmd, bool copy_source) {
   da_free(&cmd->buffer);
   *da__reassign(&cmd->segments) = NULL;
   da_free(&cmd->segments);
+  cmd->result = RUN_RESULT_UNSET;
+  cmd->cpid = 0;
   Run_Cmd *async_cmd = async->data + (async->count - 1);
   if (copy_source) run_cmd_append_cmd(cmd, *async_cmd);
   return async_cmd;
@@ -532,8 +537,8 @@ void run_async_poll(Run_Async *async) {
   }
 }
 
-static Run_Cmd *run_async__wait_next(Run_Async *async) {
-  if (!async->running_count) return NULL;
+ssize_t run_async__wait_first(Run_Async *async, bool do_not_reset) {
+  if (!async->running_count) return -1;
 
   bool polling = false, sigpipe_ignore = false;
   size_t poll_fds_count = async->count * 3;
@@ -566,8 +571,7 @@ static Run_Cmd *run_async__wait_next(Run_Async *async) {
     }
   }
 
-  Run_Cmd *result = NULL;
-
+  ssize_t reaped = -1;
   for (;;) {
     if (polling) {
       if (poll(poll_fds, poll_fds_count, 0) < 0) {
@@ -604,35 +608,42 @@ static Run_Cmd *run_async__wait_next(Run_Async *async) {
     for (size_t index = 0; index < async->count; index += 1) {
       Run_Cmd *cmd = async->data + index;
       if (cmd->result != RUN_RESULT_RUNNING) continue;
+      running += 1;
       if (cmd->io.in_wr != FD_INVALID || cmd->io.out_rd != FD_INVALID || cmd->io.err_rd != FD_INVALID) continue;
-      run_wait(cmd, WNOHANG);
-      if (cmd->result == RUN_RESULT_RUNNING) {
-        running += 1;
-        continue;
-      }
+      run_wait(cmd, .do_not_reset = true, .flags = WNOHANG);
+      if (cmd->result == RUN_RESULT_RUNNING) continue;
+      running -= 1;
       async->running_count -= 1;
-      result = cmd;
+      if (!do_not_reset) seg_str_reset(cmd);
+      reaped = index;
+      goto loop_break;
+    }
+    if (!running) {
+      async->running_count = 0;
       break;
     }
-    if (result != NULL || !running) break;
 
     nanosleep(&(struct timespec){.tv_nsec = 1000000}, NULL);
   }
+loop_break:
 
   if (sigpipe_ignore) sigaction(SIGPIPE, &old, NULL);
-
-  return result;
+  return reaped;
 }
 
-int run_async_wait(Run_Async *async) {
+int run__async_wait(Run_Async *async, bool do_not_reset) {
   int result = 0;
-  while (async->running_count) {
-    Run_Cmd *cmd = run_async__wait_next(async);
-    if (result != 0) continue;
-    if (!cmd) continue;
-    if (cmd->result != RUN_RESULT_SUCCESSFUL) result = -1;
+  while (async->running_count) run_async__wait_first(async, true);
+  da_foreach(*async, cmd) {
+    if (cmd->result == RUN_RESULT_SUCCESSFUL) continue;
+    result = -1;
+    break;
   }
-  run_async_reset(async);
+  if (!do_not_reset) {
+    da_foreach(*async, cmd) seg_str_free(cmd);
+    async->count = 0;
+    async->running_count = 0;
+  }
   return result;
 }
 
@@ -641,14 +652,15 @@ static size_t run__nprocs(void) {
   return cpus > 0 ? cpus : 0;
 }
 
-int run_async_wait_if_max_reached(Run_Async *async, size_t max_count) {
+int run__async_wait_if_max_reached(Run_Async *async, size_t max_count, bool do_not_reset) {
   if (max_count == 0) max_count = run__nprocs();
   if (max_count == 0) max_count = 4;
   int result = 0;
   while (async->running_count >= max_count) {
-    Run_Cmd *cmd = run_async__wait_next(async);
+    ssize_t index = run_async__wait_first(async, do_not_reset);
     if (result != 0) continue;
-    if (!cmd) continue;
+    if (index < 0) continue;
+    Run_Cmd *cmd = async->data + index;
     if (cmd->result != RUN_RESULT_SUCCESSFUL) result = -1;
   }
   return result;
