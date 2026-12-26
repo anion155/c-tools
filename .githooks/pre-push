@@ -1,0 +1,11 @@
+#!/bin/sh
+set -e
+
+node src/str_utf8/generator.ts
+node src/combine.ts
+
+if [ -n "$(git status --porcelain)" ]; then
+  git status --short >&2
+  echo "pre-push: there are uncommitted changes, commit them and push again" >&2
+  exit 1
+fi

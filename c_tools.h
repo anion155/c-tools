@@ -3557,7 +3557,7 @@ f16_canonical_t f16_canonical_from_native(_Float16 value) {
 #else
 f16_canonical_t f16_canonical_from_native(float value) {
   UNUSED(value);
-  TODO("TASK(20260913-080138)");
+  TODO("TASK(20261226-003453)");
 }
 #endif
 
@@ -3565,7 +3565,7 @@ f16_canonical_t f16_canonical_from_float(float value) {
 #if defined(__FLT16_MAX__)
   return f16_canonical_from_native(value);
 #else
-  TODO("TASK(20260913-080156)");
+  TODO("TASK(20261226-003453)");
 #endif
   UNUSED(value);
 }
@@ -3574,7 +3574,7 @@ f16_canonical_t f16_canonical_from_double(double value) {
 #if defined(__FLT16_MAX__)
   return f16_canonical_from_native(value);
 #else
-  TODO("TASK(20260913-080204)");
+  TODO("TASK(20261226-003453)");
 #endif
   UNUSED(value);
 }
@@ -3583,13 +3583,13 @@ f16_canonical_t f16_canonical_from_long_double(long double value) {
 #if defined(__FLT16_MAX__)
   return f16_canonical_from_native(value);
 #elif FLOATS_LD_KIND == FLOATS_LD_KIND_F64
-  TODO("TASK(20260913-080213)");
+  TODO("TASK(20261226-003453)");
 #elif FLOATS_LD_KIND == FLOATS_LD_KIND_F80
-  TODO("TASK(20260913-080213)");
+  TODO("TASK(20261226-003453)");
 #elif FLOATS_LD_KIND == FLOATS_LD_KIND_F128
-  TODO("TASK(20260913-080213)");
+  TODO("TASK(20261226-003453)");
 #elif FLOATS_LD_KIND == FLOATS_LD_KIND_F64PAIR
-  TODO("TASK(20260913-080213)");
+  TODO("TASK(20261226-003453)");
 #else
 #  error "Unsupported or unknown long double architecture."
 #endif
@@ -3598,15 +3598,15 @@ f16_canonical_t f16_canonical_from_long_double(long double value) {
 
 f16_canonical_t f16_canonical_from_f80_canonical(f80_canonical_t value) {
 #if !defined(__FLT16_MAX__)
-  TODO("TASK(20260913-080222)");
+  TODO("TASK(20261226-003453)");
 #elif FLOATS_LD_KIND == FLOATS_LD_KIND_F64
-  TODO("TASK(20260913-080222)");
+  TODO("TASK(20261226-003453)");
 #elif FLOATS_LD_KIND == FLOATS_LD_KIND_F80
   return f16_canonical_from_native(FLOATS_MEMORYCOPY(value, long double));
 #elif FLOATS_LD_KIND == FLOATS_LD_KIND_F128
-  TODO("TASK(20260913-080222)");
+  TODO("TASK(20261226-003453)");
 #elif FLOATS_LD_KIND == FLOATS_LD_KIND_F64PAIR
-  TODO("TASK(20260913-080222)");
+  TODO("TASK(20261226-003453)");
 #else
 #  error "Unsupported or unknown long double architecture."
 #endif
@@ -3615,15 +3615,15 @@ f16_canonical_t f16_canonical_from_f80_canonical(f80_canonical_t value) {
 
 f16_canonical_t f16_canonical_from_f128_canonical(f128_canonical_t value) {
 #if !defined(__FLT16_MAX__)
-  TODO("TASK(20260913-080229)");
+  TODO("TASK(20261226-003453)");
 #elif FLOATS_LD_KIND == FLOATS_LD_KIND_F64
-  TODO("TASK(20260913-080229)");
+  TODO("TASK(20261226-003453)");
 #elif FLOATS_LD_KIND == FLOATS_LD_KIND_F80
-  TODO("TASK(20260913-080229)");
+  TODO("TASK(20261226-003453)");
 #elif FLOATS_LD_KIND == FLOATS_LD_KIND_F128
   return f16_canonical_from_native(FLOATS_MEMORYCOPY(value, long double));
 #elif FLOATS_LD_KIND == FLOATS_LD_KIND_F64PAIR
-  TODO("TASK(20260913-080229)");
+  TODO("TASK(20261226-003453)");
 #else
 #  error "Unsupported or unknown long double architecture."
 #endif
@@ -3632,13 +3632,13 @@ f16_canonical_t f16_canonical_from_f128_canonical(f128_canonical_t value) {
 
 f16_canonical_t f16_canonical_from_f64pair_canonical(f64pair_canonical_t value) {
 #if !defined(__FLT16_MAX__)
-  TODO("TASK(20260913-080235)");
+  TODO("TASK(20261226-003453)");
 #elif FLOATS_LD_KIND == FLOATS_LD_KIND_F64
-  TODO("TASK(20260913-080235)");
+  TODO("TASK(20261226-003453)");
 #elif FLOATS_LD_KIND == FLOATS_LD_KIND_F80
-  TODO("TASK(20260913-080235)");
+  TODO("TASK(20261226-003453)");
 #elif FLOATS_LD_KIND == FLOATS_LD_KIND_F128
-  TODO("TASK(20260913-080235)");
+  TODO("TASK(20261226-003453)");
 #elif FLOATS_LD_KIND == FLOATS_LD_KIND_F64PAIR
   return f16_canonical_from_native(FLOATS_MEMORYCOPY(value, long double));
 #else
@@ -3657,7 +3657,7 @@ float f16_canonical_to_float(f16_canonical_t value) {
 #if defined(__FLT16_MAX__)
   return f16_canonical_to_half(value);
 #else
-  TODO("TASK(20260913-080244)");
+  TODO("TASK(20261226-003453)");
 #endif
   UNUSED(value);
 }
@@ -3666,7 +3666,7 @@ double f16_canonical_to_double(f16_canonical_t value) {
 #if defined(__FLT16_MAX__)
   return f16_canonical_to_half(value);
 #else
-  TODO("TASK(20260913-080251)");
+  TODO("TASK(20261226-003453)");
 #endif
   UNUSED(value);
 }
@@ -3675,7 +3675,7 @@ long double f16_canonical_to_long_double(f16_canonical_t value) {
 #if defined(__FLT16_MAX__)
   return f16_canonical_to_half(value);
 #else
-  TODO("TASK(20260913-080300)");
+  TODO("TASK(20261226-003453)");
 #endif
   UNUSED(value);
 }
@@ -3690,13 +3690,13 @@ f80_canonical_t f80_canonical_from_double(double value) {
 
 f80_canonical_t f80_canonical_from_long_double(long double value) {
 #if FLOATS_LD_KIND == FLOATS_LD_KIND_F64
-  TODO("TASK(20260913-080306)");
+  TODO("TASK(20261226-003453)");
 #elif FLOATS_LD_KIND == FLOATS_LD_KIND_F80
   return FLOATS_MEMORYCOPY(value, f80_canonical_t);
 #elif FLOATS_LD_KIND == FLOATS_LD_KIND_F128
-  TODO("TASK(20260913-080306)");
+  TODO("TASK(20261226-003453)");
 #elif FLOATS_LD_KIND == FLOATS_LD_KIND_F64PAIR
-  TODO("TASK(20260913-080306)");
+  TODO("TASK(20261226-003453)");
 #else
 #  error "Unsupported or unknown long double architecture."
 #endif
@@ -3707,18 +3707,18 @@ f80_canonical_t f80_canonical_from_f16_canonical(f16_canonical_t value) {
 #if defined(__FLT16_MAX__) && FLOATS_LD_KIND == FLOATS_LD_KIND_F80
   return f80_canonical_from_long_double(FLOATS_MEMORYCOPY(value, _Float16));
 #else
-  TODO("TASK(20260913-080313)");
+  TODO("TASK(20261226-003453)");
 #endif
   UNUSED(value);
 }
 
 f80_canonical_t f80_canonical_from_f128_canonical(f128_canonical_t value) {
-  TODO("TASK(20260913-080325)");
+  TODO("TASK(20261226-003453)");
   UNUSED(value);
 }
 
 f80_canonical_t f80_canonical_from_f64pair_canonical(f64pair_canonical_t value) {
-  TODO("TASK(20260913-080339)");
+  TODO("TASK(20261226-003453)");
   UNUSED(value);
 }
 
@@ -3740,7 +3740,7 @@ long double f80_canonical_to_long_double(f80_canonical_t value) {
 #if FLOATS_LD_KIND == FLOATS_LD_KIND_F80
   return FLOATS_MEMORYCOPY(value, long double);
 #else
-  TODO("TASK(20260913-080347)");
+  TODO("TASK(20261226-003453)");
 #endif
   UNUSED(value);
 }
@@ -3755,13 +3755,13 @@ f128_canonical_t f128_canonical_from_double(double value) {
 
 f128_canonical_t f128_canonical_from_long_double(long double value) {
 #if FLOATS_LD_KIND == FLOATS_LD_KIND_F64
-  TODO("TASK(20260913-080353)");
+  TODO("TASK(20261226-003453)");
 #elif FLOATS_LD_KIND == FLOATS_LD_KIND_F80
-  TODO("TASK(20260913-080353)");
+  TODO("TASK(20261226-003453)");
 #elif FLOATS_LD_KIND == FLOATS_LD_KIND_F128
   return FLOATS_MEMORYCOPY(value, f128_canonical_t);
 #elif FLOATS_LD_KIND == FLOATS_LD_KIND_F64PAIR
-  TODO("TASK(20260913-080353)");
+  TODO("TASK(20261226-003453)");
 #else
 #  error "Unsupported or unknown long double architecture."
 #endif
@@ -3772,18 +3772,18 @@ f128_canonical_t f128_canonical_from_f16_canonical(f16_canonical_t value) {
 #if defined(__FLT16_MAX__) && FLOATS_LD_KIND == FLOATS_LD_KIND_F128
   return f128_canonical_from_long_double(FLOATS_MEMORYCOPY(value, _Float16));
 #else
-  TODO("TASK(20260913-080414)");
+  TODO("TASK(20261226-003453)");
 #endif
   UNUSED(value);
 }
 
 f128_canonical_t f128_canonical_from_f80_canonical(f80_canonical_t value) {
-  TODO("TASK(20260913-080420)");
+  TODO("TASK(20261226-003453)");
   UNUSED(value);
 }
 
 f128_canonical_t f128_canonical_from_f64pair_canonical(f64pair_canonical_t value) {
-  TODO("TASK(20260913-080424)");
+  TODO("TASK(20261226-003453)");
   UNUSED(value);
 }
 
@@ -3805,7 +3805,7 @@ long double f128_canonical_to_long_double(f128_canonical_t value) {
 #if FLOATS_LD_KIND == FLOATS_LD_KIND_F128
   return FLOATS_MEMORYCOPY(value, long double);
 #else
-  TODO("TASK(20260913-080430)");
+  TODO("TASK(20261226-003453)");
 #endif
   UNUSED(value);
 }
@@ -3820,11 +3820,11 @@ f64pair_canonical_t f64pair_canonical_from_double(double value) {
 
 f64pair_canonical_t f64pair_canonical_from_long_double(long double value) {
 #if FLOATS_LD_KIND == FLOATS_LD_KIND_F64
-  TODO("TASK(20260913-080437)");
+  TODO("TASK(20261226-003453)");
 #elif FLOATS_LD_KIND == FLOATS_LD_KIND_F80
-  TODO("TASK(20260913-080437)");
+  TODO("TASK(20261226-003453)");
 #elif FLOATS_LD_KIND == FLOATS_LD_KIND_F128
-  TODO("TASK(20260913-080437)");
+  TODO("TASK(20261226-003453)");
 #elif FLOATS_LD_KIND == FLOATS_LD_KIND_F64PAIR
   return FLOATS_MEMORYCOPY(value, f64pair_canonical_t);
 #else
@@ -3837,18 +3837,18 @@ f64pair_canonical_t f64pair_canonical_from_f16_canonical(f16_canonical_t value) 
 #if defined(__FLT16_MAX__) && FLOATS_LD_KIND == FLOATS_LD_KIND_F64PAIR
   return f64pair_canonical_from_long_double(FLOATS_MEMORYCOPY(value, _Float16));
 #else
-  TODO("TASK(20260913-080443)");
+  TODO("TASK(20261226-003453)");
 #endif
   UNUSED(value);
 }
 
 f64pair_canonical_t f64pair_canonical_from_f80_canonical(f80_canonical_t value) {
-  TODO("TASK(20260913-080448)");
+  TODO("TASK(20261226-003453)");
   UNUSED(value);
 }
 
 f64pair_canonical_t f64pair_canonical_from_f128_canonical(f128_canonical_t value) {
-  TODO("TASK(20260913-080453)");
+  TODO("TASK(20261226-003453)");
   UNUSED(value);
 }
 
@@ -3870,7 +3870,7 @@ long double f64pair_canonical_to_long_double(f64pair_canonical_t value) {
 #if FLOATS_LD_KIND == FLOATS_LD_KIND_F64PAIR
   return FLOATS_MEMORYCOPY(value, long double);
 #else
-  TODO("TASK(20260913-080500)");
+  TODO("TASK(20261226-003453)");
 #endif
   UNUSED(value);
 }
@@ -5142,8 +5142,10 @@ void run_cmd_move_to(Run_Cmd *dst, Run_Cmd *src);
 
 static inline bool run_cmd_is_exec_failure(Run_Cmd *cmd) { return cmd->result == RUN_RESULT_FAILED && run_exit_status_is_exec_failure(cmd->exit_status); }
 
-#define run_cmd_parse_to(path, sv) seg_str_parse_to(path, sv)
-#define run_cmd_parse(sv) seg_str_parse(sv)
+void run_cmd__parse_to(Run_Cmd *path, String_View sv);
+#define run_cmd_parse_to(path, sv) run_cmd__parse_to((path), sv_from(sv))
+Run_Cmd run_cmd__parse(String_View sv);
+#define run_cmd_parse(sv) run_cmd__parse(sv)
 
 ssize_t run_cmd_append_arg(Run_Cmd *path, String_View arg);
 ssize_t run_cmd_append_argv(Run_Cmd *path, String_View *argv, size_t argc);
@@ -5160,11 +5162,10 @@ typedef struct Run_Async {
   struct Da_Fields(Run_Cmd);
   size_t running_count;
 } Run_Async;
-#define run_async_free(async) da_free(async)
-#define run_async_reset(async) ({ \
-  Run_Async *_rar_a = (async);    \
-  _rar_a->count = 0;              \
-  _rar_a->running_count = 0;      \
+#define run_async_free(async) ({ \
+  Run_Async *_raf_a = (async);   \
+  run_async_wait(_raf_a);        \
+  da_free(_raf_a);               \
 })
 
 typedef struct Run_Cmd_Opt {
@@ -5183,13 +5184,21 @@ typedef struct Run_Cmd_Opt {
 } Run_Cmd_Opt;
 Run_Result run__cmd(Run_Cmd *cmd, Run_Cmd_Opt opt);
 #define run_cmd(cmd, ...) run__cmd((cmd), ((Run_Cmd_Opt){__VA_ARGS__}))
-Run_Result run__wait(Run_Cmd *cmd, int flags);
-#define run_wait(cmd, ...) run__wait((cmd), DEFAULT_ARG_1(0, __VA_ARGS__))
+typedef struct Run_Wait_Opt {
+  bool do_not_reset;
+  int flags;
+} Run_Wait_Opt;
+Run_Result run__wait(Run_Cmd *cmd, Run_Wait_Opt opt);
+#define run_wait(cmd, ...) run__wait((cmd), ((Run_Wait_Opt){__VA_ARGS__}))
 
 Run_Cmd *run_async_move(Run_Async *async, Run_Cmd *cmd, bool copy_source);
 void run_async_poll(Run_Async *async);
-int run_async_wait(Run_Async *async);
-int run_async_wait_if_max_reached(Run_Async *async, size_t max_count);
+ssize_t run_async__wait_first(Run_Async *async, bool do_not_reset);
+#define run_async_wait_first(async, ...) run_async__wait_first((async), DEFAULT_ARG_1(false, __VA_ARGS__))
+int run__async_wait(Run_Async *async, bool do_not_reset);
+#define run_async_wait(async, ...) run__async_wait((async), DEFAULT_ARG_1(false, __VA_ARGS__))
+int run__async_wait_if_max_reached(Run_Async *async, size_t max_count, bool do_not_reset);
+#define run_async_wait_if_max_reached(async, max_count, ...) run__async_wait_if_max_reached((async), (max_count), DEFAULT_ARG_1(false, __VA_ARGS__))
 
 #endif // RUN_H
 
@@ -5207,7 +5216,7 @@ int run_async_wait_if_max_reached(Run_Async *async, size_t max_count);
 #include <time.h>
 #include <unistd.h>
 
-const String_View run_separator = {.data = {'\0'}, .count = 1};
+const String_View run_separator = {.data = "\0", .count = 1};
 
 #pragma push_macro("SEG_STR_SEPARATOR_STRLIT")
 #undef SEG_STR_SEPARATOR_STRLIT
@@ -5228,7 +5237,6 @@ void run_cmd_reset(Run_Cmd *cmd) {
   seg_str_reset(cmd);
   cmd->cpid = 0;
   cmd->exit_status = 0;
-  cmd->result = RUN_RESULT_UNSET;
 }
 void run_cmd_free(Run_Cmd *cmd) {
   if (cmd->result == RUN_RESULT_RUNNING) run_wait(cmd);
@@ -5238,6 +5246,9 @@ Run_Cmd run_cmd_clone(Run_Cmd cmd) { return seg_str_clone(cmd); }
 void run_cmd_assign(Run_Cmd *dst, Run_Cmd src) { seg_str_assign(dst, src); }
 void run_cmd_clone_to(Run_Cmd *dst, Run_Cmd src) { run_cmd_assign(dst, run_cmd_clone(src)); }
 void run_cmd_move_to(Run_Cmd *dst, Run_Cmd *src) { seg_str_move_to(dst, src); }
+
+void run_cmd__parse_to(Run_Cmd *path, String_View sv) { seg_str_parse_to(path, sv); }
+Run_Cmd run_cmd__parse(String_View sv) { return seg_str_parse(sv, Run_Cmd); }
 
 ssize_t run_cmd_append_arg(Run_Cmd *cmd, String_View arg) { return seg_str_append(cmd, arg); }
 ssize_t run_cmd_append_argv(Run_Cmd *cmd, String_View *argv, size_t argc) { return seg_str_append_many_n(cmd, argv, argc); }
@@ -5325,10 +5336,10 @@ static void run__poll(
     size_t poll_fds_count,
     struct pollfd poll_fds[poll_fds_count],
     void *data[poll_fds_count]) {
-  bool sigpipe_ignore = true;
+  bool sigpipe_ignore = false;
   for (size_t index = 0; index < poll_fds_count; index += 1) {
-    if (poll_fds[index].events != POLLOUT) continue;
-    sigpipe_ignore = false;
+    if (poll_fds[index].events != POLLOUT || poll_fds[index].fd == FD_INVALID) continue;
+    sigpipe_ignore = true;
     break;
   }
 
@@ -5436,6 +5447,7 @@ static int run__exec_failure_code(int e) {
 #define RT_RTRN RT_RTRN__DEFER
 Run_Result run__cmd(Run_Cmd *cmd, Run_Cmd_Opt opt) {
   cmd->io = (Run_IO){.in_wr = FD_INVALID, .out_rd = FD_INVALID, .err_rd = FD_INVALID, .sv_stdin = opt.sv_stdin, .sb_stdout = opt.sb_stdout, .sb_stderr = opt.sb_stderr};
+  Da(const char *) argv = {0};
   Fd in_rd = FD_INVALID;
   Fd out_wr = FD_INVALID;
   Fd err_wr = FD_INVALID;
@@ -5443,13 +5455,12 @@ Run_Result run__cmd(Run_Cmd *cmd, Run_Cmd_Opt opt) {
   if (!cmd->segments.count) rt_defer_return(RUN_RESULT_CMD_MALFORMED);
   cmd->result = RUN_RESULT_RUNNING;
 
-  Da(const char *) argv = {0};
   da_reserve(&argv, cmd->segments.count + 1);
   seg_str_foreach(*cmd, arg) argv.data[arg_index] = arg.data;
   argv.data[cmd->segments.count] = NULL;
   argv.count = cmd->segments.count;
 
-  if (opt.async) run_async_wait_if_max_reached(opt.async, opt.max_async);
+  if (opt.async) run_async_wait_if_max_reached(opt.async, opt.max_async, true);
 
   Fd *_fdin = NULL;
   Fd *_fdout = NULL;
@@ -5499,16 +5510,22 @@ Run_Result run__cmd(Run_Cmd *cmd, Run_Cmd_Opt opt) {
     cmd = run_async_move(opt.async, cmd, opt.do_not_reset);
   } else {
     run__io_poll(&cmd->io);
-    rt_deferred_storage = run_wait(cmd);
+    rt_deferred_storage = run_wait(cmd, .do_not_reset = true);
   }
 
 rt_defer_label:
   int saved_errno = errno;
+  if (!opt.do_not_reset && !(opt.async && rt_deferred_storage == RUN_RESULT_RUNNING)) seg_str_reset(cmd);
   cmd->result = rt_deferred_storage;
-  if (!opt.do_not_reset) seg_str_reset(cmd);
   fd_close(&in_rd);
   fd_close(&out_wr);
   fd_close(&err_wr);
+  da_free(&argv);
+  if (rt_deferred_storage != RUN_RESULT_RUNNING) {
+    fd_close(&cmd->io.in_wr);
+    fd_close(&cmd->io.out_rd);
+    fd_close(&cmd->io.err_rd);
+  }
   errno = saved_errno;
   return cmd->result;
 }
@@ -5518,12 +5535,12 @@ rt_defer_label:
 #pragma pop_macro("RT_CREATE_ERROR_METHOD")
 #pragma pop_macro("RT_WRAP_METHOD")
 
-Run_Result run__wait(Run_Cmd *cmd, int flags) {
+Run_Result run__wait(Run_Cmd *cmd, Run_Wait_Opt opt) {
   if (cmd->result != RUN_RESULT_RUNNING) return cmd->result;
   for (;;) {
     int wstatus = 0;
     for (;;) {
-      int ret = waitpid(cmd->cpid, &wstatus, flags);
+      int ret = waitpid(cmd->cpid, &wstatus, opt.flags);
       if (ret == 0) return RUN_RESULT_RUNNING;
       if (ret > 0) break;
       if (errno == EINTR) continue;
@@ -5544,17 +5561,19 @@ Run_Result run__wait(Run_Cmd *cmd, int flags) {
   fd_close(&cmd->io.in_wr);
   fd_close(&cmd->io.out_rd);
   fd_close(&cmd->io.err_rd);
+  if (!opt.do_not_reset) seg_str_reset(cmd);
   return cmd->result;
 }
 
 Run_Cmd *run_async_move(Run_Async *async, Run_Cmd *cmd, bool copy_source) {
   da_append(async, *cmd);
   async->running_count += 1;
-  run_cmd_reset(cmd);
   *da__reassign(&cmd->buffer) = NULL;
   da_free(&cmd->buffer);
   *da__reassign(&cmd->segments) = NULL;
   da_free(&cmd->segments);
+  cmd->result = RUN_RESULT_UNSET;
+  cmd->cpid = 0;
   Run_Cmd *async_cmd = async->data + (async->count - 1);
   if (copy_source) run_cmd_append_cmd(cmd, *async_cmd);
   return async_cmd;
@@ -5589,8 +5608,8 @@ void run_async_poll(Run_Async *async) {
   }
 }
 
-static Run_Cmd *run_async__wait_next(Run_Async *async) {
-  if (!async->running_count) return NULL;
+ssize_t run_async__wait_first(Run_Async *async, bool do_not_reset) {
+  if (!async->running_count) return -1;
 
   bool polling = false, sigpipe_ignore = false;
   size_t poll_fds_count = async->count * 3;
@@ -5623,8 +5642,7 @@ static Run_Cmd *run_async__wait_next(Run_Async *async) {
     }
   }
 
-  Run_Cmd *result = NULL;
-
+  ssize_t reaped = -1;
   for (;;) {
     if (polling) {
       if (poll(poll_fds, poll_fds_count, 0) < 0) {
@@ -5661,35 +5679,42 @@ static Run_Cmd *run_async__wait_next(Run_Async *async) {
     for (size_t index = 0; index < async->count; index += 1) {
       Run_Cmd *cmd = async->data + index;
       if (cmd->result != RUN_RESULT_RUNNING) continue;
+      running += 1;
       if (cmd->io.in_wr != FD_INVALID || cmd->io.out_rd != FD_INVALID || cmd->io.err_rd != FD_INVALID) continue;
-      run_wait(cmd, WNOHANG);
-      if (cmd->result == RUN_RESULT_RUNNING) {
-        running += 1;
-        continue;
-      }
+      run_wait(cmd, .do_not_reset = true, .flags = WNOHANG);
+      if (cmd->result == RUN_RESULT_RUNNING) continue;
+      running -= 1;
       async->running_count -= 1;
-      result = cmd;
+      if (!do_not_reset) seg_str_reset(cmd);
+      reaped = index;
+      goto loop_break;
+    }
+    if (!running) {
+      async->running_count = 0;
       break;
     }
-    if (result != NULL || !running) break;
 
     nanosleep(&(struct timespec){.tv_nsec = 1000000}, NULL);
   }
+loop_break:
 
   if (sigpipe_ignore) sigaction(SIGPIPE, &old, NULL);
-
-  return result;
+  return reaped;
 }
 
-int run_async_wait(Run_Async *async) {
+int run__async_wait(Run_Async *async, bool do_not_reset) {
   int result = 0;
-  while (async->running_count) {
-    Run_Cmd *cmd = run_async__wait_next(async);
-    if (result != 0) continue;
-    if (!cmd) continue;
-    if (cmd->result != RUN_RESULT_SUCCESSFUL) result = -1;
+  while (async->running_count) run_async__wait_first(async, true);
+  da_foreach(*async, cmd) {
+    if (cmd->result == RUN_RESULT_SUCCESSFUL) continue;
+    result = -1;
+    break;
   }
-  run_async_reset(async);
+  if (!do_not_reset) {
+    da_foreach(*async, cmd) seg_str_free(cmd);
+    async->count = 0;
+    async->running_count = 0;
+  }
   return result;
 }
 
@@ -5698,14 +5723,15 @@ static size_t run__nprocs(void) {
   return cpus > 0 ? cpus : 0;
 }
 
-int run_async_wait_if_max_reached(Run_Async *async, size_t max_count) {
+int run__async_wait_if_max_reached(Run_Async *async, size_t max_count, bool do_not_reset) {
   if (max_count == 0) max_count = run__nprocs();
   if (max_count == 0) max_count = 4;
   int result = 0;
   while (async->running_count >= max_count) {
-    Run_Cmd *cmd = run_async__wait_next(async);
+    ssize_t index = run_async__wait_first(async, do_not_reset);
     if (result != 0) continue;
-    if (!cmd) continue;
+    if (index < 0) continue;
+    Run_Cmd *cmd = async->data + index;
     if (cmd->result != RUN_RESULT_SUCCESSFUL) result = -1;
   }
   return result;
