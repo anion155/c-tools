@@ -70,8 +70,10 @@ void run_cmd_move_to(Run_Cmd *dst, Run_Cmd *src);
 
 static inline bool run_cmd_is_exec_failure(Run_Cmd *cmd) { return cmd->result == RUN_RESULT_FAILED && run_exit_status_is_exec_failure(cmd->exit_status); }
 
-#define run_cmd_parse_to(path, sv) seg_str_parse_to(path, sv)
-#define run_cmd_parse(sv) seg_str_parse(sv)
+void run_cmd__parse_to(Run_Cmd *path, String_View sv);
+#define run_cmd_parse_to(path, sv) run_cmd__parse_to((path), sv_from(sv))
+Run_Cmd run_cmd__parse(String_View sv);
+#define run_cmd_parse(sv) run_cmd__parse(sv)
 
 ssize_t run_cmd_append_arg(Run_Cmd *path, String_View arg);
 ssize_t run_cmd_append_argv(Run_Cmd *path, String_View *argv, size_t argc);
@@ -168,6 +170,9 @@ void run_cmd_assign(Run_Cmd *dst, Run_Cmd src) { seg_str_assign(dst, src); }
 void run_cmd_clone_to(Run_Cmd *dst, Run_Cmd src) { run_cmd_assign(dst, run_cmd_clone(src)); }
 void run_cmd_move_to(Run_Cmd *dst, Run_Cmd *src) { seg_str_move_to(dst, src); }
 
+void run_cmd__parse_to(Run_Cmd *path, String_View sv) { seg_str_parse_to(path, sv); }
+Run_Cmd run_cmd__parse(String_View sv) { return seg_str_parse(sv, Run_Cmd); }
+
 ssize_t run_cmd_append_arg(Run_Cmd *cmd, String_View arg) { return seg_str_append(cmd, arg); }
 ssize_t run_cmd_append_argv(Run_Cmd *cmd, String_View *argv, size_t argc) { return seg_str_append_many_n(cmd, argv, argc); }
 ssize_t run_cmd_append_cmd(Run_Cmd *dst, Run_Cmd src) { return seg_str_append_seg_str(dst, src); }
@@ -254,9 +259,9 @@ static void run__poll(
     size_t poll_fds_count,
     struct pollfd poll_fds[poll_fds_count],
     void *data[poll_fds_count]) {
-  bool sigpipe_ignore = true;
+  bool sigpipe_ignore = false;
   for (size_t index = 0; index < poll_fds_count; index += 1) {
-    if (poll_fds[index].events != POLLOUT) continue;
+    if (poll_fds[index].events != POLLOUT || poll_fds[index].fd == FD_INVALID) continue;
     sigpipe_ignore = false;
     break;
   }
@@ -479,7 +484,6 @@ Run_Result run__wait(Run_Cmd *cmd, int flags) {
 Run_Cmd *run_async_move(Run_Async *async, Run_Cmd *cmd, bool copy_source) {
   da_append(async, *cmd);
   async->running_count += 1;
-  run_cmd_reset(cmd);
   *da__reassign(&cmd->buffer) = NULL;
   da_free(&cmd->buffer);
   *da__reassign(&cmd->segments) = NULL;
