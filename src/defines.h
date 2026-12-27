@@ -158,11 +158,6 @@
 #  define PRINTF_FMT_PARAM
 #endif
 
-#define BLOCK_WITH_DEFER(init, id, free)         \
-  for (                                          \
-      typeof(init) id = (init), *_db_flag = &id; \
-      _db_flag;                                  \
-      (_db_flag = NULL, (free)))
 #define BLOCK_WRAP(header, block, ...) ({    \
   DEFAULT_ARG_1(typeof(block), __VA_ARGS__)  \
   result = {0};                              \
@@ -171,6 +166,18 @@
     memcpy(&result, &inner, sizeof(result)); \
   };                                         \
   result;                                    \
+})
+
+#define BLOCK_HEADER_WITH_DEFER(init, free, id)  \
+  for (                                          \
+      typeof(init) id = (init), *_db_flag = &id; \
+      _db_flag;                                  \
+      (_db_flag = NULL, (free)))
+#define BLOCK_DEFER(init, id, free, block) ({ \
+  typeof(init) id = (init);                   \
+  auto _bd_inner = (block);                   \
+  (free);                                     \
+  _bd_inner;                                  \
 })
 
 #endif // DEFINES_H

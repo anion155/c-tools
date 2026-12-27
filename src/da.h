@@ -584,6 +584,12 @@
   typeof(src) _src_dca_ = (src);               \
   memcpy(_dc_a_, &_src_dca_, sizeof(*_dc_a_)); \
 })
+#define da_const_reassign(dc, src) ({          \
+  typeof(*(dc)) *_dc_a_ = (dc);                \
+  ASSERT(_dc_a_);                              \
+  typeof(src) _src_dca_ = (src);               \
+  memcpy(_dc_a_, &_src_dca_, sizeof(*_dc_a_)); \
+})
 
 #define da_const_move_to(dc, src) ({   \
   typeof(*(dc)) *_dcb_dc = (dc);       \

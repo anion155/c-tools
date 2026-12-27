@@ -64,8 +64,9 @@ typedef struct Run_Cmd {
 void run_cmd_reset(Run_Cmd *cmd);
 void run_cmd_free(Run_Cmd *cmd);
 Run_Cmd run_cmd_clone(Run_Cmd cmd);
-void run_cmd_assign(Run_Cmd *dst, Run_Cmd src);
 void run_cmd_clone_to(Run_Cmd *dst, Run_Cmd src);
+void run_cmd_assign(Run_Cmd *dst, Run_Cmd src);
+void run_cmd_reassign(Run_Cmd *dst, Run_Cmd src);
 void run_cmd_move_to(Run_Cmd *dst, Run_Cmd *src);
 
 static inline bool run_cmd_is_exec_failure(Run_Cmd *cmd) { return cmd->result == RUN_RESULT_FAILED && run_exit_status_is_exec_failure(cmd->exit_status); }
@@ -172,8 +173,9 @@ void run_cmd_free(Run_Cmd *cmd) {
   seg_str_free(cmd);
 }
 Run_Cmd run_cmd_clone(Run_Cmd cmd) { return seg_str_clone(cmd); }
-void run_cmd_assign(Run_Cmd *dst, Run_Cmd src) { seg_str_assign(dst, src); }
 void run_cmd_clone_to(Run_Cmd *dst, Run_Cmd src) { run_cmd_assign(dst, run_cmd_clone(src)); }
+void run_cmd_assign(Run_Cmd *dst, Run_Cmd src) { seg_str_assign(dst, src); }
+void run_cmd_reassign(Run_Cmd *dst, Run_Cmd src) { seg_str_reassign(dst, src); }
 void run_cmd_move_to(Run_Cmd *dst, Run_Cmd *src) { seg_str_move_to(dst, src); }
 
 void run_cmd__parse_to(Run_Cmd *path, String_View sv) { seg_str_parse_to(path, sv); }

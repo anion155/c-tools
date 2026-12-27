@@ -8,7 +8,11 @@
 
 typedef struct Fs_Path Segmented_String_Fields() Fs_Path;
 
-#define BLOCK_WITH_DEFERRED_FS_PATH(str, id) BLOCK_WITH_DEFER(fs_path_parse(str), id, fs_path_free(&id))
+#define __fs_path_arg_p0(path) path
+#define __fs_path_arg_p1(path) fs_path_parse path
+#define _fs_path_arg(path) CONCAT(__fs_path_arg_p, IS_PAREN(path))(path)
+#define FS_PATH_BLOCK_HEADER_WITH_DEFER(path, id) BLOCK_HEADER_WITH_DEFER(_fs_path_arg(path), id, fs_path_free(&id))
+#define FS_PATH_BLOCK(path, id, block) BLOCK_DEFER(_fs_path_arg(path), id, fs_path_free(&id), block)
 
 #define fs_path_const(strlit, ...)                                                           \
   {                                                                                          \
@@ -23,13 +27,14 @@ void fs_path_trim_realloc(Fs_Path *path);
 void fs_path_free(Fs_Path *path);
 #define fs_path_destructor seg_str_destructor
 Fs_Path fs_path_clone(Fs_Path path);
+void fs_path_clone_to(Fs_Path *dst, Fs_Path src);
 #define fs_path_clone_and_modify(path, id, modify_expr) ({ \
   Fs_Path id = fs_path_clone(path);                        \
   (modify_expr);                                           \
   id;                                                      \
 })
 void fs_path_assign(Fs_Path *dst, Fs_Path src);
-void fs_path_clone_to(Fs_Path *dst, Fs_Path src);
+void fs_path_reassign(Fs_Path *dst, Fs_Path src);
 void fs_path_move_to(Fs_Path *dst, Fs_Path *src);
 
 String_View fs_path_get(Fs_Path path, size_t index);
@@ -44,10 +49,18 @@ static inline bool fs_path_is_relative(Fs_Path path) { return !path.segments.cou
 static inline bool fs_path_is_uninit(Fs_Path path) { return !path.segments.count && !path.buffer.count; }
 /** "/\0" [{count = 0}] */
 static inline bool fs_path_is_root(Fs_Path path) { return path.segments.count == 1 && !path.segments.data[0].count; }
+/** "~/(<segment>/)*\0" [{count = 1}, <segment>...] */
+static inline bool fs_path_is_home(Fs_Path path) {
+  if (!path.segments.count) return false;
+  if (!path.buffer.count) return false;
+  String_Segment segment = path.segments.data[0];
+  return segment.index == 0 && segment.count == 1 && path.buffer.data[0] == '~';
+}
 
 extern const String_View fs_path_root;
 extern const String_View fs_path_current_dir;
 extern const String_View fs_path_parent_dir;
+extern const String_View fs_path_home_dir;
 extern const String_View fs_path_separator;
 
 void fs_path__append(Fs_Path *path, String_View file);
@@ -76,11 +89,23 @@ ssize_t fs_path_append_path(Fs_Path *dst, Fs_Path src);
 
 #define fs_path_append_root(path) fs_path_append_file(path, fs_path_root)
 #define fs_path_append_relative(path) fs_path_append_file(path, fs_path_current_dir)
+#define fs_path_append_home(path) fs_path_append_file(path, fs_path_home_dir)
 #define fs_path_pop(path) fs_path_append_file(path, fs_path_parent_dir)
 
 #define _fs_path_from_p0(x) (x)             /* not parenthesized */
 #define _fs_path_from_p1(x) fs_path_parse x /* parenthesized     */
 #define fs_path_from(x) CONCAT(_fs_path_from_p, IS_PAREN(x))(x)
+
+#define make_fs_path_absolute() ({ \
+  Fs_Path path = {0};              \
+  fs_path_append_root(&path);      \
+  path;                            \
+})
+#define make_fs_path_relative() ({ \
+  Fs_Path path = {0};              \
+  fs_path_append_relative(&path);  \
+  path;                            \
+})
 
 String_View fs_path_file_name(Fs_Path path);
 String_View fs_file_name_chop_extension(String_View *file_name);
@@ -128,6 +153,7 @@ void fs_path__set_file_name(Fs_Path *path, String_View file_name);
 const String_View fs_path_root = {0};
 const String_View fs_path_current_dir = svlit_from_strlit(".");
 const String_View fs_path_parent_dir = svlit_from_strlit("..");
+const String_View fs_path_home_dir = svlit_from_strlit("~");
 const String_View fs_path_separator = svlit_from_strlit("/");
 
 #pragma push_macro("SEG_STR_SEPARATOR_STRLIT")
@@ -154,8 +180,9 @@ void fs_path_reset(Fs_Path *path) { seg_str_reset(path); }
 void fs_path_trim_realloc(Fs_Path *path) { seg_str_trim_realloc(path); }
 void fs_path_free(Fs_Path *path) { seg_str_free(path); }
 Fs_Path fs_path_clone(Fs_Path path) { return seg_str_clone(path); }
-void fs_path_assign(Fs_Path *dst, Fs_Path src) { seg_str_assign(dst, src); }
 void fs_path_clone_to(Fs_Path *dst, Fs_Path src) { fs_path_assign(dst, fs_path_clone(src)); }
+void fs_path_assign(Fs_Path *dst, Fs_Path src) { seg_str_assign(dst, src); }
+void fs_path_reassign(Fs_Path *dst, Fs_Path src) { seg_str_reassign(dst, src); }
 void fs_path_move_to(Fs_Path *dst, Fs_Path *src) { seg_str_move_to(dst, src); }
 
 String_View fs_path_get(Fs_Path path, size_t index) { return seg_str_get(path, index); }
@@ -169,6 +196,12 @@ void fs_path__append(Fs_Path *path, String_View file) {
       sb_append(&path->buffer, '/');
       da_append(&path->segments, ((String_Segment){.index = 0, .count = 0}));
     }
+    return;
+  }
+  if (sv_eq(file, fs_path_home_dir)) {
+    fs_path_reset(path);
+    sb_append(&path->buffer, '~');
+    da_append(&path->segments, ((String_Segment){.index = 0, .count = 1}));
     return;
   }
   if (sv_eq(file, fs_path_current_dir)) {
@@ -211,6 +244,7 @@ ssize_t fs_path_append_file(Fs_Path *path, String_View file) { return seg_str_ap
 ssize_t fs_path_append_files(Fs_Path *path, String_View *files, size_t count) { return seg_str_append_many_n(path, files, count); }
 ssize_t fs_path_append_path(Fs_Path *dst, Fs_Path src) {
   if (fs_path_is_absolute(src)) fs_path_append_root(dst);
+  if (fs_path_is_home(src)) fs_path_append_home(dst);
   return seg_str_append_seg_str(dst, src);
 }
 
@@ -233,16 +267,8 @@ String_View fs_path_file_ext(Fs_Path path) {
   return fs_file_name_chop_extension(&file_name);
 }
 Fs_Path fs_path_dir_name(Fs_Path path) {
-  if (!path.segments.count) {
-    Fs_Path result = {0};
-    fs_path_append_relative(&result);
-    return result;
-  }
-  if (fs_path_is_root(path)) {
-    Fs_Path result = {0};
-    fs_path_append_root(&result);
-    return result;
-  }
+  if (!path.segments.count) return make_fs_path_relative();
+  if (fs_path_is_root(path)) return make_fs_path_absolute();
   Fs_Path result = fs_path_clone(path);
   fs_path_pop(&result);
   return result;

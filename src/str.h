@@ -277,6 +277,10 @@ static inline void string__assign(String *dst, String_View src) {
 }
 /** Assign `src` to `dst`, `dst` must be empty. */
 #define string_assign(dst, src) string__assign((dst), sv_from(src))
+static inline void string__reassign(String *dst, String_View src) {
+  da_const_reassign(dst, src);
+}
+#define string_reassign(dst, src) string__reassign((dst), sv_from(src))
 /** Copy `src` to `dst`, `dst` must be empty. */
 #define string_clone_to(dst, src) string__assign((dst), sv_from_like(string_dup(src)))
 /** Frees the heap allocation backing `str` and zeroes out the struct. */
@@ -580,16 +584,25 @@ void seg_str_destructor(void *data);
   }                                                                                                             \
   _ssc_dst;                                                                                                     \
 })
+#define seg_str__assign(dst, src) ({                      \
+  *da__reassign(&(dst)->buffer) = (src)->buffer.data;     \
+  (dst)->buffer.count = (src)->buffer.count;              \
+  (dst)->buffer.capacity = (src)->buffer.capacity;        \
+  *da__reassign(&(dst)->segments) = (src)->segments.data; \
+  (dst)->segments.count = (src)->segments.count;          \
+  (dst)->segments.capacity = (src)->segments.capacity;    \
+})
 #define seg_str_assign(dst, src) ({                                       \
   typeof(*(dst)) *_ssa_dst = (dst);                                       \
   typeof(*(dst)) *_ssa_src = &(src);                                      \
   ASSERT(_ssa_dst && !_ssa_dst->buffer.data && !_ssa_dst->segments.data); \
-  *da__reassign(&_ssa_dst->buffer) = _ssa_src->buffer.data;               \
-  _ssa_dst->buffer.count = _ssa_src->buffer.count;                        \
-  _ssa_dst->buffer.capacity = _ssa_src->buffer.capacity;                  \
-  *da__reassign(&_ssa_dst->segments) = _ssa_src->segments.data;           \
-  _ssa_dst->segments.count = _ssa_src->segments.count;                    \
-  _ssa_dst->segments.capacity = _ssa_src->segments.capacity;              \
+  seg_str__assign(_ssa_dst, _ssa_src);                                    \
+})
+#define seg_str_reassign(dst, src) ({  \
+  typeof(*(dst)) *_ssa_dst = (dst);    \
+  typeof(*(dst)) *_ssa_src = &(src);   \
+  ASSERT(_ssa_dst);                    \
+  seg_str__assign(_ssa_dst, _ssa_src); \
 })
 #define seg_str_clone_to(dst, src) ({            \
   typeof(*(dst)) _ssct_src = seg_str_clone(src); \

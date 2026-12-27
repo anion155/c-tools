@@ -5,6 +5,11 @@
 #include <fs_path.h>
 #include <stdio.h>
 
+Fs_Path fs_path_resolve_to(Fs_Path source);
+void fs_path_resolve(Fs_Path *path);
+Fs_Path fs_path_relative_to(Fs_Path from, Fs_Path to);
+void fs_path_relative(Fs_Path base, Fs_Path *path);
+
 #define fs_file_exists(path) (access((path).cstr.data, F_OK) == 0)
 
 typedef enum Fs_File_Kind {
@@ -59,6 +64,8 @@ int fs_delete_file(Fs_Path path);
 
 Fs_Path fs_get_cwd();
 #define fs_set_cwd(path) (chdir(path.cstr.data))
+
+Fs_Path fs_get_home();
 
 Fs_Path fs_executable_path();
 
@@ -136,8 +143,84 @@ int fs_delete_dir(Fs_Path path);
 #include <fs_path.h>
 #include <limits.h>
 #include <mach-o/dyld.h>
+#include <pwd.h>
 #include <sys/stat.h>
 #include <unistd.h>
+
+void fs_path__resolve_to(Fs_Path *path, Fs_Path source) {
+  size_t source_start = 0;
+  if (fs_path_is_home(source)) {
+    source_start = 1;
+    FS_PATH_BLOCK(fs_get_home(), home_path, fs_path_append_path(path, home_path));
+  } else {
+    Fs_Path cwd = fs_get_cwd();
+    fs_path_append(path, cwd);
+    fs_path_free(&cwd);
+  }
+  for (size_t index = source_start; index < source.segments.count; index += 1) {
+    fs_path_append_file(path, fs_path_get(source, index));
+  }
+}
+
+Fs_Path fs_path_resolve_to(Fs_Path source) {
+  if (fs_path_is_absolute(source)) return fs_path_clone(source);
+  Fs_Path path = make_fs_path_absolute();
+  fs_path__resolve_to(&path, source);
+  return path;
+}
+
+void fs_path_resolve(Fs_Path *path) {
+  if (fs_path_is_absolute(*path)) return;
+  Fs_Path cloned = fs_path_clone(*path);
+  fs_path_reset(path);
+  fs_path__resolve_to(path, cloned);
+  fs_path_free(&cloned);
+}
+
+void fs_path__relative(Fs_Path *path, Fs_Path from, Fs_Path to) {
+  ASSERT(!fs_path_is_uninit(from) && !fs_path_is_uninit(to));
+  if (sv_eq(from.buffer, to.buffer)) {
+    fs_path_append_relative(path);
+    return;
+  }
+  fs_path_reassign(&from, fs_path_resolve_to(from));
+  fs_path_reassign(&to, fs_path_resolve_to(to));
+  size_t diverge_index = MIN(from.segments.count, to.segments.count);
+  for (size_t index = 0; index < diverge_index; index += 1) {
+    if (!sv_eq(fs_path_get(from, index), fs_path_get(to, index))) {
+      diverge_index = index;
+      break;
+    }
+  }
+  for (size_t index = diverge_index; index < from.segments.count; index += 1) {
+    fs_path_pop(path);
+  }
+  for (size_t index = diverge_index; index < to.segments.count; index += 1) {
+    fs_path_append_file(path, fs_path_get(to, index));
+  }
+  if (!path->segments.count) fs_path_append_relative(path);
+  fs_path_free(&from);
+  fs_path_free(&to);
+}
+
+Fs_Path fs_path_relative_to(Fs_Path from, Fs_Path to) {
+  if (sv_eq(from.buffer, to.buffer)) return make_fs_path_relative();
+  Fs_Path path = {0};
+  fs_path__relative(&path, from, to);
+  return path;
+}
+
+void fs_path_relative(Fs_Path from, Fs_Path *path) {
+  if (sv_eq(from.buffer, path->buffer)) {
+    fs_path_reset(path);
+    fs_path_append_relative(path);
+    return;
+  }
+  Fs_Path to = fs_path_clone(*path);
+  fs_path_reset(path);
+  fs_path__relative(path, from, to);
+  fs_path_free(&to);
+}
 
 Fs_File_Kind fs_file_kind(Fs_Path path) {
   struct stat statbuf;
@@ -274,6 +357,14 @@ Fs_Path fs_get_cwd() {
   return fs_path_parse(buffer);
 }
 
+Fs_Path fs_get_home() {
+  const char *env = getenv("HOME");
+  if (env && env[0]) return fs_path_parse(env);
+  struct passwd *pw = getpwuid(getuid());
+  if (pw && pw->pw_dir && pw->pw_dir[0]) return fs_path_parse(pw->pw_dir);
+  return (Fs_Path){0};
+}
+
 Fs_Path fs_executable_path() {
   char buf[PATH_MAX + 1];
   String_View sv;
@@ -294,7 +385,9 @@ Fs_Path fs_executable_path() {
 #else
   TODO("fs_executable_path is not implemented for this platform\n");
 #endif
-  return BLOCK_WRAP(BLOCK_WITH_DEFERRED_FS_PATH(sv, path), fs_real_path(path), Fs_Path);
+  Fs_Path path = fs_path_parse(sv);
+  fs_path_resolve(&path);
+  return path;
 }
 
 int fs_make_dir(Fs_Path path) {
