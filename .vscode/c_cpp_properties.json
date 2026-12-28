@@ -19,7 +19,8 @@
         "STR_UTF8_GRAPHEMES_IMPL",
         "CLI_IMPL",
         "CLI_ARGS_IMPL",
-        "RUN_IMPL"
+        "RUN_IMPL",
+        "LOG_IMPL"
       ],
       "compilerPath": "/usr/bin/clang",
       "cStandard": "gnu23",
