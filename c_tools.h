@@ -8,6 +8,7 @@
 #  define C_TOOLS_FLOATS
 #  define C_TOOLS_FS_PATH
 #  define C_TOOLS_FS
+#  define C_TOOLS_LOG
 #  define C_TOOLS_NANOID
 #  define C_TOOLS_RC
 #  define C_TOOLS_RETURN
@@ -112,6 +113,13 @@
 #ifdef C_TOOLS_NANOID
 #  define C_TOOLS_STR
 #endif // C_TOOLS_NANOID
+#ifdef C_TOOLS_LOG
+#  define C_TOOLS_ABORT
+#  define C_TOOLS_DA
+#  define C_TOOLS_DEFINES
+#  define C_TOOLS_STR
+#  define C_TOOLS_CLI
+#endif // C_TOOLS_LOG
 #ifdef C_TOOLS_FS
 #  define C_TOOLS_FS_PATH
 #endif // C_TOOLS_FS
@@ -137,6 +145,7 @@
 #  define C_TOOLS_DEFINES
 #endif // C_TOOLS_DA
 #ifdef C_TOOLS_CLI
+#  define C_TOOLS_ABORT
 #  define C_TOOLS_DEFINES
 #endif // C_TOOLS_CLI
 #ifdef C_TOOLS_ABORT
@@ -171,6 +180,9 @@
 #  ifdef C_TOOLS_FS
 #    define FS_IMPL
 #  endif // C_TOOLS_FS
+#  ifdef C_TOOLS_LOG
+#    define LOG_IMPL
+#  endif // C_TOOLS_LOG
 #  ifdef C_TOOLS_NANOID
 #    define NANOID_IMPL
 #  endif // C_TOOLS_NANOID
@@ -356,11 +368,6 @@
 #  define PRINTF_FMT_PARAM
 #endif
 
-#define BLOCK_WITH_DEFER(init, id, free)         \
-  for (                                          \
-      typeof(init) id = (init), *_db_flag = &id; \
-      _db_flag;                                  \
-      (_db_flag = NULL, (free)))
 #define BLOCK_WRAP(header, block, ...) ({    \
   DEFAULT_ARG_1(typeof(block), __VA_ARGS__)  \
   result = {0};                              \
@@ -369,6 +376,18 @@
     memcpy(&result, &inner, sizeof(result)); \
   };                                         \
   result;                                    \
+})
+
+#define BLOCK_HEADER_WITH_DEFER(init, free, id)  \
+  for (                                          \
+      typeof(init) id = (init), *_db_flag = &id; \
+      _db_flag;                                  \
+      (_db_flag = NULL, (free)))
+#define BLOCK_DEFER(init, id, free, block) ({ \
+  typeof(init) id = (init);                   \
+  auto _bd_inner = (block);                   \
+  (free);                                     \
+  _bd_inner;                                  \
 })
 
 #endif // DEFINES_H
@@ -422,26 +441,202 @@ static inline void panicf(const char *file, int line, const char *label, const c
 
 #include <stdlib.h>
 
-#define CLI_ESC "\x1b["
+#define CLI_ESC "\x1B"
+#define CLI_CSI CLI_ESC "["
 
-#define CLI_RESET CLI_ESC "0m"
-#define CLI_BOLD CLI_ESC "1m"
-#define CLI_DIM CLI_ESC "2m"
+// clang-format off
+#define CLI_NUM_FMT %d
+// clang-format on
 
-#define CLI_FG_RED CLI_ESC "31m"
-#define CLI_FG_GREEN CLI_ESC "32m"
-#define CLI_FG_YELLOW CLI_ESC "33m"
-#define CLI_FG_BLACK CLI_ESC "38;2;0;0;0m"
-#define CLI_FG_WHITE CLI_ESC "37m"
+#define _CLI_CURSOR_MOVE_HOME "H"
+#define CLI_CURSOR_MOVE_HOME CLI_CSI _CLI_CURSOR_MOVE_HOME
 
-#define CLI_BG_RED CLI_ESC "41m"
-#define CLI_BG_GREEN CLI_ESC "42m"
-#define CLI_BG_YELLOW CLI_ESC "43m"
-#define CLI_BG_BLUE CLI_ESC "44m"
-#define CLI_BG_MAGENTA CLI_ESC "45m"
-#define CLI_BG_CYAN CLI_ESC "46m"
+#define _CLI_CURSOR_MOVE(line, column) STRINGIFY(line) ";" STRINGIFY(column) "H"
+#define CLI_CURSOR_MOVE(line, column) CLI_CSI _CLI_CURSOR_MOVE(line, column)
 
-#define CLI_MOVE_CURSOR_UP(lines) CLI_ESC STRINGIFY(lines) "A"
+#define _CLI_CURSOR_MOVE_UP(lines) STRINGIFY(lines) "A"
+#define CLI_CURSOR_MOVE_UP(lines) CLI_CSI _CLI_CURSOR_MOVE_UP(lines)
+
+#define _CLI_CURSOR_MOVE_DOWN(lines) STRINGIFY(lines) "B"
+#define CLI_CURSOR_MOVE_DOWN(lines) CLI_CSI _CLI_CURSOR_MOVE_DOWN(lines)
+
+#define _CLI_CURSOR_MOVE_RIGHT(lines) STRINGIFY(lines) "C"
+#define CLI_CURSOR_MOVE_RIGHT(lines) CLI_CSI _CLI_CURSOR_MOVE_RIGHT(lines)
+
+#define _CLI_CURSOR_MOVE_LEFT(lines) STRINGIFY(lines) "D"
+#define CLI_CURSOR_MOVE_LEFT(lines) CLI_CSI _CLI_CURSOR_MOVE_LEFT(lines)
+
+#define _CLI_CURSOR_MOVE_DOWN_START(lines) STRINGIFY(lines) "E"
+#define CLI_CURSOR_MOVE_DOWN_START(lines) CLI_CSI _CLI_CURSOR_MOVE_DOWN_START(lines)
+
+#define _CLI_CURSOR_MOVE_UP_START(lines) STRINGIFY(lines) "F"
+#define CLI_CURSOR_MOVE_UP_START(lines) CLI_CSI _CLI_CURSOR_MOVE_UP_START(lines)
+
+#define _CLI_CURSOR_MOVE_TO_COLUMN(column) STRINGIFY(column) "G"
+#define CLI_CURSOR_MOVE_TO_COLUMN(column) CLI_CSI _CLI_CURSOR_MOVE_TO_COLUMN(column)
+
+#define _CLI_CURSOR_GET "6n"
+#define CLI_CURSOR_GET CLI_CSI _CLI_CURSOR_GET
+
+#define _CLI_CURSOR_MOVE_ONE_UP "M"
+#define CLI_CURSOR_MOVE_ONE_UP CLI_ESC _CLI_CURSOR_MOVE_ONE_UP
+
+#define _CLI_CURSOR_PUSH "7"
+#define CLI_CURSOR_PUSH CLI_ESC _CLI_CURSOR_PUSH
+
+#define _CLI_CURSOR_POP "8"
+#define CLI_CURSOR_POP CLI_ESC _CLI_CURSOR_POP
+
+#define _CLI_CURSOR_POS_PUSH "s"
+#define CLI_CURSOR_POS_PUSH CLI_CSI _CLI_CURSOR_POS_PUSH
+
+#define _CLI_CURSOR_POS_POP "u"
+#define CLI_CURSOR_POS_POP CLI_CSI _CLI_CURSOR_POS_POP
+
+#define _CLI_DISPLAY_CLEAR_REST "0J"
+#define CLI_DISPLAY_CLEAR_REST CLI_CSI _CLI_DISPLAY_CLEAR_REST
+
+#define _CLI_DISPLAY_CLEAR_HEAD "1J"
+#define CLI_DISPLAY_CLEAR_HEAD CLI_CSI _CLI_DISPLAY_CLEAR_HEAD
+
+#define _CLI_DISPLAY_CLEAR "2J"
+#define CLI_DISPLAY_CLEAR CLI_CSI _CLI_DISPLAY_CLEAR
+
+#define _CLI_DISPLAY_CLEAR_SCROLL "3J"
+#define CLI_DISPLAY_CLEAR_SCROLL CLI_CSI _CLI_DISPLAY_CLEAR_SCROLL
+
+#define _CLI_LINE_CLEAR_REST "0K"
+#define CLI_LINE_CLEAR_REST CLI_CSI _CLI_LINE_CLEAR_REST
+
+#define _CLI_LINE_CLEAR_HEAD "1K"
+#define CLI_LINE_CLEAR_HEAD CLI_CSI _CLI_LINE_CLEAR_HEAD
+
+#define _CLI_LINE_CLEAR "2K"
+#define CLI_LINE_CLEAR CLI_CSI _CLI_LINE_CLEAR
+
+#define _CLI_RST "0m"
+#define CLI_RST CLI_CSI _CLI_RST
+
+#define _CLI_BOLD "1m"
+#define CLI_BOLD CLI_CSI _CLI_BOLD
+
+#define _CLI_DIM "2m"
+#define CLI_DIM CLI_CSI _CLI_DIM
+#define _CLI_RST_DIM "22m"
+#define CLI_RST_DIM CLI_CSI _CLI_RST_DIM
+
+#define _CLI_ITALIC "3m"
+#define CLI_ITALIC CLI_CSI _CLI_ITALIC
+#define _CLI_RST_ITALIC "23m"
+#define CLI_RST_ITALIC CLI_CSI _CLI_RST_ITALIC
+
+#define _CLI_UNDERLINE "4m"
+#define CLI_UNDERLINE CLI_CSI _CLI_UNDERLINE
+#define _CLI_RST_UNDERLINE "24m"
+#define CLI_RST_UNDERLINE CLI_CSI _CLI_RST_UNDERLINE
+
+#define _CLI_BLINK "5m"
+#define CLI_BLINK CLI_CSI _CLI_BLINK
+#define _CLI_RST_BLINK "25m"
+#define CLI_RST_BLINK CLI_CSI _CLI_RST_BLINK
+
+#define _CLI_INVERSE "7m"
+#define CLI_INVERSE CLI_CSI _CLI_INVERSE
+#define _CLI_RST_INVERSE "27m"
+#define CLI_RST_INVERSE CLI_CSI _CLI_RST_INVERSE
+
+#define _CLI_HIDDEN "8m"
+#define CLI_HIDDEN CLI_CSI _CLI_HIDDEN
+#define _CLI_RST_HIDDEN "28m"
+#define CLI_RST_HIDDEN CLI_CSI _CLI_RST_HIDDEN
+
+#define _CLI_STRIKE "9m"
+#define CLI_STRIKE CLI_CSI _CLI_STRIKE
+#define _CLI_RST_STRIKE "29m"
+#define CLI_RST_STRIKE CLI_CSI _CLI_RST_STRIKE
+
+#define CLI_BLACK 0
+#define CLI_RED 1
+#define CLI_GREEN 2
+#define CLI_YELLOW 3
+#define CLI_BLUE 4
+#define CLI_MAGENTA 5
+#define CLI_CYAN 6
+#define CLI_WHITE 7
+#define CLI_DEFAULT 9
+
+#define _CLI_FG(color) "3" STRINGIFY(color) "m"
+#define _CLI_BG(color) "4" STRINGIFY(color) "m"
+#define CLI_FG(color) CLI_CSI _CLI_FG(color)
+#define CLI_BG(color) CLI_CSI _CLI_BG(color)
+
+#define _CLI_BR_FG(color) "9" STRINGIFY(color) "m"
+#define _CLI_BR_BG(color) "10" STRINGIFY(color) "m"
+#define CLI_BR_FG(color) _CLI_BR_FG(color)
+#define CLI_BR_BG(color) _CLI_BR_BG(color)
+
+#define CLI_256_BLACK CLI_BLACK
+#define CLI_256_RED CLI_RED
+#define CLI_256_GREEN CLI_GREEN
+#define CLI_256_YELLOW CLI_YELLOW
+#define CLI_256_BLUE CLI_BLUE
+#define CLI_256_MAGENTA CLI_MAGENTA
+#define CLI_256_CYAN CLI_CYAN
+#define CLI_256_WHITE CLI_WHITE
+#define CLI_256_BR_BLACK 8
+#define CLI_256_BR_RED 9
+#define CLI_256_BR_GREEN 10
+#define CLI_256_BR_YELLOW 11
+#define CLI_256_BR_BLUE 12
+#define CLI_256_BR_MAGENTA 13
+#define CLI_256_BR_CYAN 14
+#define CLI_256_BR_WHITE 15
+
+#define _ASSERT_0_5(x) ASSERT((x) >= 0 && (x) <= 5)
+#define CLI_256_RGB_ARG(r, g, b) (_ASSERT_0_5(r), _ASSERT_0_5(g), _ASSERT_0_5(b), (16 + 36 * (r) + 6 * (g) + (b)))
+#define _ASSERT_0_23(x) ASSERT((x) >= 0 && (x) <= 23)
+#define CLI_256_GREY_ARG(x) (_ASSERT_0_23(x), (232 + (x)))
+
+#define _CLI_256_FG(color) "38;5;" STRINGIFY(color) "m"
+#define _CLI_256_BG(color) "48;5;" STRINGIFY(color) "m"
+#define CLI_256_FG(color) CLI_CSI _CLI_256_FG(color)
+#define CLI_256_BG(color) CLI_CSI _CLI_256_BG(color)
+
+#define _CLI_TC_FG(r, g, b) "38;2;" STRINGIFY(r) ";" STRINGIFY(g) ";" STRINGIFY(b) "m"
+#define _CLI_TC_BG(r, g, b) "48;2;" STRINGIFY(r) ";" STRINGIFY(g) ";" STRINGIFY(b) "m"
+#define CLI_TC_FG(r, g, b) CLI_CSI _CLI_TC_FG(r, g, b)
+#define CLI_TC_BG(r, g, b) CLI_CSI _CLI_TC_BG(r, g, b)
+
+#define CLI_SCREEN_MODE_40x25_MONO 0
+#define CLI_SCREEN_MODE_40x25_COLR 1
+#define CLI_SCREEN_MODE_80x25_MONO 2
+#define CLI_SCREEN_MODE_80x25_COLR 3
+#define CLI_SCREEN_MODE_320x200_4CLR 4
+#define CLI_SCREEN_MODE_320x200_MONO 5
+#define CLI_SCREEN_MODE_640x200_MONO 6
+#define CLI_SCREEN_MODE_LINE_WRAP 7
+#define CLI_SCREEN_MODE_320x200_COLR 13
+#define CLI_SCREEN_MODE_640x200_COLR 14
+#define CLI_SCREEN_MODE_640x350_MONO 15
+#define CLI_SCREEN_MODE_640x350_COLR 16
+#define CLI_SCREEN_MODE_640x480_MONO 17
+#define CLI_SCREEN_MODE_640x480_COLR 18
+#define CLI_SCREEN_MODE_640x480_MONO 17
+#define CLI_SCREEN_MODE_640x480_COLR 18
+#define CLI_SCREEN_MODE_320x200_256C 19
+
+#define _CLI_SET_SCREEN_MODE(value) "=" STRINGIFY(value) "h"
+#define CLI_SET_SCREEN_MODE(value) CLI_CSI _CLI_SET_SCREEN_MODE(value)
+
+#define _CLI_RST_SCREEN_MODE(value) "=" STRINGIFY(value) "l"
+#define CLI_RST_SCREEN_MODE(value) CLI_CSI _CLI_RST_SCREEN_MODE(value)
+
+#define _CLI_CURSOR_HIDE "?25l"
+#define _CLI_CURSOR_SHOW "?25h"
+#define _CLI_SCREEN_RSTR "?47l"
+#define _CLI_SCREEN_SAVE "?47h"
+#define _CLI_CURSOR_RSTR_DISABLE_ALT_BUF "?1049l"
+#define _CLI_CURSOR_SAVE_ENABLE_ALT_BUF "?1049h"
 
 typedef struct cli_term_size {
   size_t cols;
@@ -1048,6 +1243,12 @@ int cli_prompt__confirm(const char *question, bool default_answer) {
   typeof(src) _src_dca_ = (src);               \
   memcpy(_dc_a_, &_src_dca_, sizeof(*_dc_a_)); \
 })
+#define da_const_reassign(dc, src) ({          \
+  typeof(*(dc)) *_dc_a_ = (dc);                \
+  ASSERT(_dc_a_);                              \
+  typeof(src) _src_dca_ = (src);               \
+  memcpy(_dc_a_, &_src_dca_, sizeof(*_dc_a_)); \
+})
 
 #define da_const_move_to(dc, src) ({   \
   typeof(*(dc)) *_dcb_dc = (dc);       \
@@ -1347,6 +1548,10 @@ static inline void string__assign(String *dst, String_View src) {
 }
 /** Assign `src` to `dst`, `dst` must be empty. */
 #define string_assign(dst, src) string__assign((dst), sv_from(src))
+static inline void string__reassign(String *dst, String_View src) {
+  da_const_reassign(dst, src);
+}
+#define string_reassign(dst, src) string__reassign((dst), sv_from(src))
 /** Copy `src` to `dst`, `dst` must be empty. */
 #define string_clone_to(dst, src) string__assign((dst), sv_from_like(string_dup(src)))
 /** Frees the heap allocation backing `str` and zeroes out the struct. */
@@ -1650,16 +1855,25 @@ void seg_str_destructor(void *data);
   }                                                                                                             \
   _ssc_dst;                                                                                                     \
 })
+#define seg_str__assign(dst, src) ({                      \
+  *da__reassign(&(dst)->buffer) = (src)->buffer.data;     \
+  (dst)->buffer.count = (src)->buffer.count;              \
+  (dst)->buffer.capacity = (src)->buffer.capacity;        \
+  *da__reassign(&(dst)->segments) = (src)->segments.data; \
+  (dst)->segments.count = (src)->segments.count;          \
+  (dst)->segments.capacity = (src)->segments.capacity;    \
+})
 #define seg_str_assign(dst, src) ({                                       \
   typeof(*(dst)) *_ssa_dst = (dst);                                       \
   typeof(*(dst)) *_ssa_src = &(src);                                      \
   ASSERT(_ssa_dst && !_ssa_dst->buffer.data && !_ssa_dst->segments.data); \
-  *da__reassign(&_ssa_dst->buffer) = _ssa_src->buffer.data;               \
-  _ssa_dst->buffer.count = _ssa_src->buffer.count;                        \
-  _ssa_dst->buffer.capacity = _ssa_src->buffer.capacity;                  \
-  *da__reassign(&_ssa_dst->segments) = _ssa_src->segments.data;           \
-  _ssa_dst->segments.count = _ssa_src->segments.count;                    \
-  _ssa_dst->segments.capacity = _ssa_src->segments.capacity;              \
+  seg_str__assign(_ssa_dst, _ssa_src);                                    \
+})
+#define seg_str_reassign(dst, src) ({  \
+  typeof(*(dst)) *_ssa_dst = (dst);    \
+  typeof(*(dst)) *_ssa_src = &(src);   \
+  ASSERT(_ssa_dst);                    \
+  seg_str__assign(_ssa_dst, _ssa_src); \
 })
 #define seg_str_clone_to(dst, src) ({            \
   typeof(*(dst)) _ssct_src = seg_str_clone(src); \
@@ -3962,7 +4176,11 @@ __attribute__((used, noinline, visibility("default"))) _Float16 ___floatuntihf(_
 
 typedef struct Fs_Path Segmented_String_Fields() Fs_Path;
 
-#define BLOCK_WITH_DEFERRED_FS_PATH(str, id) BLOCK_WITH_DEFER(fs_path_parse(str), id, fs_path_free(&id))
+#define __fs_path_arg_p0(path) path
+#define __fs_path_arg_p1(path) fs_path_parse path
+#define _fs_path_arg(path) CONCAT(__fs_path_arg_p, IS_PAREN(path))(path)
+#define FS_PATH_BLOCK_HEADER_WITH_DEFER(path, id) BLOCK_HEADER_WITH_DEFER(_fs_path_arg(path), id, fs_path_free(&id))
+#define FS_PATH_BLOCK(path, id, block) BLOCK_DEFER(_fs_path_arg(path), id, fs_path_free(&id), block)
 
 #define fs_path_const(strlit, ...)                                                           \
   {                                                                                          \
@@ -3977,13 +4195,14 @@ void fs_path_trim_realloc(Fs_Path *path);
 void fs_path_free(Fs_Path *path);
 #define fs_path_destructor seg_str_destructor
 Fs_Path fs_path_clone(Fs_Path path);
+void fs_path_clone_to(Fs_Path *dst, Fs_Path src);
 #define fs_path_clone_and_modify(path, id, modify_expr) ({ \
   Fs_Path id = fs_path_clone(path);                        \
   (modify_expr);                                           \
   id;                                                      \
 })
 void fs_path_assign(Fs_Path *dst, Fs_Path src);
-void fs_path_clone_to(Fs_Path *dst, Fs_Path src);
+void fs_path_reassign(Fs_Path *dst, Fs_Path src);
 void fs_path_move_to(Fs_Path *dst, Fs_Path *src);
 
 String_View fs_path_get(Fs_Path path, size_t index);
@@ -3998,10 +4217,18 @@ static inline bool fs_path_is_relative(Fs_Path path) { return !path.segments.cou
 static inline bool fs_path_is_uninit(Fs_Path path) { return !path.segments.count && !path.buffer.count; }
 /** "/\0" [{count = 0}] */
 static inline bool fs_path_is_root(Fs_Path path) { return path.segments.count == 1 && !path.segments.data[0].count; }
+/** "~/(<segment>/)*\0" [{count = 1}, <segment>...] */
+static inline bool fs_path_is_home(Fs_Path path) {
+  if (!path.segments.count) return false;
+  if (!path.buffer.count) return false;
+  String_Segment segment = path.segments.data[0];
+  return segment.index == 0 && segment.count == 1 && path.buffer.data[0] == '~';
+}
 
 extern const String_View fs_path_root;
 extern const String_View fs_path_current_dir;
 extern const String_View fs_path_parent_dir;
+extern const String_View fs_path_home_dir;
 extern const String_View fs_path_separator;
 
 void fs_path__append(Fs_Path *path, String_View file);
@@ -4030,11 +4257,23 @@ ssize_t fs_path_append_path(Fs_Path *dst, Fs_Path src);
 
 #define fs_path_append_root(path) fs_path_append_file(path, fs_path_root)
 #define fs_path_append_relative(path) fs_path_append_file(path, fs_path_current_dir)
+#define fs_path_append_home(path) fs_path_append_file(path, fs_path_home_dir)
 #define fs_path_pop(path) fs_path_append_file(path, fs_path_parent_dir)
 
 #define _fs_path_from_p0(x) (x)             /* not parenthesized */
 #define _fs_path_from_p1(x) fs_path_parse x /* parenthesized     */
 #define fs_path_from(x) CONCAT(_fs_path_from_p, IS_PAREN(x))(x)
+
+#define make_fs_path_absolute() ({ \
+  Fs_Path path = {0};              \
+  fs_path_append_root(&path);      \
+  path;                            \
+})
+#define make_fs_path_relative() ({ \
+  Fs_Path path = {0};              \
+  fs_path_append_relative(&path);  \
+  path;                            \
+})
 
 String_View fs_path_file_name(Fs_Path path);
 String_View fs_file_name_chop_extension(String_View *file_name);
@@ -4081,6 +4320,7 @@ void fs_path__set_file_name(Fs_Path *path, String_View file_name);
 const String_View fs_path_root = {0};
 const String_View fs_path_current_dir = svlit_from_strlit(".");
 const String_View fs_path_parent_dir = svlit_from_strlit("..");
+const String_View fs_path_home_dir = svlit_from_strlit("~");
 const String_View fs_path_separator = svlit_from_strlit("/");
 
 #pragma push_macro("SEG_STR_SEPARATOR_STRLIT")
@@ -4107,8 +4347,9 @@ void fs_path_reset(Fs_Path *path) { seg_str_reset(path); }
 void fs_path_trim_realloc(Fs_Path *path) { seg_str_trim_realloc(path); }
 void fs_path_free(Fs_Path *path) { seg_str_free(path); }
 Fs_Path fs_path_clone(Fs_Path path) { return seg_str_clone(path); }
-void fs_path_assign(Fs_Path *dst, Fs_Path src) { seg_str_assign(dst, src); }
 void fs_path_clone_to(Fs_Path *dst, Fs_Path src) { fs_path_assign(dst, fs_path_clone(src)); }
+void fs_path_assign(Fs_Path *dst, Fs_Path src) { seg_str_assign(dst, src); }
+void fs_path_reassign(Fs_Path *dst, Fs_Path src) { seg_str_reassign(dst, src); }
 void fs_path_move_to(Fs_Path *dst, Fs_Path *src) { seg_str_move_to(dst, src); }
 
 String_View fs_path_get(Fs_Path path, size_t index) { return seg_str_get(path, index); }
@@ -4122,6 +4363,12 @@ void fs_path__append(Fs_Path *path, String_View file) {
       sb_append(&path->buffer, '/');
       da_append(&path->segments, ((String_Segment){.index = 0, .count = 0}));
     }
+    return;
+  }
+  if (sv_eq(file, fs_path_home_dir)) {
+    fs_path_reset(path);
+    sb_append(&path->buffer, '~');
+    da_append(&path->segments, ((String_Segment){.index = 0, .count = 1}));
     return;
   }
   if (sv_eq(file, fs_path_current_dir)) {
@@ -4164,6 +4411,7 @@ ssize_t fs_path_append_file(Fs_Path *path, String_View file) { return seg_str_ap
 ssize_t fs_path_append_files(Fs_Path *path, String_View *files, size_t count) { return seg_str_append_many_n(path, files, count); }
 ssize_t fs_path_append_path(Fs_Path *dst, Fs_Path src) {
   if (fs_path_is_absolute(src)) fs_path_append_root(dst);
+  if (fs_path_is_home(src)) fs_path_append_home(dst);
   return seg_str_append_seg_str(dst, src);
 }
 
@@ -4186,16 +4434,8 @@ String_View fs_path_file_ext(Fs_Path path) {
   return fs_file_name_chop_extension(&file_name);
 }
 Fs_Path fs_path_dir_name(Fs_Path path) {
-  if (!path.segments.count) {
-    Fs_Path result = {0};
-    fs_path_append_relative(&result);
-    return result;
-  }
-  if (fs_path_is_root(path)) {
-    Fs_Path result = {0};
-    fs_path_append_root(&result);
-    return result;
-  }
+  if (!path.segments.count) return make_fs_path_relative();
+  if (fs_path_is_root(path)) return make_fs_path_absolute();
   Fs_Path result = fs_path_clone(path);
   fs_path_pop(&result);
   return result;
@@ -4244,6 +4484,11 @@ void fs_path__set_file_name(Fs_Path *path, String_View file_name) {
 
 #include <dirent.h>
 #include <stdio.h>
+
+Fs_Path fs_path_resolve_to(Fs_Path source);
+void fs_path_resolve(Fs_Path *path);
+Fs_Path fs_path_relative_to(Fs_Path from, Fs_Path to);
+void fs_path_relative(Fs_Path base, Fs_Path *path);
 
 #define fs_file_exists(path) (access((path).cstr.data, F_OK) == 0)
 
@@ -4299,6 +4544,8 @@ int fs_delete_file(Fs_Path path);
 
 Fs_Path fs_get_cwd();
 #define fs_set_cwd(path) (chdir(path.cstr.data))
+
+Fs_Path fs_get_home();
 
 Fs_Path fs_executable_path();
 
@@ -4375,8 +4622,84 @@ int fs_delete_dir(Fs_Path path);
 #include <fcntl.h>
 #include <limits.h>
 #include <mach-o/dyld.h>
+#include <pwd.h>
 #include <sys/stat.h>
 #include <unistd.h>
+
+void fs_path__resolve_to(Fs_Path *path, Fs_Path source) {
+  size_t source_start = 0;
+  if (fs_path_is_home(source)) {
+    source_start = 1;
+    FS_PATH_BLOCK(fs_get_home(), home_path, fs_path_append_path(path, home_path));
+  } else {
+    Fs_Path cwd = fs_get_cwd();
+    fs_path_append(path, cwd);
+    fs_path_free(&cwd);
+  }
+  for (size_t index = source_start; index < source.segments.count; index += 1) {
+    fs_path_append_file(path, fs_path_get(source, index));
+  }
+}
+
+Fs_Path fs_path_resolve_to(Fs_Path source) {
+  if (fs_path_is_absolute(source)) return fs_path_clone(source);
+  Fs_Path path = make_fs_path_absolute();
+  fs_path__resolve_to(&path, source);
+  return path;
+}
+
+void fs_path_resolve(Fs_Path *path) {
+  if (fs_path_is_absolute(*path)) return;
+  Fs_Path cloned = fs_path_clone(*path);
+  fs_path_reset(path);
+  fs_path__resolve_to(path, cloned);
+  fs_path_free(&cloned);
+}
+
+void fs_path__relative(Fs_Path *path, Fs_Path from, Fs_Path to) {
+  ASSERT(!fs_path_is_uninit(from) && !fs_path_is_uninit(to));
+  if (sv_eq(from.buffer, to.buffer)) {
+    fs_path_append_relative(path);
+    return;
+  }
+  fs_path_reassign(&from, fs_path_resolve_to(from));
+  fs_path_reassign(&to, fs_path_resolve_to(to));
+  size_t diverge_index = MIN(from.segments.count, to.segments.count);
+  for (size_t index = 0; index < diverge_index; index += 1) {
+    if (!sv_eq(fs_path_get(from, index), fs_path_get(to, index))) {
+      diverge_index = index;
+      break;
+    }
+  }
+  for (size_t index = diverge_index; index < from.segments.count; index += 1) {
+    fs_path_pop(path);
+  }
+  for (size_t index = diverge_index; index < to.segments.count; index += 1) {
+    fs_path_append_file(path, fs_path_get(to, index));
+  }
+  if (!path->segments.count) fs_path_append_relative(path);
+  fs_path_free(&from);
+  fs_path_free(&to);
+}
+
+Fs_Path fs_path_relative_to(Fs_Path from, Fs_Path to) {
+  if (sv_eq(from.buffer, to.buffer)) return make_fs_path_relative();
+  Fs_Path path = {0};
+  fs_path__relative(&path, from, to);
+  return path;
+}
+
+void fs_path_relative(Fs_Path from, Fs_Path *path) {
+  if (sv_eq(from.buffer, path->buffer)) {
+    fs_path_reset(path);
+    fs_path_append_relative(path);
+    return;
+  }
+  Fs_Path to = fs_path_clone(*path);
+  fs_path_reset(path);
+  fs_path__relative(path, from, to);
+  fs_path_free(&to);
+}
 
 Fs_File_Kind fs_file_kind(Fs_Path path) {
   struct stat statbuf;
@@ -4513,6 +4836,14 @@ Fs_Path fs_get_cwd() {
   return fs_path_parse(buffer);
 }
 
+Fs_Path fs_get_home() {
+  const char *env = getenv("HOME");
+  if (env && env[0]) return fs_path_parse(env);
+  struct passwd *pw = getpwuid(getuid());
+  if (pw && pw->pw_dir && pw->pw_dir[0]) return fs_path_parse(pw->pw_dir);
+  return (Fs_Path){0};
+}
+
 Fs_Path fs_executable_path() {
   char buf[PATH_MAX + 1];
   String_View sv;
@@ -4533,7 +4864,9 @@ Fs_Path fs_executable_path() {
 #else
   TODO("fs_executable_path is not implemented for this platform\n");
 #endif
-  return BLOCK_WRAP(BLOCK_WITH_DEFERRED_FS_PATH(sv, path), fs_real_path(path), Fs_Path);
+  Fs_Path path = fs_path_parse(sv);
+  fs_path_resolve(&path);
+  return path;
 }
 
 int fs_make_dir(Fs_Path path) {
@@ -4741,6 +5074,275 @@ int fs_delete_dir(Fs_Path path) {
 
 #endif // FS_IMPL_C
 #endif // C_TOOLS_FS
+
+#if defined(C_TOOLS_LOG) && !defined(C_TOOLS_LOG_H)
+#define C_TOOLS_LOG_H
+#ifndef LOG_H
+#define LOG_H
+
+#include <stdarg.h>
+#include <sys/types.h>
+
+typedef enum Log_Level {
+  LOG_TRACE,
+  LOG_DEBUG,
+  LOG_INFO,
+  LOG_WARN,
+  LOG_ERROR,
+  LOG_FATAL,
+} Log_Level;
+void log__writev(Log_Level level, const char *file, size_t line, const char *message_fmt, va_list ap);
+void log__write(Log_Level level, const char *file, size_t line, PRINTF_FMT_PARAM const char *message_fmt, ...) PRINTF_ATTRIBUTE(4, 5);
+[[noreturn]] void log__write_panic(Log_Level level, const char *file, size_t line, PRINTF_FMT_PARAM const char *message_fmt, ...) PRINTF_ATTRIBUTE(4, 5);
+
+#define LOG_MIN
+#ifdef LOG_MIN
+#  if !HAS_TOKENS(LOG_MIN)
+#    undef LOG_MIN
+#  endif
+#endif
+
+#if defined(LOG_MIN) && LOG_MIN > 0
+#  define log_trace(message_fmt, ...)
+#else
+#  define log_trace(message_fmt, ...) log__write(LOG_TRACE, __FILE__, __LINE__, message_fmt __VA_OPT__(, ) __VA_ARGS__)
+#endif
+#if defined(LOG_MIN) && LOG_MIN > 1
+#  define log_debug(message_fmt, ...)
+#else
+#  define log_debug(message_fmt, ...) log__write(LOG_DEBUG, __FILE__, __LINE__, message_fmt __VA_OPT__(, ) __VA_ARGS__)
+#endif
+#if defined(LOG_MIN) && LOG_MIN > 2
+#  define log_info(message_fmt, ...)
+#else
+#  define log_info(message_fmt, ...) log__write(LOG_INFO, __FILE__, __LINE__, message_fmt __VA_OPT__(, ) __VA_ARGS__)
+#endif
+#if defined(LOG_MIN) && LOG_MIN > 3
+#  define log_warn(message_fmt, ...)
+#else
+#  define log_warn(message_fmt, ...) log__write(LOG_WARN, __FILE__, __LINE__, message_fmt __VA_OPT__(, ) __VA_ARGS__)
+#endif
+#if defined(LOG_MIN) && LOG_MIN > 4
+#  define log_error(message_fmt, ...)
+#else
+#  define log_error(message_fmt, ...) log__write(LOG_ERROR, __FILE__, __LINE__, message_fmt __VA_OPT__(, ) __VA_ARGS__)
+#endif
+#if defined(LOG_MIN) && LOG_MIN > 5
+#  define log_fatal(message_fmt, ...) abort()
+#else
+#  define log_fatal(message_fmt, ...) log__write_panic(LOG_FATAL, __FILE__, __LINE__, message_fmt __VA_OPT__(, ) __VA_ARGS__)
+#endif
+
+#ifdef LOG_MIN
+#  define log_at(level, message_fmt, ...) ({ if ((level) >= LOG_MIN) log__write(level, __FILE__, __LINE__, message_fmt __VA_OPT__(, ) __VA_ARGS__); })
+#else
+#  define log_at(level, message_fmt, ...) log__write((level), __FILE__, __LINE__, message_fmt __VA_OPT__(, ) __VA_ARGS__)
+#endif
+
+typedef struct Log_Record {
+  Log_Level level;
+  String_View file;
+  size_t line;
+  String_View message;
+} Log_Record;
+typedef void (*Log_Handler_Fn)(const Log_Record *record, void *data);
+typedef struct Log_Handler {
+  Log_Handler_Fn fn;
+  void *data;
+} Log_Handler;
+extern Log_Handler log__handler;
+Log_Handler log_get_handler();
+void log_set_handler(Log_Handler handler);
+#ifndef LOG_HANDLER
+#  define LOG_HANDLER (&log__handler)
+#endif
+
+typedef enum Log_Color_Mode {
+  LOG_COLOR_AUTO = 0,
+  LOG_COLOR_ALWAYS,
+  LOG_COLOR_NEVER,
+} Log_Color_Mode;
+
+void log_silent_handler(const Log_Record *record, void *data);
+
+typedef struct Log_Base_Handler {
+  pthread_mutex_t *mutex;
+  Log_Level min_level;
+} Log_Base_Handler;
+#define BLOCK_HEADER_LOG_BASE_HANDLER(record, base)                                   \
+  BLOCK_HEADER_WITH_DEFER(                                                            \
+      ({                                                                              \
+        Log_Base_Handler *_blbh_base = (base);                                        \
+        if (_blbh_base && _blbh_base->mutex) pthread_mutex_lock(_blbh_base->mutex);   \
+        if (_blbh_base && (record)->level < _blbh_base->min_level) return;            \
+        _blbh_base;                                                                   \
+      }),                                                                             \
+      ({                                                                              \
+        if (_blbh_base && _blbh_base->mutex) pthread_mutex_unlock(_blbh_base->mutex); \
+      }),                                                                             \
+      _blbh_base)
+
+typedef struct Log_Console_Handler {
+  struct Log_Base_Handler base;
+  FILE *stream;
+  Log_Color_Mode color_mode;
+} Log_Console_Handler;
+void log_console_handler(const Log_Record *record, void *data);
+
+typedef struct Log_File_JSON_Handler {
+  struct Log_Base_Handler base;
+} Log_File_JSON_Handler;
+void log_file_json_handler(const Log_Record *record, void *data);
+
+typedef struct Da_Fields(Log_Handler, Log_Handlers_Sequence) Log_Handlers_Sequence;
+void log_sequence_handler(const Log_Record *record, void *data);
+
+typedef struct Log_Wrapper_Handler {
+  struct Log_Base_Handler base;
+  Log_Handler handler;
+} Log_Wrapper_Handler;
+void log_wrapper_handler(const Log_Record *record, void *data);
+
+void log_network_handler(const Log_Record *record, void *data);
+
+#endif // LOG_H
+
+#if defined(LOG_IMPL) && !defined(LOG_IMPL_C)
+#define LOG_IMPL_C
+
+#define STR_IMPL
+
+#include <pthread.h>
+#include <unistd.h>
+
+pthread_mutex_t log__console_mutex = PTHREAD_MUTEX_INITIALIZER;
+#ifndef LOG_DEFAULT_HANDLER
+#  define LOG_DEFAULT_HANDLER {  \
+      .fn = log_console_handler, \
+      .data = &((Log_Console_Handler){.base = {.mutex = &log__console_mutex}})}
+#endif
+Log_Handler log__handler = LOG_DEFAULT_HANDLER;
+
+Log_Handler log_get_handler() {
+  return log__handler;
+}
+
+void log_set_handler(Log_Handler handler) {
+  log__handler = handler;
+}
+
+void log_silent_handler(const Log_Record *record, void *data) {
+  UNUSED(record, data);
+}
+
+void log_console_handler(const Log_Record *record, void *data) {
+  BLOCK_HEADER_LOG_BASE_HANDLER(record, data) {
+    Log_Console_Handler *ctx = data;
+    FILE *stream = ctx && ctx->stream ? ctx->stream : stderr;
+    bool use_colors = false;
+    switch (ctx && ctx->color_mode ? ctx->color_mode : LOG_COLOR_AUTO) {
+      case LOG_COLOR_NEVER:
+        use_colors = false;
+        break;
+      case LOG_COLOR_ALWAYS:
+        use_colors = true;
+        break;
+      case LOG_COLOR_AUTO: {
+        const char *no_color = getenv("NO_COLOR");
+        const char *term = getenv("TERM");
+        int fd = fileno(stream);
+        use_colors = !(no_color && no_color[0] != '\0') &&
+                     !(term && strcmp(term, "dumb") == 0) &&
+                     (fd >= 0 && isatty(fd));
+        if (ctx) ctx->color_mode = use_colors ? LOG_COLOR_ALWAYS : LOG_COLOR_NEVER;
+        break;
+      }
+    }
+    if (use_colors) {
+      switch (record->level) {
+        case LOG_TRACE: fprintf(stream, CLI_DIM CLI_BG(CLI_WHITE) CLI_FG(CLI_BLACK) " TRACE: " CLI_RST " " SV_FMT "\n", sv_fmt_arg(record->message)); break;
+        case LOG_DEBUG: fprintf(stream, CLI_BG(CLI_CYAN) CLI_FG(CLI_BLACK) " DEBUG: " CLI_RST " " SV_FMT "\n", sv_fmt_arg(record->message)); break;
+        case LOG_INFO: fprintf(stream, CLI_BG(CLI_GREEN) CLI_FG(CLI_BLACK) "  INFO: " CLI_RST " " SV_FMT "\n", sv_fmt_arg(record->message)); break;
+        case LOG_WARN: fprintf(stream, CLI_BG(CLI_YELLOW) CLI_FG(CLI_BLACK) "  WARN: " CLI_RST " " SV_FMT "\n", sv_fmt_arg(record->message)); break;
+        case LOG_ERROR: fprintf(stream, CLI_BOLD CLI_BG(CLI_RED) CLI_FG(CLI_WHITE) " ERROR: " CLI_RST " " SV_FMT "\n", sv_fmt_arg(record->message)); break;
+        case LOG_FATAL: fprintf(stream, CLI_BOLD CLI_BG(CLI_RED) CLI_FG(CLI_WHITE) " FATAL:  " SV_FMT " " CLI_RST "\n", sv_fmt_arg(record->message)); break;
+        default: UNREACHABLE();
+      }
+    } else {
+      switch (record->level) {
+        case LOG_TRACE: fprintf(stream, "TRACE: " SV_FMT "\n", sv_fmt_arg(record->message)); break;
+        case LOG_DEBUG: fprintf(stream, "DEBUG: " SV_FMT "\n", sv_fmt_arg(record->message)); break;
+        case LOG_INFO: fprintf(stream, "INFO: " SV_FMT "\n", sv_fmt_arg(record->message)); break;
+        case LOG_WARN: fprintf(stream, "WARN: " SV_FMT "\n", sv_fmt_arg(record->message)); break;
+        case LOG_ERROR: fprintf(stream, "ERROR: " SV_FMT "\n", sv_fmt_arg(record->message)); break;
+        case LOG_FATAL: fprintf(stream, "FATAL: " SV_FMT "\n", sv_fmt_arg(record->message)); break;
+        default: UNREACHABLE();
+      }
+    }
+    if (stream != stderr && record->level >= LOG_ERROR) fflush(stream);
+  };
+}
+
+void log_file_json_handler(const Log_Record *record, void *data) {
+  BLOCK_HEADER_LOG_BASE_HANDLER(record, data) {
+    // Log_File_JSON_Handler *ctx = data;
+    TODO("log_file_json_handler()");
+  };
+}
+
+void log_sequence_handler(const Log_Record *record, void *data) {
+  Log_Handlers_Sequence *handlers_sequence = data;
+  da_foreach(*handlers_sequence, handler) {
+    handler->fn(record, handler->data);
+  }
+}
+
+void log_wrapper_handler(const Log_Record *record, void *data) {
+  BLOCK_HEADER_LOG_BASE_HANDLER(record, data) {
+    Log_Wrapper_Handler *ctx = data;
+    ctx->handler.fn(record, ctx->handler.data);
+  };
+}
+
+void log_network_handler(const Log_Record *record, void *data) {
+  UNUSED(record, data);
+  TODO("log_network_handler()");
+}
+
+void log__writev(Log_Level level, const char *file, size_t line, const char *message_fmt, va_list ap) {
+  va_list args;
+  va_copy(args, ap);
+  String message = string_from(sb_vappendf, message_fmt, args);
+  va_end(args);
+  Log_Record record = {
+      .level = level,
+      .file = sv_from_cstr((char *)file),
+      .line = line,
+      .message = sv_from_like(message),
+  };
+  Log_Handler *handler = LOG_HANDLER;
+  handler->fn(&record, handler->data);
+  string_free(&message);
+  if (level >= LOG_FATAL) abort();
+}
+
+void log__write(Log_Level level, const char *file, size_t line, const char *message_fmt, ...) {
+  va_list args;
+  va_start(args, message_fmt);
+  log__writev(level, file, line, message_fmt, args);
+  va_end(args);
+}
+
+void log__write_panic(Log_Level level, const char *file, size_t line, const char *message_fmt, ...) {
+  va_list args;
+  va_start(args, message_fmt);
+  log__writev(level, file, line, message_fmt, args);
+  va_end(args);
+  abort();
+}
+
+#endif // LOG_IMPL_C
+#endif // C_TOOLS_LOG
 
 #if defined(C_TOOLS_NANOID) && !defined(C_TOOLS_NANOID_H)
 #define C_TOOLS_NANOID_H
@@ -5136,8 +5738,9 @@ typedef struct Run_Cmd {
 void run_cmd_reset(Run_Cmd *cmd);
 void run_cmd_free(Run_Cmd *cmd);
 Run_Cmd run_cmd_clone(Run_Cmd cmd);
-void run_cmd_assign(Run_Cmd *dst, Run_Cmd src);
 void run_cmd_clone_to(Run_Cmd *dst, Run_Cmd src);
+void run_cmd_assign(Run_Cmd *dst, Run_Cmd src);
+void run_cmd_reassign(Run_Cmd *dst, Run_Cmd src);
 void run_cmd_move_to(Run_Cmd *dst, Run_Cmd *src);
 
 static inline bool run_cmd_is_exec_failure(Run_Cmd *cmd) { return cmd->result == RUN_RESULT_FAILED && run_exit_status_is_exec_failure(cmd->exit_status); }
@@ -5243,8 +5846,9 @@ void run_cmd_free(Run_Cmd *cmd) {
   seg_str_free(cmd);
 }
 Run_Cmd run_cmd_clone(Run_Cmd cmd) { return seg_str_clone(cmd); }
-void run_cmd_assign(Run_Cmd *dst, Run_Cmd src) { seg_str_assign(dst, src); }
 void run_cmd_clone_to(Run_Cmd *dst, Run_Cmd src) { run_cmd_assign(dst, run_cmd_clone(src)); }
+void run_cmd_assign(Run_Cmd *dst, Run_Cmd src) { seg_str_assign(dst, src); }
+void run_cmd_reassign(Run_Cmd *dst, Run_Cmd src) { seg_str_reassign(dst, src); }
 void run_cmd_move_to(Run_Cmd *dst, Run_Cmd *src) { seg_str_move_to(dst, src); }
 
 void run_cmd__parse_to(Run_Cmd *path, String_View sv) { seg_str_parse_to(path, sv); }
