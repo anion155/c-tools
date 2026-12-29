@@ -1,9 +1,9 @@
 #ifdef C_TOOLS_ALL
 #  define C_TOOLS_DEFINES
 #  define C_TOOLS_ABORT
-#  define C_TOOLS_CLI
 #  define C_TOOLS_DA
 #  define C_TOOLS_STR
+#  define C_TOOLS_CLI
 #  define C_TOOLS_CLI_ARGS
 #  define C_TOOLS_FLOATS
 #  define C_TOOLS_FS_PATH
@@ -117,8 +117,10 @@
 #  define C_TOOLS_ABORT
 #  define C_TOOLS_DA
 #  define C_TOOLS_DEFINES
+#  define C_TOOLS_FS_PATH
 #  define C_TOOLS_STR
 #  define C_TOOLS_CLI
+#  define C_TOOLS_FS
 #endif // C_TOOLS_LOG
 #ifdef C_TOOLS_FS
 #  define C_TOOLS_FS_PATH
@@ -137,6 +139,11 @@
 #  define C_TOOLS_STR
 #  define C_TOOLS_ABORT
 #endif // C_TOOLS_CLI_ARGS
+#ifdef C_TOOLS_CLI
+#  define C_TOOLS_ABORT
+#  define C_TOOLS_DEFINES
+#  define C_TOOLS_STR
+#endif // C_TOOLS_CLI
 #ifdef C_TOOLS_STR
 #  define C_TOOLS_DA
 #endif // C_TOOLS_STR
@@ -144,10 +151,6 @@
 #  define C_TOOLS_ABORT
 #  define C_TOOLS_DEFINES
 #endif // C_TOOLS_DA
-#ifdef C_TOOLS_CLI
-#  define C_TOOLS_ABORT
-#  define C_TOOLS_DEFINES
-#endif // C_TOOLS_CLI
 #ifdef C_TOOLS_ABORT
 #  define C_TOOLS_DEFINES
 #endif // C_TOOLS_ABORT
@@ -159,15 +162,15 @@
 #  ifdef C_TOOLS_ABORT
 #    define ABORT_IMPL
 #  endif // C_TOOLS_ABORT
-#  ifdef C_TOOLS_CLI
-#    define CLI_IMPL
-#  endif // C_TOOLS_CLI
 #  ifdef C_TOOLS_DA
 #    define DA_IMPL
 #  endif // C_TOOLS_DA
 #  ifdef C_TOOLS_STR
 #    define STR_IMPL
 #  endif // C_TOOLS_STR
+#  ifdef C_TOOLS_CLI
+#    define CLI_IMPL
+#  endif // C_TOOLS_CLI
 #  ifdef C_TOOLS_CLI_ARGS
 #    define CLI_ARGS_IMPL
 #  endif // C_TOOLS_CLI_ARGS
@@ -433,258 +436,6 @@ static inline void panicf(const char *file, int line, const char *label, const c
 
 #endif // ABORT_H
 #endif // C_TOOLS_ABORT
-
-#if defined(C_TOOLS_CLI) && !defined(C_TOOLS_CLI_H)
-#define C_TOOLS_CLI_H
-#ifndef CLI_H
-#define CLI_H
-
-#include <stdlib.h>
-
-#define CLI_ESC "\x1B"
-#define CLI_CSI CLI_ESC "["
-
-// clang-format off
-#define CLI_NUM_FMT %d
-// clang-format on
-
-#define _CLI_CURSOR_MOVE_HOME "H"
-#define CLI_CURSOR_MOVE_HOME CLI_CSI _CLI_CURSOR_MOVE_HOME
-
-#define _CLI_CURSOR_MOVE(line, column) STRINGIFY(line) ";" STRINGIFY(column) "H"
-#define CLI_CURSOR_MOVE(line, column) CLI_CSI _CLI_CURSOR_MOVE(line, column)
-
-#define _CLI_CURSOR_MOVE_UP(lines) STRINGIFY(lines) "A"
-#define CLI_CURSOR_MOVE_UP(lines) CLI_CSI _CLI_CURSOR_MOVE_UP(lines)
-
-#define _CLI_CURSOR_MOVE_DOWN(lines) STRINGIFY(lines) "B"
-#define CLI_CURSOR_MOVE_DOWN(lines) CLI_CSI _CLI_CURSOR_MOVE_DOWN(lines)
-
-#define _CLI_CURSOR_MOVE_RIGHT(lines) STRINGIFY(lines) "C"
-#define CLI_CURSOR_MOVE_RIGHT(lines) CLI_CSI _CLI_CURSOR_MOVE_RIGHT(lines)
-
-#define _CLI_CURSOR_MOVE_LEFT(lines) STRINGIFY(lines) "D"
-#define CLI_CURSOR_MOVE_LEFT(lines) CLI_CSI _CLI_CURSOR_MOVE_LEFT(lines)
-
-#define _CLI_CURSOR_MOVE_DOWN_START(lines) STRINGIFY(lines) "E"
-#define CLI_CURSOR_MOVE_DOWN_START(lines) CLI_CSI _CLI_CURSOR_MOVE_DOWN_START(lines)
-
-#define _CLI_CURSOR_MOVE_UP_START(lines) STRINGIFY(lines) "F"
-#define CLI_CURSOR_MOVE_UP_START(lines) CLI_CSI _CLI_CURSOR_MOVE_UP_START(lines)
-
-#define _CLI_CURSOR_MOVE_TO_COLUMN(column) STRINGIFY(column) "G"
-#define CLI_CURSOR_MOVE_TO_COLUMN(column) CLI_CSI _CLI_CURSOR_MOVE_TO_COLUMN(column)
-
-#define _CLI_CURSOR_GET "6n"
-#define CLI_CURSOR_GET CLI_CSI _CLI_CURSOR_GET
-
-#define _CLI_CURSOR_MOVE_ONE_UP "M"
-#define CLI_CURSOR_MOVE_ONE_UP CLI_ESC _CLI_CURSOR_MOVE_ONE_UP
-
-#define _CLI_CURSOR_PUSH "7"
-#define CLI_CURSOR_PUSH CLI_ESC _CLI_CURSOR_PUSH
-
-#define _CLI_CURSOR_POP "8"
-#define CLI_CURSOR_POP CLI_ESC _CLI_CURSOR_POP
-
-#define _CLI_CURSOR_POS_PUSH "s"
-#define CLI_CURSOR_POS_PUSH CLI_CSI _CLI_CURSOR_POS_PUSH
-
-#define _CLI_CURSOR_POS_POP "u"
-#define CLI_CURSOR_POS_POP CLI_CSI _CLI_CURSOR_POS_POP
-
-#define _CLI_DISPLAY_CLEAR_REST "0J"
-#define CLI_DISPLAY_CLEAR_REST CLI_CSI _CLI_DISPLAY_CLEAR_REST
-
-#define _CLI_DISPLAY_CLEAR_HEAD "1J"
-#define CLI_DISPLAY_CLEAR_HEAD CLI_CSI _CLI_DISPLAY_CLEAR_HEAD
-
-#define _CLI_DISPLAY_CLEAR "2J"
-#define CLI_DISPLAY_CLEAR CLI_CSI _CLI_DISPLAY_CLEAR
-
-#define _CLI_DISPLAY_CLEAR_SCROLL "3J"
-#define CLI_DISPLAY_CLEAR_SCROLL CLI_CSI _CLI_DISPLAY_CLEAR_SCROLL
-
-#define _CLI_LINE_CLEAR_REST "0K"
-#define CLI_LINE_CLEAR_REST CLI_CSI _CLI_LINE_CLEAR_REST
-
-#define _CLI_LINE_CLEAR_HEAD "1K"
-#define CLI_LINE_CLEAR_HEAD CLI_CSI _CLI_LINE_CLEAR_HEAD
-
-#define _CLI_LINE_CLEAR "2K"
-#define CLI_LINE_CLEAR CLI_CSI _CLI_LINE_CLEAR
-
-#define _CLI_RST "0m"
-#define CLI_RST CLI_CSI _CLI_RST
-
-#define _CLI_BOLD "1m"
-#define CLI_BOLD CLI_CSI _CLI_BOLD
-
-#define _CLI_DIM "2m"
-#define CLI_DIM CLI_CSI _CLI_DIM
-#define _CLI_RST_DIM "22m"
-#define CLI_RST_DIM CLI_CSI _CLI_RST_DIM
-
-#define _CLI_ITALIC "3m"
-#define CLI_ITALIC CLI_CSI _CLI_ITALIC
-#define _CLI_RST_ITALIC "23m"
-#define CLI_RST_ITALIC CLI_CSI _CLI_RST_ITALIC
-
-#define _CLI_UNDERLINE "4m"
-#define CLI_UNDERLINE CLI_CSI _CLI_UNDERLINE
-#define _CLI_RST_UNDERLINE "24m"
-#define CLI_RST_UNDERLINE CLI_CSI _CLI_RST_UNDERLINE
-
-#define _CLI_BLINK "5m"
-#define CLI_BLINK CLI_CSI _CLI_BLINK
-#define _CLI_RST_BLINK "25m"
-#define CLI_RST_BLINK CLI_CSI _CLI_RST_BLINK
-
-#define _CLI_INVERSE "7m"
-#define CLI_INVERSE CLI_CSI _CLI_INVERSE
-#define _CLI_RST_INVERSE "27m"
-#define CLI_RST_INVERSE CLI_CSI _CLI_RST_INVERSE
-
-#define _CLI_HIDDEN "8m"
-#define CLI_HIDDEN CLI_CSI _CLI_HIDDEN
-#define _CLI_RST_HIDDEN "28m"
-#define CLI_RST_HIDDEN CLI_CSI _CLI_RST_HIDDEN
-
-#define _CLI_STRIKE "9m"
-#define CLI_STRIKE CLI_CSI _CLI_STRIKE
-#define _CLI_RST_STRIKE "29m"
-#define CLI_RST_STRIKE CLI_CSI _CLI_RST_STRIKE
-
-#define CLI_BLACK 0
-#define CLI_RED 1
-#define CLI_GREEN 2
-#define CLI_YELLOW 3
-#define CLI_BLUE 4
-#define CLI_MAGENTA 5
-#define CLI_CYAN 6
-#define CLI_WHITE 7
-#define CLI_DEFAULT 9
-
-#define _CLI_FG(color) "3" STRINGIFY(color) "m"
-#define _CLI_BG(color) "4" STRINGIFY(color) "m"
-#define CLI_FG(color) CLI_CSI _CLI_FG(color)
-#define CLI_BG(color) CLI_CSI _CLI_BG(color)
-
-#define _CLI_BR_FG(color) "9" STRINGIFY(color) "m"
-#define _CLI_BR_BG(color) "10" STRINGIFY(color) "m"
-#define CLI_BR_FG(color) _CLI_BR_FG(color)
-#define CLI_BR_BG(color) _CLI_BR_BG(color)
-
-#define CLI_256_BLACK CLI_BLACK
-#define CLI_256_RED CLI_RED
-#define CLI_256_GREEN CLI_GREEN
-#define CLI_256_YELLOW CLI_YELLOW
-#define CLI_256_BLUE CLI_BLUE
-#define CLI_256_MAGENTA CLI_MAGENTA
-#define CLI_256_CYAN CLI_CYAN
-#define CLI_256_WHITE CLI_WHITE
-#define CLI_256_BR_BLACK 8
-#define CLI_256_BR_RED 9
-#define CLI_256_BR_GREEN 10
-#define CLI_256_BR_YELLOW 11
-#define CLI_256_BR_BLUE 12
-#define CLI_256_BR_MAGENTA 13
-#define CLI_256_BR_CYAN 14
-#define CLI_256_BR_WHITE 15
-
-#define _ASSERT_0_5(x) ASSERT((x) >= 0 && (x) <= 5)
-#define CLI_256_RGB_ARG(r, g, b) (_ASSERT_0_5(r), _ASSERT_0_5(g), _ASSERT_0_5(b), (16 + 36 * (r) + 6 * (g) + (b)))
-#define _ASSERT_0_23(x) ASSERT((x) >= 0 && (x) <= 23)
-#define CLI_256_GREY_ARG(x) (_ASSERT_0_23(x), (232 + (x)))
-
-#define _CLI_256_FG(color) "38;5;" STRINGIFY(color) "m"
-#define _CLI_256_BG(color) "48;5;" STRINGIFY(color) "m"
-#define CLI_256_FG(color) CLI_CSI _CLI_256_FG(color)
-#define CLI_256_BG(color) CLI_CSI _CLI_256_BG(color)
-
-#define _CLI_TC_FG(r, g, b) "38;2;" STRINGIFY(r) ";" STRINGIFY(g) ";" STRINGIFY(b) "m"
-#define _CLI_TC_BG(r, g, b) "48;2;" STRINGIFY(r) ";" STRINGIFY(g) ";" STRINGIFY(b) "m"
-#define CLI_TC_FG(r, g, b) CLI_CSI _CLI_TC_FG(r, g, b)
-#define CLI_TC_BG(r, g, b) CLI_CSI _CLI_TC_BG(r, g, b)
-
-#define CLI_SCREEN_MODE_40x25_MONO 0
-#define CLI_SCREEN_MODE_40x25_COLR 1
-#define CLI_SCREEN_MODE_80x25_MONO 2
-#define CLI_SCREEN_MODE_80x25_COLR 3
-#define CLI_SCREEN_MODE_320x200_4CLR 4
-#define CLI_SCREEN_MODE_320x200_MONO 5
-#define CLI_SCREEN_MODE_640x200_MONO 6
-#define CLI_SCREEN_MODE_LINE_WRAP 7
-#define CLI_SCREEN_MODE_320x200_COLR 13
-#define CLI_SCREEN_MODE_640x200_COLR 14
-#define CLI_SCREEN_MODE_640x350_MONO 15
-#define CLI_SCREEN_MODE_640x350_COLR 16
-#define CLI_SCREEN_MODE_640x480_MONO 17
-#define CLI_SCREEN_MODE_640x480_COLR 18
-#define CLI_SCREEN_MODE_640x480_MONO 17
-#define CLI_SCREEN_MODE_640x480_COLR 18
-#define CLI_SCREEN_MODE_320x200_256C 19
-
-#define _CLI_SET_SCREEN_MODE(value) "=" STRINGIFY(value) "h"
-#define CLI_SET_SCREEN_MODE(value) CLI_CSI _CLI_SET_SCREEN_MODE(value)
-
-#define _CLI_RST_SCREEN_MODE(value) "=" STRINGIFY(value) "l"
-#define CLI_RST_SCREEN_MODE(value) CLI_CSI _CLI_RST_SCREEN_MODE(value)
-
-#define _CLI_CURSOR_HIDE "?25l"
-#define _CLI_CURSOR_SHOW "?25h"
-#define _CLI_SCREEN_RSTR "?47l"
-#define _CLI_SCREEN_SAVE "?47h"
-#define _CLI_CURSOR_RSTR_DISABLE_ALT_BUF "?1049l"
-#define _CLI_CURSOR_SAVE_ENABLE_ALT_BUF "?1049h"
-
-typedef struct cli_term_size {
-  size_t cols;
-  size_t rows;
-} cli_term_size;
-
-cli_term_size cli_get_term_size();
-
-int cli_prompt__confirm(const char *question, bool default_answer);
-#define cli_prompt_confirm(question, ...) cli_prompt__confirm((question), DEFAULT_ARG_1(false, __VA_ARGS__))
-#define CLI_PROMPT_CONFIRM_NO -1
-#define CLI_PROMPT_CONFIRM_ERROR_IS_NOT_TTY -2
-#define CLI_PROMPT_CONFIRM_ERROR_INVALID_VALUE -3
-
-#endif // CLI_H
-#if defined(CLI_IMPL) && !defined(CLI_IMPL_C)
-#define CLI_IMPL_C
-
-#include <ctype.h>
-#include <stdio.h>
-#include <sys/ioctl.h>
-#include <unistd.h>
-
-cli_term_size cli_get_term_size() {
-  struct winsize size;
-  if (ioctl(STDOUT_FILENO, TIOCGWINSZ, &size) != 0) return (cli_term_size){80, 40};
-  return (cli_term_size){size.ws_col, size.ws_row};
-}
-
-int cli_prompt__confirm(const char *question, bool default_answer) {
-  if (!isatty(STDIN_FILENO)) return CLI_PROMPT_CONFIRM_ERROR_IS_NOT_TTY;
-  fprintf(stderr, "%s ", question);
-  if (default_answer) fprintf(stderr, "[Y/n] ");
-  else fprintf(stderr, "[y/N] ");
-  fflush(stderr);
-  int character = getchar();
-  while (character != EOF && character != '\n' && isspace(character)) character = getchar();
-  int result;
-  if (character == EOF || character == '\n') result = default_answer ? 0 : CLI_PROMPT_CONFIRM_NO;
-  else if (character == 'y' || character == 'Y' || character == '1') result = 0;
-  else if (character == 'n' || character == 'N' || character == '0') result = CLI_PROMPT_CONFIRM_NO;
-  else result = CLI_PROMPT_CONFIRM_ERROR_INVALID_VALUE;
-  while (character != EOF && character != '\n') character = getchar();
-  return result;
-}
-
-#endif // CLI_IMPL
-#endif // C_TOOLS_CLI
 
 #if defined(C_TOOLS_DA) && !defined(C_TOOLS_DA_H)
 #define C_TOOLS_DA_H
@@ -2251,6 +2002,215 @@ void seg_str_destructor(void *data) {
 
 #endif // STR_IMPL_C
 #endif // C_TOOLS_STR
+
+#if defined(C_TOOLS_CLI) && !defined(C_TOOLS_CLI_H)
+#define C_TOOLS_CLI_H
+#ifndef CLI_H
+#define CLI_H
+
+#include <stdlib.h>
+
+#define CLI_ESC "\x1B"
+#define CLI_CSI CLI_ESC "["
+#define CLI_OSC CLI_ESC "]"
+#define CLI_ST CLI_ESC "\\"
+
+// clang-format off
+#define CLI_NUM_FMT %d
+// clang-format on
+
+#define CLI_CURSOR_MOVE_HOME CLI_CSI "H"
+
+#define CLI_CURSOR_MOVE(line, column) CLI_CSI STRINGIFY(line) ";" STRINGIFY(column) "H"
+#define CLI_CURSOR_MOVE_UP(lines) CLI_CSI STRINGIFY(lines) "A"
+#define CLI_CURSOR_MOVE_DOWN(lines) CLI_CSI STRINGIFY(lines) "B"
+#define CLI_CURSOR_MOVE_RIGHT(lines) CLI_CSI STRINGIFY(lines) "C"
+#define CLI_CURSOR_MOVE_LEFT(lines) CLI_CSI STRINGIFY(lines) "D"
+#define CLI_CURSOR_MOVE_DOWN_START(lines) CLI_CSI STRINGIFY(lines) "E"
+#define CLI_CURSOR_MOVE_UP_START(lines) CLI_CSI STRINGIFY(lines) "F"
+#define CLI_CURSOR_MOVE_TO_COLUMN(column) CLI_CSI STRINGIFY(column) "G"
+
+#define CLI_CURSOR_GET CLI_CSI "6n"
+#define CLI_CURSOR_MOVE_ONE_UP CLI_ESC "M"
+#define CLI_CURSOR_PUSH CLI_ESC "7"
+#define CLI_CURSOR_POP CLI_ESC "8"
+#define CLI_CURSOR_POS_PUSH CLI_CSI "s"
+#define CLI_CURSOR_POS_POP CLI_CSI "u"
+#define CLI_DISPLAY_CLEAR_REST CLI_CSI "0J"
+#define CLI_DISPLAY_CLEAR_HEAD CLI_CSI "1J"
+#define CLI_DISPLAY_CLEAR CLI_CSI "2J"
+#define CLI_DISPLAY_CLEAR_SCROLL CLI_CSI "3J"
+#define CLI_LINE_CLEAR_REST CLI_CSI "0K"
+#define CLI_LINE_CLEAR_HEAD CLI_CSI "1K"
+#define CLI_LINE_CLEAR CLI_CSI "2K"
+
+#define CLI_RST CLI_CSI "0m"
+
+#define CLI_BOLD CLI_CSI "1m"
+
+#define CLI_DIM CLI_CSI "2m"
+#define CLI_RST_DIM CLI_CSI "22m"
+
+#define CLI_ITALIC CLI_CSI "3m"
+#define CLI_RST_ITALIC CLI_CSI "23m"
+
+#define CLI_UNDERLINE CLI_CSI "4m"
+#define CLI_RST_UNDERLINE CLI_CSI "24m"
+
+#define CLI_BLINK CLI_CSI "5m"
+#define CLI_RST_BLINK CLI_CSI "25m"
+
+#define CLI_INVERSE CLI_CSI "7m"
+#define CLI_RST_INVERSE CLI_CSI "27m"
+
+#define CLI_HIDDEN CLI_CSI "8m"
+#define CLI_RST_HIDDEN CLI_CSI "28m"
+
+#define CLI_STRIKE CLI_CSI "9m"
+#define CLI_RST_STRIKE CLI_CSI "29m"
+
+#define CLI_BLACK 0
+#define CLI_RED 1
+#define CLI_GREEN 2
+#define CLI_YELLOW 3
+#define CLI_BLUE 4
+#define CLI_MAGENTA 5
+#define CLI_CYAN 6
+#define CLI_WHITE 7
+#define CLI_DEFAULT 9
+
+#define CLI_FG(color) CLI_CSI "3" STRINGIFY(color) "m"
+#define CLI_BG(color) CLI_CSI "4" STRINGIFY(color) "m"
+
+#define CLI_BR_FG(color) CLI_CSI "9" STRINGIFY(color) "m"
+#define CLI_BR_BG(color) CLI_CSI "10" STRINGIFY(color) "m"
+
+#define CLI_256_BLACK CLI_BLACK
+#define CLI_256_RED CLI_RED
+#define CLI_256_GREEN CLI_GREEN
+#define CLI_256_YELLOW CLI_YELLOW
+#define CLI_256_BLUE CLI_BLUE
+#define CLI_256_MAGENTA CLI_MAGENTA
+#define CLI_256_CYAN CLI_CYAN
+#define CLI_256_WHITE CLI_WHITE
+#define CLI_256_BR_BLACK 8
+#define CLI_256_BR_RED 9
+#define CLI_256_BR_GREEN 10
+#define CLI_256_BR_YELLOW 11
+#define CLI_256_BR_BLUE 12
+#define CLI_256_BR_MAGENTA 13
+#define CLI_256_BR_CYAN 14
+#define CLI_256_BR_WHITE 15
+
+#define _ASSERT_0_5(x) ASSERT((x) >= 0 && (x) <= 5)
+#define CLI_256_RGB_ARG(r, g, b) (_ASSERT_0_5(r), _ASSERT_0_5(g), _ASSERT_0_5(b), (16 + 36 * (r) + 6 * (g) + (b)))
+#define _ASSERT_0_23(x) ASSERT((x) >= 0 && (x) <= 23)
+#define CLI_256_GREY_ARG(x) (_ASSERT_0_23(x), (232 + (x)))
+
+#define CLI_256_FG(color) CLI_CSI "38;5;" STRINGIFY(color) "m"
+#define CLI_256_BG(color) CLI_CSI "48;5;" STRINGIFY(color) "m"
+
+#define CLI_TC_FG(r, g, b) CLI_CSI "38;2;" STRINGIFY(r) ";" STRINGIFY(g) ";" STRINGIFY(b) "m"
+#define CLI_TC_BG(r, g, b) CLI_CSI "48;2;" STRINGIFY(r) ";" STRINGIFY(g) ";" STRINGIFY(b) "m"
+
+#define CLI_SCREEN_MODE_40x25_MONO 0
+#define CLI_SCREEN_MODE_40x25_COLR 1
+#define CLI_SCREEN_MODE_80x25_MONO 2
+#define CLI_SCREEN_MODE_80x25_COLR 3
+#define CLI_SCREEN_MODE_320x200_4CLR 4
+#define CLI_SCREEN_MODE_320x200_MONO 5
+#define CLI_SCREEN_MODE_640x200_MONO 6
+#define CLI_SCREEN_MODE_LINE_WRAP 7
+#define CLI_SCREEN_MODE_320x200_COLR 13
+#define CLI_SCREEN_MODE_640x200_COLR 14
+#define CLI_SCREEN_MODE_640x350_MONO 15
+#define CLI_SCREEN_MODE_640x350_COLR 16
+#define CLI_SCREEN_MODE_640x480_MONO 17
+#define CLI_SCREEN_MODE_640x480_COLR 18
+#define CLI_SCREEN_MODE_640x480_MONO 17
+#define CLI_SCREEN_MODE_640x480_COLR 18
+#define CLI_SCREEN_MODE_320x200_256C 19
+
+#define CLI_SET_SCREEN_MODE(value) CLI_CSI "=" STRINGIFY(value) "h"
+#define CLI_RST_SCREEN_MODE(value) CLI_CSI "=" STRINGIFY(value) "l"
+
+#define CLI_CURSOR_HIDE CLI_CSI "?25l"
+#define CLI_CURSOR_SHOW CLI_CSI "?25h"
+#define CLI_SCREEN_RSTR CLI_CSI "?47l"
+#define CLI_SCREEN_SAVE CLI_CSI "?47h"
+#define CLI_CURSOR_RSTR_DISABLE_ALT_BUF CLI_CSI "?1049l"
+#define CLI_CURSOR_SAVE_ENABLE_ALT_BUF CLI_CSI "?1049h"
+
+#define _CLI_HYPERLINK_PARAM_UNPAIR(key, value) key "=" value
+#define _CLI_HYPERLINK_PARAM_P0(param) param
+#define _CLI_HYPERLINK_PARAM_P1(param) _CLI_HYPERLINK_PARAM_UNPAIR param
+#define _CLI_HYPERLINK_PARAM(param) CONCAT(_CLI_HYPERLINK_PARAM_P, IS_PAREN(param))(param)
+#define _CLI_HYPERLINK_CMD(link, ...) CLI_OSC "8;" FOR_EACH_S(_CLI_HYPERLINK_PARAM, ":" __VA_OPT__(, ) __VA_ARGS__) ";" link CLI_ST
+#define CLI_HYPERLINK(text, link, ...) _CLI_HYPERLINK_CMD(link __VA_OPT__(, ) __VA_ARGS__) text _CLI_HYPERLINK_CMD("")
+#define _CLI_HYPERLINK_ARG_EXPAND_P0(arg) arg
+#define _CLI_HYPERLINK_ARG_EXPAND_P1(arg) EXPAND arg
+#define _CLI_HYPERLINK_ARG_EXPAND(arg) CONCAT(_CLI_HYPERLINK_ARG_EXPAND_P, IS_PAREN(arg))(arg)
+#define CLI_HYPERLINK_ARG(text, link, ...) FOR_EACH(_CLI_HYPERLINK_ARG_EXPAND __VA_OPT__(, ) __VA_ARGS__) __VA_OPT__(, ) _CLI_HYPERLINK_ARG_EXPAND(link), _CLI_HYPERLINK_ARG_EXPAND(text)
+
+typedef struct cli_term_size {
+  size_t cols;
+  size_t rows;
+} cli_term_size;
+
+cli_term_size cli_get_term_size();
+
+int cli_prompt__confirm(const char *question, bool default_answer);
+#define cli_prompt_confirm(question, ...) cli_prompt__confirm((question), DEFAULT_ARG_1(false, __VA_ARGS__))
+#define CLI_PROMPT_CONFIRM_NO -1
+#define CLI_PROMPT_CONFIRM_ERROR_IS_NOT_TTY -2
+#define CLI_PROMPT_CONFIRM_ERROR_INVALID_VALUE -3
+
+String_View cli_get_env(const char *env_name);
+bool cli_has_env(const char *env_name);
+
+#endif // CLI_H
+#if defined(CLI_IMPL) && !defined(CLI_IMPL_C)
+#define CLI_IMPL_C
+
+#include <ctype.h>
+#include <stdio.h>
+#include <sys/ioctl.h>
+#include <unistd.h>
+
+cli_term_size cli_get_term_size() {
+  struct winsize size;
+  if (ioctl(STDOUT_FILENO, TIOCGWINSZ, &size) != 0) return (cli_term_size){80, 40};
+  return (cli_term_size){size.ws_col, size.ws_row};
+}
+
+int cli_prompt__confirm(const char *question, bool default_answer) {
+  if (!isatty(STDIN_FILENO)) return CLI_PROMPT_CONFIRM_ERROR_IS_NOT_TTY;
+  fprintf(stderr, "%s ", question);
+  if (default_answer) fprintf(stderr, "[Y/n] ");
+  else fprintf(stderr, "[y/N] ");
+  fflush(stderr);
+  int character = getchar();
+  while (character != EOF && character != '\n' && isspace(character)) character = getchar();
+  int result;
+  if (character == EOF || character == '\n') result = default_answer ? 0 : CLI_PROMPT_CONFIRM_NO;
+  else if (character == 'y' || character == 'Y' || character == '1') result = 0;
+  else if (character == 'n' || character == 'N' || character == '0') result = CLI_PROMPT_CONFIRM_NO;
+  else result = CLI_PROMPT_CONFIRM_ERROR_INVALID_VALUE;
+  while (character != EOF && character != '\n') character = getchar();
+  return result;
+}
+
+String_View cli_get_env(const char *env_name) {
+  char *value = getenv(env_name);
+  return value ? sv_from_cstr(value) : (String_View){0};
+}
+
+bool cli_has_env(const char *env_name) {
+  return cli_get_env(env_name).count;
+}
+
+#endif // CLI_IMPL
+#endif // C_TOOLS_CLI
 
 #if defined(C_TOOLS_CLI_ARGS) && !defined(C_TOOLS_CLI_ARGS_H)
 #define C_TOOLS_CLI_ARGS_H
@@ -4246,7 +4206,7 @@ ssize_t fs_path_append_path(Fs_Path *dst, Fs_Path src);
 #define _fs_path_append(part) CONCAT(_fs_path__append_p, IS_PAREN(part))(_fpa_path, part)
 #define fs_path_append(path, ...) seg_str__modify( \
     (path), _fpa_path,                             \
-    FOR_EACH(_fs_path_append, __VA_ARGS__))
+    ({ FOR_EACH_S(_fs_path_append, (;), __VA_ARGS__); }))
 #define fs_path_append_sb(path, some_sb_append, ...) seg_str_append_sb(path, some_sb_append __VA_OPT__(, ) __VA_ARGS__)
 
 #define fs_path_join(...) ({              \
@@ -4411,8 +4371,22 @@ ssize_t fs_path_append_file(Fs_Path *path, String_View file) { return seg_str_ap
 ssize_t fs_path_append_files(Fs_Path *path, String_View *files, size_t count) { return seg_str_append_many_n(path, files, count); }
 ssize_t fs_path_append_path(Fs_Path *dst, Fs_Path src) {
   if (fs_path_is_absolute(src)) fs_path_append_root(dst);
-  if (fs_path_is_home(src)) fs_path_append_home(dst);
-  return seg_str_append_seg_str(dst, src);
+  else if (fs_path_is_home(src)) fs_path_append_home(dst);
+  // return seg_str_append_seg_str(dst, src);
+  return ({
+    typeof(*((dst))) *_ssass_dst = ((dst));
+    ssize_t _ssm_start = _ssass_dst->segments.count;
+    (({
+      typeof((src)) *_ssass_src = &(src);
+      for (typeof(*_ssass_src) *_ssf_ss = &(*_ssass_src), **_ssf_for1_flag = &_ssf_ss; _ssf_for1_flag; _ssf_for1_flag = ((void *)0))
+        for (size_t _ssass_seg_index = 0, _ssass_seg_count = _ssf_ss->segments.count, *_ssf_for2_flag = &_ssass_seg_index; _ssf_for2_flag; _ssf_for2_flag = ((void *)0))
+          for (String_View _ssass_seg; (_ssass_seg_index < _ssass_seg_count ? (_ssass_seg = ({ typeof(*_ssf_ss) *_ssg_ss = &(*_ssf_ss); size_t _ssg_i = (_ssass_seg_index); ({ if (!(_ssg_i < _ssg_ss->segments.count)) panicf("/Users/anion/Sources/anion155/c-tools/src/fs_path.h", 248, "ASSERT", "assertion failed"": `%s`" , "_ssg_i < _ssg_ss->segments.count"); }); String_Segment _ssg_seg = _ssg_ss->segments.data[_ssg_i]; ((String_View){.data = (_ssg_ss->buffer.data + _ssg_seg.index), .count = (_ssg_seg.count)}); }), true) : false); _ssass_seg_index += 1) {
+            fs_path__append(_ssass_dst, _ssass_seg);
+          }
+      sb_append_null(&(_ssass_dst)->buffer);
+    }));
+    (ssize_t) _ssass_dst->segments.count - _ssm_start;
+  });
 }
 
 String_View fs_path_file_name(Fs_Path path) {
@@ -4490,7 +4464,7 @@ void fs_path_resolve(Fs_Path *path);
 Fs_Path fs_path_relative_to(Fs_Path from, Fs_Path to);
 void fs_path_relative(Fs_Path base, Fs_Path *path);
 
-#define fs_file_exists(path) (access((path).cstr.data, F_OK) == 0)
+#define fs_file_exists(path) (access((path).buffer.data, F_OK) == 0)
 
 typedef enum Fs_File_Kind {
   FS_FILE_KIND_ERROR = -1,
@@ -4503,13 +4477,16 @@ typedef enum Fs_File_Kind {
 } Fs_File_Kind;
 Fs_File_Kind fs_file_kind(Fs_Path path);
 
-#define fs_open(path, mode) (fopen((path).cstr.data, mode))
+#define fs_open(path, mode) (fopen((path).buffer.data, mode))
+#define fs_open_read(path, ...) fs_open((path), "r" DEFAULT_ARG_1("b", __VA_ARGS__))
+#define fs_open_write(path, ...) fs_open((path), "w" DEFAULT_ARG_1("b", __VA_ARGS__))
+#define fs_open_append(path, ...) fs_open((path), "a" DEFAULT_ARG_1("b", __VA_ARGS__))
 
 ssize_t fs_file_size(FILE *f);
 ssize_t fs_read___unknown_size(String_Builder *sb, FILE *f, size_t buffer_size);
 #define fs_read__unknown_size(sb, f, ...) fs_read___unknown_size((sb), (f), DEFAULT_ARG_1(64 * 1024, __VA_ARGS__))
 ssize_t fs_read__seek_size(String_Builder *sb, FILE *f, size_t count);
-#define fs_read_from_file(sb, path, ...) fs_read__seek_size((sb), fs_open(path, "rb"), DEFAULT_ARG_1(0, __VA_ARGS__))
+#define fs_read_from_file(sb, path, ...) fs_read__seek_size((sb), fs_open_read(path), DEFAULT_ARG_1(0, __VA_ARGS__))
 #define fs_read_from_stdin(sb) fs_read__unknown_size((sb), stdin)
 
 ssize_t fs__write_sv(FILE *f, String_View sv);
@@ -4520,11 +4497,11 @@ ssize_t fs__write_sv(FILE *f, String_View sv);
   sb_free(&_fw_sb);                                                             \
   result;                                                                       \
 })
-#define _fs__write_to_file_p0(path, x, mode) fs__write_sv(fs_open(path, mode), sv_from(x)) /* not parenthesized */
-#define _fs__write_to_file_p1(path, x, mode) fs_write_sb(fs_open(path, mode), EXPAND x)    /* parenthesized     */
-#define fs__write_to_file(path, x, mode) CONCAT(_fs__write_to_file_p, IS_PAREN(x))(path, x, mode)
-#define fs_write_to_file(path, x) fs__write_to_file((path), x, "wb")
-#define fs_append_to_file(path, x) fs__write_to_file((path), x, "ab")
+#define _fs__write_to_file_p0(file, x) fs__write_sv(file, sv_from(x)) /* not parenthesized */
+#define _fs__write_to_file_p1(file, x) fs_write_sb(file, EXPAND x)    /* parenthesized     */
+#define fs__write_to_file(file, x) CONCAT(_fs__write_to_file_p, IS_PAREN(x))(file, x)
+#define fs_write_to_file(path, x) fs__write_to_file(fs_open_write(path)(path), x)
+#define fs_append_to_file(path, x) fs__write_to_file(fs_open_append(path), x)
 
 /** Defined a `String_View` literal from a compile-time string literal. */
 #define svlit_from_strlit(str) {.data = (str), .count = sizeof(str) - 1}
@@ -4538,12 +4515,12 @@ ssize_t fs__write_sv(FILE *f, String_View sv);
 Fs_Path fs_read_link(Fs_Path path);
 Fs_Path fs_real_path(Fs_Path path);
 
-#define fs_rename_file(old_path, new_path) (rename(old_path.cstr.data, new_path.cstr.data) == 0)
+#define fs_rename_file(old_path, new_path) (rename(old_path.buffer.data, new_path.buffer.data) == 0)
 int fs_copy_file(Fs_Path src_path, Fs_Path dst_path);
 int fs_delete_file(Fs_Path path);
 
 Fs_Path fs_get_cwd();
-#define fs_set_cwd(path) (chdir(path.cstr.data))
+#define fs_set_cwd(path) (chdir(path.buffer.data))
 
 Fs_Path fs_get_home();
 
@@ -4833,7 +4810,7 @@ int fs_delete_file(Fs_Path path) {
 Fs_Path fs_get_cwd() {
   char buffer[PATH_MAX];
   getcwd(buffer, PATH_MAX);
-  return fs_path_parse(buffer);
+  return fs_path_parse((buffer, strlen(buffer)));
 }
 
 Fs_Path fs_get_home() {
@@ -5142,10 +5119,11 @@ void log__write(Log_Level level, const char *file, size_t line, PRINTF_FMT_PARAM
 typedef struct Log_Record {
   Log_Level level;
   String_View file;
+  Fs_Path file_path;
   size_t line;
   String_View message;
 } Log_Record;
-typedef void (*Log_Handler_Fn)(const Log_Record *record, void *data);
+typedef void (*Log_Handler_Fn)(Log_Record *record, void *data);
 typedef struct Log_Handler {
   Log_Handler_Fn fn;
   void *data;
@@ -5157,13 +5135,53 @@ void log_set_handler(Log_Handler handler);
 #  define LOG_HANDLER (&log__handler)
 #endif
 
-typedef enum Log_Color_Mode {
-  LOG_COLOR_AUTO = 0,
-  LOG_COLOR_ALWAYS,
-  LOG_COLOR_NEVER,
-} Log_Color_Mode;
+Fs_Path log_file_path(Log_Record *record, Fs_Path *base_dir_path) {
+  if (fs_path_is_uninit(*base_dir_path)) {
+    String_View env = cli_get_env("LOG_SOURCE_BASE_DIR");
+    if (env.count) {
+      fs_path_assign(base_dir_path, fs_path_parse(env));
+    } else {
+      Fs_Path this_file = fs_path_parse(__FILE__);
+      fs_path_resolve(&this_file);
+      fs_path_assign(base_dir_path, fs_path_dir_name(this_file));
+      fs_path_free(&this_file);
+    }
+  }
+  if (fs_path_is_uninit(record->file_path)) {
+    fs_path_assign(&record->file_path, fs_path_parse(record->file));
+  }
+  return fs_path_join(*base_dir_path, record->file_path);
+}
 
-void log_silent_handler(const Log_Record *record, void *data);
+#define log_stream(stream, file_path, ...) ({                                        \
+  if (!*(stream) && (file_path).buffer.count) *(stream) = fs_open_append(file_path); \
+  if (!*(stream)) *(stream) = DEFAULT_ARG_1(stderr, __VA_ARGS__);                    \
+  *(stream);                                                                         \
+})
+
+typedef enum Log_Bool {
+  LOG_BOOL_UNSET = 0,
+  LOG_BOOL_TRUE,
+  LOG_BOOL_FALSE,
+} Log_Bool;
+#define log_bool_read(storage, init_block) ({                                     \
+  Log_Bool *_lbr_storage = (storage);                                             \
+  bool value = false;                                                             \
+  if (_lbr_storage) {                                                             \
+    switch (*_lbr_storage) {                                                      \
+      case LOG_BOOL_FALSE: value = false; break;                                  \
+      case LOG_BOOL_TRUE: value = true; break;                                    \
+      case LOG_BOOL_UNSET: {                                                      \
+        value = (init_block);                                                     \
+        if (_lbr_storage) *_lbr_storage = value ? LOG_BOOL_TRUE : LOG_BOOL_FALSE; \
+      } break;                                                                    \
+      default: UNREACHABLE();                                                     \
+    }                                                                             \
+  }                                                                               \
+  value;                                                                          \
+})
+
+void log_silent_handler(Log_Record *record, void *data);
 
 typedef struct Log_Base_Handler {
   pthread_mutex_t *mutex;
@@ -5185,25 +5203,33 @@ typedef struct Log_Base_Handler {
 typedef struct Log_Console_Handler {
   struct Log_Base_Handler base;
   FILE *stream;
-  Log_Color_Mode color_mode;
+  Fs_Path stream_file_path;
+  Log_Bool term_support;
+  Log_Bool use_colors;
+  Log_Bool use_hyperlink;
+  Log_Bool print_timestamp;
+  Fs_Path base_dir_path;
 } Log_Console_Handler;
-void log_console_handler(const Log_Record *record, void *data);
+void log_console_handler(Log_Record *record, void *data);
 
 typedef struct Log_File_JSON_Handler {
   struct Log_Base_Handler base;
+  FILE *stream;
+  Fs_Path stream_file_path;
+  Fs_Path base_dir_path;
 } Log_File_JSON_Handler;
-void log_file_json_handler(const Log_Record *record, void *data);
+void log_file_json_handler(Log_Record *record, void *data);
 
 typedef struct Da_Fields(Log_Handler, Log_Handlers_Sequence) Log_Handlers_Sequence;
-void log_sequence_handler(const Log_Record *record, void *data);
+void log_sequence_handler(Log_Record *record, void *data);
 
 typedef struct Log_Wrapper_Handler {
   struct Log_Base_Handler base;
   Log_Handler handler;
 } Log_Wrapper_Handler;
-void log_wrapper_handler(const Log_Record *record, void *data);
+void log_wrapper_handler(Log_Record *record, void *data);
 
-void log_network_handler(const Log_Record *record, void *data);
+void log_network_handler(Log_Record *record, void *data);
 
 #endif // LOG_H
 
@@ -5231,80 +5257,98 @@ void log_set_handler(Log_Handler handler) {
   log__handler = handler;
 }
 
-void log_silent_handler(const Log_Record *record, void *data) {
+int log__fprint_iso8601_utc_current_time(FILE *stream) {
+  time_t now = time(NULL);
+  if (now == (time_t)-1) return -1;
+  struct tm utc_tm;
+  if (!gmtime_r(&now, &utc_tm)) return -2;
+  char buf[32];
+  if (strftime(buf, sizeof(buf), "%FT%TZ", &utc_tm) == 0) return -3;
+  fprintf(stream, "%s", buf);
+  return 0;
+}
+
+void log_silent_handler(Log_Record *record, void *data) {
   UNUSED(record, data);
 }
 
-void log_console_handler(const Log_Record *record, void *data) {
+void log_console_handler(Log_Record *record, void *data) {
   BLOCK_HEADER_LOG_BASE_HANDLER(record, data) {
     Log_Console_Handler *ctx = data;
-    FILE *stream = ctx && ctx->stream ? ctx->stream : stderr;
-    bool use_colors = false;
-    switch (ctx && ctx->color_mode ? ctx->color_mode : LOG_COLOR_AUTO) {
-      case LOG_COLOR_NEVER:
-        use_colors = false;
-        break;
-      case LOG_COLOR_ALWAYS:
-        use_colors = true;
-        break;
-      case LOG_COLOR_AUTO: {
-        const char *no_color = getenv("NO_COLOR");
-        const char *term = getenv("TERM");
-        int fd = fileno(stream);
-        use_colors = !(no_color && no_color[0] != '\0') &&
-                     !(term && strcmp(term, "dumb") == 0) &&
-                     (fd >= 0 && isatty(fd));
-        if (ctx) ctx->color_mode = use_colors ? LOG_COLOR_ALWAYS : LOG_COLOR_NEVER;
-        break;
-      }
+    FILE *stream = log_stream(&ctx->stream, ctx->stream_file_path, stderr);
+    bool term_support = log_bool_read(&ctx->term_support, !sv_eq(cli_get_env("TERM"), "dumb") && isatty(fileno(stream)));
+    bool use_colors = log_bool_read(&ctx->use_colors, term_support && !cli_has_env("NO_COLOR"));
+    bool use_hypelink = log_bool_read(&ctx->use_hyperlink, term_support && !cli_has_env("NO_HYPERLINKS"));
+    bool print_timestamp = log_bool_read(&ctx->print_timestamp, stream != stderr && !cli_has_env("NO_PRINT_TIMESTAMP"));
+    const char *badge_style = NULL;
+    const char *badge = NULL;
+    const char *message_style = NULL;
+    switch (record->level) {
+      case LOG_TRACE: (badge_style = (CLI_DIM CLI_BG(CLI_WHITE) CLI_FG(CLI_BLACK)), badge = "TRACE", message_style = CLI_DIM); break;
+      case LOG_DEBUG: (badge_style = (CLI_BG(CLI_CYAN) CLI_FG(CLI_BLACK)), badge = "DEBUG", message_style = ""); break;
+      case LOG_INFO: (badge_style = (CLI_BG(CLI_GREEN) CLI_FG(CLI_BLACK)), badge = "INFO", message_style = ""); break;
+      case LOG_WARN: (badge_style = (CLI_BG(CLI_YELLOW) CLI_FG(CLI_BLACK)), badge = "WARN", message_style = ""); break;
+      case LOG_ERROR: (badge_style = (CLI_BOLD CLI_BG(CLI_RED) CLI_FG(CLI_WHITE)), badge = "ERROR", message_style = ""); break;
+      case LOG_FATAL: (badge_style = (CLI_BOLD CLI_BG(CLI_RED) CLI_FG(CLI_WHITE)), badge = "FATAL", message_style = badge_style); break;
+      default: UNREACHABLE();
     }
-    if (use_colors) {
-      switch (record->level) {
-        case LOG_TRACE: fprintf(stream, CLI_DIM CLI_BG(CLI_WHITE) CLI_FG(CLI_BLACK) " TRACE: " CLI_RST " " SV_FMT "\n", sv_fmt_arg(record->message)); break;
-        case LOG_DEBUG: fprintf(stream, CLI_BG(CLI_CYAN) CLI_FG(CLI_BLACK) " DEBUG: " CLI_RST " " SV_FMT "\n", sv_fmt_arg(record->message)); break;
-        case LOG_INFO: fprintf(stream, CLI_BG(CLI_GREEN) CLI_FG(CLI_BLACK) "  INFO: " CLI_RST " " SV_FMT "\n", sv_fmt_arg(record->message)); break;
-        case LOG_WARN: fprintf(stream, CLI_BG(CLI_YELLOW) CLI_FG(CLI_BLACK) "  WARN: " CLI_RST " " SV_FMT "\n", sv_fmt_arg(record->message)); break;
-        case LOG_ERROR: fprintf(stream, CLI_BOLD CLI_BG(CLI_RED) CLI_FG(CLI_WHITE) " ERROR: " CLI_RST " " SV_FMT "\n", sv_fmt_arg(record->message)); break;
-        case LOG_FATAL: fprintf(stream, CLI_BOLD CLI_BG(CLI_RED) CLI_FG(CLI_WHITE) " FATAL:  " SV_FMT " " CLI_RST "\n", sv_fmt_arg(record->message)); break;
-        default: UNREACHABLE();
-      }
+    if (use_colors) fprintf(stream, "%s", badge_style);
+    if (print_timestamp) {
+      log__fprint_iso8601_utc_current_time(stream);
+      fprintf(stream, ": ");
+    }
+    if (use_hypelink) {
+      Fs_Path file_path = log_file_path(record, &ctx->base_dir_path);
+      fprintf(stream, CLI_HYPERLINK(" %5s: ", "file://" SV_FMT "#%zu"), CLI_HYPERLINK_ARG(badge, (sv_fmt_arg(file_path.buffer), record->line)));
+      fs_path_free(&file_path);
     } else {
-      switch (record->level) {
-        case LOG_TRACE: fprintf(stream, "TRACE: " SV_FMT "\n", sv_fmt_arg(record->message)); break;
-        case LOG_DEBUG: fprintf(stream, "DEBUG: " SV_FMT "\n", sv_fmt_arg(record->message)); break;
-        case LOG_INFO: fprintf(stream, "INFO: " SV_FMT "\n", sv_fmt_arg(record->message)); break;
-        case LOG_WARN: fprintf(stream, "WARN: " SV_FMT "\n", sv_fmt_arg(record->message)); break;
-        case LOG_ERROR: fprintf(stream, "ERROR: " SV_FMT "\n", sv_fmt_arg(record->message)); break;
-        case LOG_FATAL: fprintf(stream, "FATAL: " SV_FMT "\n", sv_fmt_arg(record->message)); break;
-        default: UNREACHABLE();
-      }
+      fprintf(stream, "%5s:", badge);
     }
+    if (use_colors) fprintf(stream, CLI_RST);
+    if (use_colors) fprintf(stream, "%s", message_style);
+    fprintf(stream, " ");
+    fprintf(stream, SV_FMT, sv_fmt_arg(record->message));
+    if (use_colors) fprintf(stream, " " CLI_RST);
+    fprintf(stream, "\n");
     if (stream != stderr && record->level >= LOG_ERROR) fflush(stream);
   };
 }
 
-void log_file_json_handler(const Log_Record *record, void *data) {
+void log_file_json_handler(Log_Record *record, void *data) {
   BLOCK_HEADER_LOG_BASE_HANDLER(record, data) {
-    // Log_File_JSON_Handler *ctx = data;
-    TODO("log_file_json_handler()");
+    Log_File_JSON_Handler *ctx = data;
+    FILE *stream = log_stream(&ctx->stream, ctx->stream_file_path, stderr);
+    const char *badge = NULL;
+    switch (record->level) {
+      case LOG_TRACE: badge = "TRACE"; break;
+      case LOG_DEBUG: badge = "DEBUG"; break;
+      case LOG_INFO: badge = "INFO"; break;
+      case LOG_WARN: badge = "WARN"; break;
+      case LOG_ERROR: badge = "ERROR"; break;
+      case LOG_FATAL: badge = "FATAL"; break;
+      default: UNREACHABLE();
+    }
+    Fs_Path file_path = log_file_path(record, &ctx->base_dir_path);
+    fprintf(stream, "\n{\"level\": \"%s\", \"message\": \"" SV_FMT "\", \"file\": \"" SV_FMT "\", \"line\": %zu}", badge, sv_fmt_arg(record->message), sv_fmt_arg(file_path.buffer), record->line);
+    fs_path_free(&file_path);
   };
 }
 
-void log_sequence_handler(const Log_Record *record, void *data) {
+void log_sequence_handler(Log_Record *record, void *data) {
   Log_Handlers_Sequence *handlers_sequence = data;
   da_foreach(*handlers_sequence, handler) {
     handler->fn(record, handler->data);
   }
 }
 
-void log_wrapper_handler(const Log_Record *record, void *data) {
+void log_wrapper_handler(Log_Record *record, void *data) {
   BLOCK_HEADER_LOG_BASE_HANDLER(record, data) {
     Log_Wrapper_Handler *ctx = data;
     ctx->handler.fn(record, ctx->handler.data);
   };
 }
 
-void log_network_handler(const Log_Record *record, void *data) {
+void log_network_handler(Log_Record *record, void *data) {
   UNUSED(record, data);
   TODO("log_network_handler()");
 }
@@ -5322,6 +5366,7 @@ void log__writev(Log_Level level, const char *file, size_t line, const char *mes
   };
   Log_Handler *handler = LOG_HANDLER;
   handler->fn(&record, handler->data);
+  if (fs_path_is_uninit(record.file_path)) fs_path_free(&record.file_path);
   string_free(&message);
   if (level >= LOG_FATAL) abort();
 }

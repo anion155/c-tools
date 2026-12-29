@@ -78,7 +78,7 @@ ssize_t fs_path_append_path(Fs_Path *dst, Fs_Path src);
 #define _fs_path_append(part) CONCAT(_fs_path__append_p, IS_PAREN(part))(_fpa_path, part)
 #define fs_path_append(path, ...) seg_str__modify( \
     (path), _fpa_path,                             \
-    FOR_EACH(_fs_path_append, __VA_ARGS__))
+    ({ FOR_EACH_S(_fs_path_append, (;), __VA_ARGS__); }))
 #define fs_path_append_sb(path, some_sb_append, ...) seg_str_append_sb(path, some_sb_append __VA_OPT__(, ) __VA_ARGS__)
 
 #define fs_path_join(...) ({              \
@@ -244,8 +244,22 @@ ssize_t fs_path_append_file(Fs_Path *path, String_View file) { return seg_str_ap
 ssize_t fs_path_append_files(Fs_Path *path, String_View *files, size_t count) { return seg_str_append_many_n(path, files, count); }
 ssize_t fs_path_append_path(Fs_Path *dst, Fs_Path src) {
   if (fs_path_is_absolute(src)) fs_path_append_root(dst);
-  if (fs_path_is_home(src)) fs_path_append_home(dst);
-  return seg_str_append_seg_str(dst, src);
+  else if (fs_path_is_home(src)) fs_path_append_home(dst);
+  // return seg_str_append_seg_str(dst, src);
+  return ({
+    typeof(*((dst))) *_ssass_dst = ((dst));
+    ssize_t _ssm_start = _ssass_dst->segments.count;
+    (({
+      typeof((src)) *_ssass_src = &(src);
+      for (typeof(*_ssass_src) *_ssf_ss = &(*_ssass_src), **_ssf_for1_flag = &_ssf_ss; _ssf_for1_flag; _ssf_for1_flag = ((void *)0))
+        for (size_t _ssass_seg_index = 0, _ssass_seg_count = _ssf_ss->segments.count, *_ssf_for2_flag = &_ssass_seg_index; _ssf_for2_flag; _ssf_for2_flag = ((void *)0))
+          for (String_View _ssass_seg; (_ssass_seg_index < _ssass_seg_count ? (_ssass_seg = ({ typeof(*_ssf_ss) *_ssg_ss = &(*_ssf_ss); size_t _ssg_i = (_ssass_seg_index); ({ if (!(_ssg_i < _ssg_ss->segments.count)) panicf("/Users/anion/Sources/anion155/c-tools/src/fs_path.h", 248, "ASSERT", "assertion failed"": `%s`" , "_ssg_i < _ssg_ss->segments.count"); }); String_Segment _ssg_seg = _ssg_ss->segments.data[_ssg_i]; ((String_View){.data = (_ssg_ss->buffer.data + _ssg_seg.index), .count = (_ssg_seg.count)}); }), true) : false); _ssass_seg_index += 1) {
+            fs_path__append(_ssass_dst, _ssass_seg);
+          }
+      sb_append_null(&(_ssass_dst)->buffer);
+    }));
+    (ssize_t) _ssass_dst->segments.count - _ssm_start;
+  });
 }
 
 String_View fs_path_file_name(Fs_Path path) {

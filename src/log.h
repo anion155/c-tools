@@ -4,6 +4,7 @@
 #include <abort.h>
 #include <da.h>
 #include <defines.h>
+#include <fs_path.h>
 #include <stdarg.h>
 #include <str.h>
 #include <sys/types.h>
@@ -67,10 +68,11 @@ void log__write(Log_Level level, const char *file, size_t line, PRINTF_FMT_PARAM
 typedef struct Log_Record {
   Log_Level level;
   String_View file;
+  Fs_Path file_path;
   size_t line;
   String_View message;
 } Log_Record;
-typedef void (*Log_Handler_Fn)(const Log_Record *record, void *data);
+typedef void (*Log_Handler_Fn)(Log_Record *record, void *data);
 typedef struct Log_Handler {
   Log_Handler_Fn fn;
   void *data;
@@ -82,13 +84,53 @@ void log_set_handler(Log_Handler handler);
 #  define LOG_HANDLER (&log__handler)
 #endif
 
-typedef enum Log_Color_Mode {
-  LOG_COLOR_AUTO = 0,
-  LOG_COLOR_ALWAYS,
-  LOG_COLOR_NEVER,
-} Log_Color_Mode;
+Fs_Path log_file_path(Log_Record *record, Fs_Path *base_dir_path) {
+  if (fs_path_is_uninit(*base_dir_path)) {
+    String_View env = cli_get_env("LOG_SOURCE_BASE_DIR");
+    if (env.count) {
+      fs_path_assign(base_dir_path, fs_path_parse(env));
+    } else {
+      Fs_Path this_file = fs_path_parse(__FILE__);
+      fs_path_resolve(&this_file);
+      fs_path_assign(base_dir_path, fs_path_dir_name(this_file));
+      fs_path_free(&this_file);
+    }
+  }
+  if (fs_path_is_uninit(record->file_path)) {
+    fs_path_assign(&record->file_path, fs_path_parse(record->file));
+  }
+  return fs_path_join(*base_dir_path, record->file_path);
+}
 
-void log_silent_handler(const Log_Record *record, void *data);
+#define log_stream(stream, file_path, ...) ({                                        \
+  if (!*(stream) && (file_path).buffer.count) *(stream) = fs_open_append(file_path); \
+  if (!*(stream)) *(stream) = DEFAULT_ARG_1(stderr, __VA_ARGS__);                    \
+  *(stream);                                                                         \
+})
+
+typedef enum Log_Bool {
+  LOG_BOOL_UNSET = 0,
+  LOG_BOOL_TRUE,
+  LOG_BOOL_FALSE,
+} Log_Bool;
+#define log_bool_read(storage, init_block) ({                                     \
+  Log_Bool *_lbr_storage = (storage);                                             \
+  bool value = false;                                                             \
+  if (_lbr_storage) {                                                             \
+    switch (*_lbr_storage) {                                                      \
+      case LOG_BOOL_FALSE: value = false; break;                                  \
+      case LOG_BOOL_TRUE: value = true; break;                                    \
+      case LOG_BOOL_UNSET: {                                                      \
+        value = (init_block);                                                     \
+        if (_lbr_storage) *_lbr_storage = value ? LOG_BOOL_TRUE : LOG_BOOL_FALSE; \
+      } break;                                                                    \
+      default: UNREACHABLE();                                                     \
+    }                                                                             \
+  }                                                                               \
+  value;                                                                          \
+})
+
+void log_silent_handler(Log_Record *record, void *data);
 
 typedef struct Log_Base_Handler {
   pthread_mutex_t *mutex;
@@ -110,25 +152,33 @@ typedef struct Log_Base_Handler {
 typedef struct Log_Console_Handler {
   struct Log_Base_Handler base;
   FILE *stream;
-  Log_Color_Mode color_mode;
+  Fs_Path stream_file_path;
+  Log_Bool term_support;
+  Log_Bool use_colors;
+  Log_Bool use_hyperlink;
+  Log_Bool print_timestamp;
+  Fs_Path base_dir_path;
 } Log_Console_Handler;
-void log_console_handler(const Log_Record *record, void *data);
+void log_console_handler(Log_Record *record, void *data);
 
 typedef struct Log_File_JSON_Handler {
   struct Log_Base_Handler base;
+  FILE *stream;
+  Fs_Path stream_file_path;
+  Fs_Path base_dir_path;
 } Log_File_JSON_Handler;
-void log_file_json_handler(const Log_Record *record, void *data);
+void log_file_json_handler(Log_Record *record, void *data);
 
 typedef struct Da_Fields(Log_Handler, Log_Handlers_Sequence) Log_Handlers_Sequence;
-void log_sequence_handler(const Log_Record *record, void *data);
+void log_sequence_handler(Log_Record *record, void *data);
 
 typedef struct Log_Wrapper_Handler {
   struct Log_Base_Handler base;
   Log_Handler handler;
 } Log_Wrapper_Handler;
-void log_wrapper_handler(const Log_Record *record, void *data);
+void log_wrapper_handler(Log_Record *record, void *data);
 
-void log_network_handler(const Log_Record *record, void *data);
+void log_network_handler(Log_Record *record, void *data);
 
 #endif // LOG_H
 
@@ -139,6 +189,7 @@ void log_network_handler(const Log_Record *record, void *data);
 
 #include <abort.h>
 #include <cli.h>
+#include <fs.h>
 #include <pthread.h>
 #include <str.h>
 #include <unistd.h>
@@ -159,80 +210,98 @@ void log_set_handler(Log_Handler handler) {
   log__handler = handler;
 }
 
-void log_silent_handler(const Log_Record *record, void *data) {
+int log__fprint_iso8601_utc_current_time(FILE *stream) {
+  time_t now = time(NULL);
+  if (now == (time_t)-1) return -1;
+  struct tm utc_tm;
+  if (!gmtime_r(&now, &utc_tm)) return -2;
+  char buf[32];
+  if (strftime(buf, sizeof(buf), "%FT%TZ", &utc_tm) == 0) return -3;
+  fprintf(stream, "%s", buf);
+  return 0;
+}
+
+void log_silent_handler(Log_Record *record, void *data) {
   UNUSED(record, data);
 }
 
-void log_console_handler(const Log_Record *record, void *data) {
+void log_console_handler(Log_Record *record, void *data) {
   BLOCK_HEADER_LOG_BASE_HANDLER(record, data) {
     Log_Console_Handler *ctx = data;
-    FILE *stream = ctx && ctx->stream ? ctx->stream : stderr;
-    bool use_colors = false;
-    switch (ctx && ctx->color_mode ? ctx->color_mode : LOG_COLOR_AUTO) {
-      case LOG_COLOR_NEVER:
-        use_colors = false;
-        break;
-      case LOG_COLOR_ALWAYS:
-        use_colors = true;
-        break;
-      case LOG_COLOR_AUTO: {
-        const char *no_color = getenv("NO_COLOR");
-        const char *term = getenv("TERM");
-        int fd = fileno(stream);
-        use_colors = !(no_color && no_color[0] != '\0') &&
-                     !(term && strcmp(term, "dumb") == 0) &&
-                     (fd >= 0 && isatty(fd));
-        if (ctx) ctx->color_mode = use_colors ? LOG_COLOR_ALWAYS : LOG_COLOR_NEVER;
-        break;
-      }
+    FILE *stream = log_stream(&ctx->stream, ctx->stream_file_path, stderr);
+    bool term_support = log_bool_read(&ctx->term_support, !sv_eq(cli_get_env("TERM"), "dumb") && isatty(fileno(stream)));
+    bool use_colors = log_bool_read(&ctx->use_colors, term_support && !cli_has_env("NO_COLOR"));
+    bool use_hypelink = log_bool_read(&ctx->use_hyperlink, term_support && !cli_has_env("NO_HYPERLINKS"));
+    bool print_timestamp = log_bool_read(&ctx->print_timestamp, stream != stderr && !cli_has_env("NO_PRINT_TIMESTAMP"));
+    const char *badge_style = NULL;
+    const char *badge = NULL;
+    const char *message_style = NULL;
+    switch (record->level) {
+      case LOG_TRACE: (badge_style = (CLI_DIM CLI_BG(CLI_WHITE) CLI_FG(CLI_BLACK)), badge = "TRACE", message_style = CLI_DIM); break;
+      case LOG_DEBUG: (badge_style = (CLI_BG(CLI_CYAN) CLI_FG(CLI_BLACK)), badge = "DEBUG", message_style = ""); break;
+      case LOG_INFO: (badge_style = (CLI_BG(CLI_GREEN) CLI_FG(CLI_BLACK)), badge = "INFO", message_style = ""); break;
+      case LOG_WARN: (badge_style = (CLI_BG(CLI_YELLOW) CLI_FG(CLI_BLACK)), badge = "WARN", message_style = ""); break;
+      case LOG_ERROR: (badge_style = (CLI_BOLD CLI_BG(CLI_RED) CLI_FG(CLI_WHITE)), badge = "ERROR", message_style = ""); break;
+      case LOG_FATAL: (badge_style = (CLI_BOLD CLI_BG(CLI_RED) CLI_FG(CLI_WHITE)), badge = "FATAL", message_style = badge_style); break;
+      default: UNREACHABLE();
     }
-    if (use_colors) {
-      switch (record->level) {
-        case LOG_TRACE: fprintf(stream, CLI_DIM CLI_BG(CLI_WHITE) CLI_FG(CLI_BLACK) " TRACE: " CLI_RST " " SV_FMT "\n", sv_fmt_arg(record->message)); break;
-        case LOG_DEBUG: fprintf(stream, CLI_BG(CLI_CYAN) CLI_FG(CLI_BLACK) " DEBUG: " CLI_RST " " SV_FMT "\n", sv_fmt_arg(record->message)); break;
-        case LOG_INFO: fprintf(stream, CLI_BG(CLI_GREEN) CLI_FG(CLI_BLACK) "  INFO: " CLI_RST " " SV_FMT "\n", sv_fmt_arg(record->message)); break;
-        case LOG_WARN: fprintf(stream, CLI_BG(CLI_YELLOW) CLI_FG(CLI_BLACK) "  WARN: " CLI_RST " " SV_FMT "\n", sv_fmt_arg(record->message)); break;
-        case LOG_ERROR: fprintf(stream, CLI_BOLD CLI_BG(CLI_RED) CLI_FG(CLI_WHITE) " ERROR: " CLI_RST " " SV_FMT "\n", sv_fmt_arg(record->message)); break;
-        case LOG_FATAL: fprintf(stream, CLI_BOLD CLI_BG(CLI_RED) CLI_FG(CLI_WHITE) " FATAL:  " SV_FMT " " CLI_RST "\n", sv_fmt_arg(record->message)); break;
-        default: UNREACHABLE();
-      }
+    if (use_colors) fprintf(stream, "%s", badge_style);
+    if (print_timestamp) {
+      log__fprint_iso8601_utc_current_time(stream);
+      fprintf(stream, ": ");
+    }
+    if (use_hypelink) {
+      Fs_Path file_path = log_file_path(record, &ctx->base_dir_path);
+      fprintf(stream, CLI_HYPERLINK(" %5s: ", "file://" SV_FMT "#%zu"), CLI_HYPERLINK_ARG(badge, (sv_fmt_arg(file_path.buffer), record->line)));
+      fs_path_free(&file_path);
     } else {
-      switch (record->level) {
-        case LOG_TRACE: fprintf(stream, "TRACE: " SV_FMT "\n", sv_fmt_arg(record->message)); break;
-        case LOG_DEBUG: fprintf(stream, "DEBUG: " SV_FMT "\n", sv_fmt_arg(record->message)); break;
-        case LOG_INFO: fprintf(stream, "INFO: " SV_FMT "\n", sv_fmt_arg(record->message)); break;
-        case LOG_WARN: fprintf(stream, "WARN: " SV_FMT "\n", sv_fmt_arg(record->message)); break;
-        case LOG_ERROR: fprintf(stream, "ERROR: " SV_FMT "\n", sv_fmt_arg(record->message)); break;
-        case LOG_FATAL: fprintf(stream, "FATAL: " SV_FMT "\n", sv_fmt_arg(record->message)); break;
-        default: UNREACHABLE();
-      }
+      fprintf(stream, "%5s:", badge);
     }
+    if (use_colors) fprintf(stream, CLI_RST);
+    if (use_colors) fprintf(stream, "%s", message_style);
+    fprintf(stream, " ");
+    fprintf(stream, SV_FMT, sv_fmt_arg(record->message));
+    if (use_colors) fprintf(stream, " " CLI_RST);
+    fprintf(stream, "\n");
     if (stream != stderr && record->level >= LOG_ERROR) fflush(stream);
   };
 }
 
-void log_file_json_handler(const Log_Record *record, void *data) {
+void log_file_json_handler(Log_Record *record, void *data) {
   BLOCK_HEADER_LOG_BASE_HANDLER(record, data) {
-    // Log_File_JSON_Handler *ctx = data;
-    TODO("log_file_json_handler()");
+    Log_File_JSON_Handler *ctx = data;
+    FILE *stream = log_stream(&ctx->stream, ctx->stream_file_path, stderr);
+    const char *badge = NULL;
+    switch (record->level) {
+      case LOG_TRACE: badge = "TRACE"; break;
+      case LOG_DEBUG: badge = "DEBUG"; break;
+      case LOG_INFO: badge = "INFO"; break;
+      case LOG_WARN: badge = "WARN"; break;
+      case LOG_ERROR: badge = "ERROR"; break;
+      case LOG_FATAL: badge = "FATAL"; break;
+      default: UNREACHABLE();
+    }
+    Fs_Path file_path = log_file_path(record, &ctx->base_dir_path);
+    fprintf(stream, "\n{\"level\": \"%s\", \"message\": \"" SV_FMT "\", \"file\": \"" SV_FMT "\", \"line\": %zu}", badge, sv_fmt_arg(record->message), sv_fmt_arg(file_path.buffer), record->line);
+    fs_path_free(&file_path);
   };
 }
 
-void log_sequence_handler(const Log_Record *record, void *data) {
+void log_sequence_handler(Log_Record *record, void *data) {
   Log_Handlers_Sequence *handlers_sequence = data;
   da_foreach(*handlers_sequence, handler) {
     handler->fn(record, handler->data);
   }
 }
 
-void log_wrapper_handler(const Log_Record *record, void *data) {
+void log_wrapper_handler(Log_Record *record, void *data) {
   BLOCK_HEADER_LOG_BASE_HANDLER(record, data) {
     Log_Wrapper_Handler *ctx = data;
     ctx->handler.fn(record, ctx->handler.data);
   };
 }
 
-void log_network_handler(const Log_Record *record, void *data) {
+void log_network_handler(Log_Record *record, void *data) {
   UNUSED(record, data);
   TODO("log_network_handler()");
 }
@@ -250,6 +319,7 @@ void log__writev(Log_Level level, const char *file, size_t line, const char *mes
   };
   Log_Handler *handler = LOG_HANDLER;
   handler->fn(&record, handler->data);
+  if (fs_path_is_uninit(record.file_path)) fs_path_free(&record.file_path);
   string_free(&message);
   if (level >= LOG_FATAL) abort();
 }

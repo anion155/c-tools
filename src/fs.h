@@ -10,7 +10,7 @@ void fs_path_resolve(Fs_Path *path);
 Fs_Path fs_path_relative_to(Fs_Path from, Fs_Path to);
 void fs_path_relative(Fs_Path base, Fs_Path *path);
 
-#define fs_file_exists(path) (access((path).cstr.data, F_OK) == 0)
+#define fs_file_exists(path) (access((path).buffer.data, F_OK) == 0)
 
 typedef enum Fs_File_Kind {
   FS_FILE_KIND_ERROR = -1,
@@ -23,13 +23,16 @@ typedef enum Fs_File_Kind {
 } Fs_File_Kind;
 Fs_File_Kind fs_file_kind(Fs_Path path);
 
-#define fs_open(path, mode) (fopen((path).cstr.data, mode))
+#define fs_open(path, mode) (fopen((path).buffer.data, mode))
+#define fs_open_read(path, ...) fs_open((path), "r" DEFAULT_ARG_1("b", __VA_ARGS__))
+#define fs_open_write(path, ...) fs_open((path), "w" DEFAULT_ARG_1("b", __VA_ARGS__))
+#define fs_open_append(path, ...) fs_open((path), "a" DEFAULT_ARG_1("b", __VA_ARGS__))
 
 ssize_t fs_file_size(FILE *f);
 ssize_t fs_read___unknown_size(String_Builder *sb, FILE *f, size_t buffer_size);
 #define fs_read__unknown_size(sb, f, ...) fs_read___unknown_size((sb), (f), DEFAULT_ARG_1(64 * 1024, __VA_ARGS__))
 ssize_t fs_read__seek_size(String_Builder *sb, FILE *f, size_t count);
-#define fs_read_from_file(sb, path, ...) fs_read__seek_size((sb), fs_open(path, "rb"), DEFAULT_ARG_1(0, __VA_ARGS__))
+#define fs_read_from_file(sb, path, ...) fs_read__seek_size((sb), fs_open_read(path), DEFAULT_ARG_1(0, __VA_ARGS__))
 #define fs_read_from_stdin(sb) fs_read__unknown_size((sb), stdin)
 
 ssize_t fs__write_sv(FILE *f, String_View sv);
@@ -40,11 +43,11 @@ ssize_t fs__write_sv(FILE *f, String_View sv);
   sb_free(&_fw_sb);                                                             \
   result;                                                                       \
 })
-#define _fs__write_to_file_p0(path, x, mode) fs__write_sv(fs_open(path, mode), sv_from(x)) /* not parenthesized */
-#define _fs__write_to_file_p1(path, x, mode) fs_write_sb(fs_open(path, mode), EXPAND x)    /* parenthesized     */
-#define fs__write_to_file(path, x, mode) CONCAT(_fs__write_to_file_p, IS_PAREN(x))(path, x, mode)
-#define fs_write_to_file(path, x) fs__write_to_file((path), x, "wb")
-#define fs_append_to_file(path, x) fs__write_to_file((path), x, "ab")
+#define _fs__write_to_file_p0(file, x) fs__write_sv(file, sv_from(x)) /* not parenthesized */
+#define _fs__write_to_file_p1(file, x) fs_write_sb(file, EXPAND x)    /* parenthesized     */
+#define fs__write_to_file(file, x) CONCAT(_fs__write_to_file_p, IS_PAREN(x))(file, x)
+#define fs_write_to_file(path, x) fs__write_to_file(fs_open_write(path)(path), x)
+#define fs_append_to_file(path, x) fs__write_to_file(fs_open_append(path), x)
 
 /** Defined a `String_View` literal from a compile-time string literal. */
 #define svlit_from_strlit(str) {.data = (str), .count = sizeof(str) - 1}
@@ -58,12 +61,12 @@ ssize_t fs__write_sv(FILE *f, String_View sv);
 Fs_Path fs_read_link(Fs_Path path);
 Fs_Path fs_real_path(Fs_Path path);
 
-#define fs_rename_file(old_path, new_path) (rename(old_path.cstr.data, new_path.cstr.data) == 0)
+#define fs_rename_file(old_path, new_path) (rename(old_path.buffer.data, new_path.buffer.data) == 0)
 int fs_copy_file(Fs_Path src_path, Fs_Path dst_path);
 int fs_delete_file(Fs_Path path);
 
 Fs_Path fs_get_cwd();
-#define fs_set_cwd(path) (chdir(path.cstr.data))
+#define fs_set_cwd(path) (chdir(path.buffer.data))
 
 Fs_Path fs_get_home();
 
@@ -354,7 +357,7 @@ int fs_delete_file(Fs_Path path) {
 Fs_Path fs_get_cwd() {
   char buffer[PATH_MAX];
   getcwd(buffer, PATH_MAX);
-  return fs_path_parse(buffer);
+  return fs_path_parse((buffer, strlen(buffer)));
 }
 
 Fs_Path fs_get_home() {
