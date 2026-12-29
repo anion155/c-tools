@@ -10,16 +10,16 @@ the others, so programs can report messages by severity without hand-written
 
 ## Expected behavior
 
-- Levels: debug, info, warn, error.
-- A macro per level that records the source file and line.
-- A minimum level set at runtime, plus a compile-time threshold that removes
+- [x] Levels: debug, info, warn, error.
+- [x] A macro per level that records the source file and line.
+- [x] A minimum level set at runtime, plus a compile-time threshold that removes
   lower-level calls.
-- Arguments of filtered-out messages are not formatted.
-- stderr is the default destination. It can be replaced with stdout, a file or
+- [ ] Arguments of filtered-out messages are not formatted.
+- [x] stderr is the default destination. It can be replaced with stdout, a file or
   a custom writer.
-- Each message is one line with a level prefix. Timestamps and colors are
+- [x] Each message is one line with a level prefix. Timestamps and colors are
   optional.
-- A logging failure never aborts the program.
+- [x] A logging failure never aborts the program.
 
 ## Notes
 

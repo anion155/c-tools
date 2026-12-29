@@ -5122,6 +5122,7 @@ typedef struct Log_Record {
   Fs_Path file_path;
   size_t line;
   String_View message;
+  struct tm timestamp;
 } Log_Record;
 typedef void (*Log_Handler_Fn)(Log_Record *record, void *data);
 typedef struct Log_Handler {
@@ -5187,17 +5188,17 @@ typedef struct Log_Base_Handler {
   pthread_mutex_t *mutex;
   Log_Level min_level;
 } Log_Base_Handler;
-#define BLOCK_HEADER_LOG_BASE_HANDLER(record, base)                                   \
-  BLOCK_HEADER_WITH_DEFER(                                                            \
-      ({                                                                              \
-        Log_Base_Handler *_blbh_base = (base);                                        \
-        if (_blbh_base && _blbh_base->mutex) pthread_mutex_lock(_blbh_base->mutex);   \
-        if (_blbh_base && (record)->level < _blbh_base->min_level) return;            \
-        _blbh_base;                                                                   \
-      }),                                                                             \
-      ({                                                                              \
-        if (_blbh_base && _blbh_base->mutex) pthread_mutex_unlock(_blbh_base->mutex); \
-      }),                                                                             \
+#define BLOCK_HEADER_LOG_BASE_HANDLER(record, base)                     \
+  BLOCK_HEADER_WITH_DEFER(                                              \
+      ({                                                                \
+        Log_Base_Handler *_blbh_base = (base);                          \
+        if ((record)->level < _blbh_base->min_level) return;            \
+        if (_blbh_base->mutex) pthread_mutex_lock(_blbh_base->mutex);   \
+        _blbh_base;                                                     \
+      }),                                                               \
+      ({                                                                \
+        if (_blbh_base->mutex) pthread_mutex_unlock(_blbh_base->mutex); \
+      }),                                                               \
       _blbh_base)
 
 typedef struct Log_Console_Handler {
@@ -5257,13 +5258,9 @@ void log_set_handler(Log_Handler handler) {
   log__handler = handler;
 }
 
-int log__fprint_iso8601_utc_current_time(FILE *stream) {
-  time_t now = time(NULL);
-  if (now == (time_t)-1) return -1;
-  struct tm utc_tm;
-  if (!gmtime_r(&now, &utc_tm)) return -2;
+int log__fprint_iso8601_utc(FILE *stream, struct tm *timestamp) {
   char buf[32];
-  if (strftime(buf, sizeof(buf), "%FT%TZ", &utc_tm) == 0) return -3;
+  if (strftime(buf, sizeof(buf), "%FT%TZ", timestamp) == 0) return -3;
   fprintf(stream, "%s", buf);
   return 0;
 }
@@ -5278,7 +5275,7 @@ void log_console_handler(Log_Record *record, void *data) {
     FILE *stream = log_stream(&ctx->stream, ctx->stream_file_path, stderr);
     bool term_support = log_bool_read(&ctx->term_support, !sv_eq(cli_get_env("TERM"), "dumb") && isatty(fileno(stream)));
     bool use_colors = log_bool_read(&ctx->use_colors, term_support && !cli_has_env("NO_COLOR"));
-    bool use_hypelink = log_bool_read(&ctx->use_hyperlink, term_support && !cli_has_env("NO_HYPERLINKS"));
+    bool use_hyperlink = log_bool_read(&ctx->use_hyperlink, term_support && !cli_has_env("NO_HYPERLINKS"));
     bool print_timestamp = log_bool_read(&ctx->print_timestamp, stream != stderr && !cli_has_env("NO_PRINT_TIMESTAMP"));
     const char *badge_style = NULL;
     const char *badge = NULL;
@@ -5294,10 +5291,10 @@ void log_console_handler(Log_Record *record, void *data) {
     }
     if (use_colors) fprintf(stream, "%s", badge_style);
     if (print_timestamp) {
-      log__fprint_iso8601_utc_current_time(stream);
+      log__fprint_iso8601_utc(stream, &record->timestamp);
       fprintf(stream, ": ");
     }
-    if (use_hypelink) {
+    if (use_hyperlink) {
       Fs_Path file_path = log_file_path(record, &ctx->base_dir_path);
       fprintf(stream, CLI_HYPERLINK(" %5s: ", "file://" SV_FMT "#%zu"), CLI_HYPERLINK_ARG(badge, (sv_fmt_arg(file_path.buffer), record->line)));
       fs_path_free(&file_path);
@@ -5364,6 +5361,8 @@ void log__writev(Log_Level level, const char *file, size_t line, const char *mes
       .line = line,
       .message = sv_from_like(message),
   };
+  time_t timestamp = time(NULL);
+  if (timestamp != (time_t)-1) gmtime_r(&timestamp, &record.timestamp);
   Log_Handler *handler = LOG_HANDLER;
   handler->fn(&record, handler->data);
   if (fs_path_is_uninit(record.file_path)) fs_path_free(&record.file_path);
