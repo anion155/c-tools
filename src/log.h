@@ -155,8 +155,8 @@ typedef struct Log_Console_Handler {
   FILE *stream;
   Fs_Path stream_file_path;
   Log_Bool term_support;
-  Log_Bool use_colors;
-  Log_Bool use_hyperlink;
+  Log_Bool print_colors;
+  Log_Bool print_hyperlink;
   Log_Bool print_timestamp;
   Fs_Path base_dir_path;
 } Log_Console_Handler;
@@ -213,8 +213,11 @@ void log_set_handler(Log_Handler handler) {
 
 int log__fprint_iso8601_utc(FILE *stream, struct tm *timestamp) {
   char buf[32];
-  if (strftime(buf, sizeof(buf), "%FT%TZ", timestamp) == 0) return -3;
-  fprintf(stream, "%s", buf);
+  if (strftime(buf, sizeof(buf), "%FT%TZ", timestamp) == 0) {
+    fprintf(stream, "1970-01-01T00:00:00Z");
+  } else {
+    fprintf(stream, "%s", buf);
+  }
   return 0;
 }
 
@@ -227,8 +230,8 @@ void log_console_handler(Log_Record *record, void *data) {
     Log_Console_Handler *ctx = data;
     FILE *stream = log_stream(&ctx->stream, ctx->stream_file_path, stderr);
     bool term_support = log_bool_read(&ctx->term_support, !sv_eq(cli_get_env("TERM"), "dumb") && isatty(fileno(stream)));
-    bool use_colors = log_bool_read(&ctx->use_colors, term_support && !cli_has_env("NO_COLOR"));
-    bool use_hyperlink = log_bool_read(&ctx->use_hyperlink, term_support && !cli_has_env("NO_HYPERLINKS"));
+    bool print_colors = log_bool_read(&ctx->print_colors, term_support && !cli_has_env("NO_COLOR"));
+    bool print_hyperlink = log_bool_read(&ctx->print_hyperlink, term_support && !cli_has_env("NO_HYPERLINKS"));
     bool print_timestamp = log_bool_read(&ctx->print_timestamp, stream != stderr && !cli_has_env("NO_PRINT_TIMESTAMP"));
     const char *badge_style = NULL;
     const char *badge = NULL;
@@ -242,23 +245,24 @@ void log_console_handler(Log_Record *record, void *data) {
       case LOG_FATAL: (badge_style = (CLI_BOLD CLI_BG(CLI_RED) CLI_FG(CLI_WHITE)), badge = "FATAL", message_style = badge_style); break;
       default: UNREACHABLE();
     }
-    if (use_colors) fprintf(stream, "%s", badge_style);
+    if (print_colors) fprintf(stream, "%s", badge_style);
+    if (print_colors) fprintf(stream, " ");
     if (print_timestamp) {
       log__fprint_iso8601_utc(stream, &record->timestamp);
       fprintf(stream, ": ");
     }
-    if (use_hyperlink) {
+    if (print_hyperlink) {
       Fs_Path file_path = log_file_path(record, &ctx->base_dir_path);
-      fprintf(stream, CLI_HYPERLINK(" %5s: ", "file://" SV_FMT "#%zu"), CLI_HYPERLINK_ARG(badge, (sv_fmt_arg(file_path.buffer), record->line)));
+      fprintf(stream, CLI_HYPERLINK("%5s: ", "file://" SV_FMT "#%zu"), CLI_HYPERLINK_ARG(badge, (sv_fmt_arg(file_path.buffer), record->line)));
       fs_path_free(&file_path);
     } else {
       fprintf(stream, "%5s:", badge);
     }
-    if (use_colors) fprintf(stream, CLI_RST);
-    if (use_colors) fprintf(stream, "%s", message_style);
+    if (print_colors) fprintf(stream, CLI_RST);
+    if (print_colors) fprintf(stream, "%s", message_style);
     fprintf(stream, " ");
     fprintf(stream, SV_FMT, sv_fmt_arg(record->message));
-    if (use_colors) fprintf(stream, " " CLI_RST);
+    if (print_colors) fprintf(stream, " " CLI_RST);
     fprintf(stream, "\n");
     if (stream != stderr && record->level >= LOG_ERROR) fflush(stream);
   };
@@ -279,7 +283,9 @@ void log_file_json_handler(Log_Record *record, void *data) {
       default: UNREACHABLE();
     }
     Fs_Path file_path = log_file_path(record, &ctx->base_dir_path);
-    fprintf(stream, "\n{\"level\": \"%s\", \"message\": \"" SV_FMT "\", \"file\": \"" SV_FMT "\", \"line\": %zu}", badge, sv_fmt_arg(record->message), sv_fmt_arg(file_path.buffer), record->line);
+    fprintf(stream, "\n{\"timestamp\": \"");
+    log__fprint_iso8601_utc(stream, &record->timestamp);
+    fprintf(stream, "\", \"level\": \"%s\", \"message\": \"" SV_FMT "\", \"file\": \"" SV_FMT "\", \"line\": %zu}", badge, sv_fmt_arg(record->message), sv_fmt_arg(file_path.buffer), record->line);
     fs_path_free(&file_path);
   };
 }

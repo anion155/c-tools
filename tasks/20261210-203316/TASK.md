@@ -1,7 +1,7 @@
 # add command logging
 
 - STATUS: OPEN
-- PRIORITY: 90
+- PRIORITY: 100
 - TAGS: run, logs
 - DEPENDS: 20261210-203332
 
